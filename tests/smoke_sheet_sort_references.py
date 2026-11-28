@@ -60,6 +60,44 @@ def main():
             rows:[['2','first'],['1','low'],['2','second']]}]})""")
         page.evaluate("MathStudio.dataTables.sortRows(0,'asc')")
         assert page.evaluate("MathStudio.dataTables.active.rows.map(r => r[1])") == ["low","first","second"]
+        # Scientific-notation and decimal cells sort by finite numeric value;
+        # blanks stay first ascending, text remains natural-sorted, and ties stay stable.
+        page.evaluate("""() => MathStudio.dataTables.restoreState({version:1,selected:'sheet-1',
+            tables:[{id:'sheet-1',name:'SortNumeric',columns:['Value','Label','Double'],rows:[
+                ['1e3','numeric high','=A1*2'],
+                ['2e2','numeric low scientific','=A2*2'],
+                ['200','numeric low decimal','=A3*2'],
+                ['2.0e2','numeric low exponent','=A4*2'],
+                ['banana','text banana',''],
+                ['apple','text apple',''],
+                ['','blank','=A7+1']
+            ]}]})""")
+        page.evaluate("MathStudio.dataTables.sortRows(0,'asc')")
+        ascending = page.evaluate("""() => ({
+            rows: MathStudio.dataTables.active.rows.map(row => row[0]),
+            labels: MathStudio.dataTables.active.rows.map(row => row[1]),
+            formulas: MathStudio.dataTables.active.rows.map(row => row[2]),
+            calculated: MathStudio.dataTables.calculate().map(row => row[2])
+        })""")
+        assert ascending["rows"] == ["", "2e2", "200", "2.0e2", "1e3", "apple", "banana"], ascending
+        assert ascending["labels"] == ["blank", "numeric low scientific", "numeric low decimal",
+                                       "numeric low exponent", "numeric high", "text apple", "text banana"], ascending
+        assert ascending["formulas"] == ["=A1+1", "=A2*2", "=A3*2", "=A4*2", "=A5*2", "", ""], ascending
+        assert ascending["calculated"][:5] == [1, 400, 400, 400, 2000], ascending
+        page.evaluate("MathStudio.dataTables.sortRows(0,'desc')")
+        descending = page.evaluate("""() => ({
+            rows: MathStudio.dataTables.active.rows.map(row => row[0]),
+            labels: MathStudio.dataTables.active.rows.map(row => row[1]),
+            formulas: MathStudio.dataTables.active.rows.map(row => row[2]),
+            calculated: MathStudio.dataTables.calculate().map(row => row[2])
+        })""")
+        assert descending["rows"] == ["banana", "apple", "1e3", "2e2", "200", "2.0e2", ""], descending
+        assert descending["labels"] == ["text banana", "text apple", "numeric high",
+                                        "numeric low scientific", "numeric low decimal",
+                                        "numeric low exponent", "blank"], descending
+        assert descending["formulas"] == ["", "", "=A3*2", "=A4*2", "=A5*2", "=A6*2", "=A7+1"], descending
+        assert descending["calculated"][2:] == [2000, 400, 400, 400, 1], descending
+
         # A qualified aggregate range must be remapped as a unit or rejected.
         page.evaluate("""() => MathStudio.dataTables.restoreState({version:1,selected:'sheet-1',
             tables:[{id:'sheet-1',name:'Data1',columns:['A'],rows:[['20'],['5'],['10']]},

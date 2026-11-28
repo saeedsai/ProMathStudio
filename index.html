@@ -4636,10 +4636,19 @@ self.onmessage=async ({data})=>{
     if(!Number.isInteger(column)||column<0||column>=t.columns.length)throw Error('Invalid sort column.');
     if(direction!=='asc'&&direction!=='desc')throw Error('Invalid sort direction.');
     const values=evaluated(t),sign=direction==='desc'?-1:1;
-    const order=t.rows.map((row,i)=>({row,i})).sort((a,b)=>{
-      const cmp=String(values[a.i][column]).localeCompare(String(values[b.i][column]),undefined,{numeric:true});
-      return sign*cmp||a.i-b.i;
-    });
+    const sortKey=value=>{
+      const numeric=numericCellValue(value);
+      if(numeric!==null)return {kind:1,numeric};
+      const text=String(value??'');
+      return {kind:text===''?0:2,text};
+    };
+    const compareSortKeys=(a,b)=>{
+      if(a.kind!==b.kind)return a.kind-b.kind;
+      if(a.kind===1)return a.numeric===b.numeric?0:a.numeric<b.numeric?-1:1;
+      return a.text.localeCompare(b.text,undefined,{numeric:true});
+    };
+    const order=t.rows.map((row,i)=>({row,i,key:sortKey(values[i][column])})).sort((a,b)=>
+      sign*compareSortKeys(a.key,b.key)||a.i-b.i);
     if(order.every((entry,i)=>entry.i===i))return;
     const newRow=Array(t.rows.length);order.forEach((entry,i)=>{newRow[entry.i]=i;});
     const isSupportedReference=ref=>{

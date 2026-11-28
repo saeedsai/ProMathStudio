@@ -1,3 +1,9 @@
+## 2026-11-28 — Sort Data Tables scientific notation numerically
+
+- Data Tables now sorts finite decimal/scientific numeric cells by numeric value (so 2e2 precedes 1e3 ascending), keeps blanks first ascending, and retains natural text collation and stable ties in both directions.
+- Added registered browser coverage for ascending/descending order, equivalent numeric spellings, blank/text placement and row-relative formula references after sorting.
+- Updated `src/data-tables.js` and its embedded `index.html` module in exact parity. Implemented on dev; fresh exact-head Push/PR Quality is required. Not live on main.
+
 ## 2026-11-28 — Publish exact centroid metadata for applied Truss sections and repair stale hollow-circle smoke reference
 
 - The Truss section result now exposes the applied shape and exact shortest-round-trip centroid x/y in stable data attributes; attributes clear on geometry edits, result clearing and failed application so integrations cannot read stale geometry.

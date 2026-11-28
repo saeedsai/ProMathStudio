@@ -1,3 +1,16 @@
+## 2026-11-28 19:00 CET — FIX NUMERIC/SCIENTIFIC-NOTATION DATA TABLE SORTING
+
+- Starting refs: dev 41abbe187e08bee14bdc86dde0d76b4cd6034250, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 144 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 144 commits / 49 files, zero independent reviews.
+- Starting exact-head Push Quality [#46168320631](https://github.com/saeedsai/ProMathStudio/actions/runs/46168320631) and PR Quality [#46168324748](https://github.com/saeedsai/ProMathStudio/actions/runs/46168324748) both passed 218/218 with zero failures/skips. Truss steps 212/214/215 passed. These runs certify the parent only.
+- Fixed Data Tables sorting: finite decimal/scientific cells now compare as numbers rather than natural strings; blank cells sort first ascending; text/error labels remain natural-sorted; equivalent numeric spellings and equal text remain stable in both directions.
+- Added Chromium regression for 2e2 vs 1e3, equal numeric spellings (2e2/200/2.0e2), blank placement, natural text order, ascending/descending sort and row-relative formula identity after two sorts.
+- Retrieved the complete 1,316,413-character root standalone bundle through its Git blob, verified the modular Data Tables source appeared exactly once, and synchronized the exact same source replacement into `index.html`. The source/bundle parity check passed before commit.
+- Isolated V8 execution of the exact production numeric parser and sort-key/comparator passed ascending and descending reference arrays. Full local Playwright/Python/build execution is not claimed because the local checkout is absent; fresh exact-head Push/PR Quality is pending for this candidate.
+- Updated `src/data-tables.js`, `index.html`, `tests/smoke_sheet_sort_references.py`, `docs/DATA_TABLES.md`, this plan, this ledger and `CHANGELOG.md` in one atomic Git tree/commit on existing dev.
+- Rulesets remain empty; branch-protection reads return HTTP 403; PR #191 has zero independent reviews. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain successful on 24-Nov-2026 at unchanged main; this change is not live. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+---
+
 ## 2026-11-28 17:55 CET — FIX STALE HOLLOW-CIRCLE CENTROID REFERENCE AND PUBLISH EXACT RESULT METADATA
 
 - Starting refs: dev a41048ec4096a42ac12bd035ff2cfaa09800acf4, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 143 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 143 commits / 49 files, zero independent reviews.

@@ -11,6 +11,10 @@ ProMathStudio provides an in-browser spreadsheet-style workbook. Open **Data tab
 
 Each project can hold up to **20 tables**, with up to **6,000 rows** and **32 columns** per table. Switch between tables using their tabs; add, duplicate, rename or delete a sheet. Edit any header or cell. The top filter searches computed values, and sorting can sort by a selected column. The editor renders the first 150 matching rows for performance (all rows are stored, processed and exported).
 
+## Numeric, blank and text sorting
+
+Sorting uses the same finite decimal/scientific-number parser as spreadsheet calculations. Blank cells sort before other values in ascending order; finite numeric cells sort by their numeric value (so `2e2` precedes `1e3`); remaining text and formula-error labels use natural locale collation. Equal numeric values such as `2e2`, `200` and `2.0e2` retain their original row order, as do equal text values. Descending order reverses the value/category order while preserving tie stability. Sorting still moves complete rows and rewrites supported cell/range references transactionally; a noncontiguous formula range aborts without mutating the workbook.
+
 A plain cell is text or a number. A formula begins with `=`. Referenced cell values accept decimal/scientific numeric text (including surrounding whitespace) only: radix-prefixed strings such as `0x10`, `0b10` and `0o10` remain text instead of being silently coerced by JavaScript `Number()`. Direct arithmetic references to such text are nonnumeric; aggregate ranges ignore it like other text cells. Blank cells still evaluate as zero in a direct scalar reference and are ignored by range aggregates. The column headers appear above the numbered data rows. **Row 1 is the first data row**, so `A1` is the first data cell. Formula examples:
 
 ```

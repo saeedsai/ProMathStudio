@@ -347,7 +347,7 @@
         : '';
       const moments=rectangle
         ? '; Ixx '+fmtSectionMoment(properties.secondMoment)+' mm⁴; Iyy '+fmtSectionMoment(properties.secondMomentPerpendicular)+' mm⁴; applied '+axisName+' '+fmtSectionMoment(appliedI)+' mm⁴'+centroidText
-        : '; I '+fmtSectionMoment(properties.secondMoment)+' mm⁴ about any centroidal diameter';
+        : '; I '+fmtSectionMoment(properties.secondMoment)+' mm⁴ about any centroidal diameter'+centroidText;
       const principalMetrics=angle
         ? '; Ixy '+fmtSectionMoment(properties.productOfInertia)+' mm⁴; principal I1 '+fmtSectionMoment(properties.principalMomentMajor)+' mm⁴; principal I2 '+fmtSectionMoment(properties.principalMomentMinor)+' mm⁴; principal r1 '+(properties.principalRadiusOfGyrationMajor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMajor,5)+' mm')+'; principal r2 '+(properties.principalRadiusOfGyrationMinor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMinor,5)+' mm')+'; I1 axis '+fmt(properties.principalAxisAngleDegrees,5)+'° counter-clockwise from +x'
         : '';

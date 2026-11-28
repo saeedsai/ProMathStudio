@@ -1,3 +1,16 @@
+## 2026-11-28 17:00 CET — INCLUDE CIRCULAR SECTION CENTROIDS IN THE APPLY SUMMARY
+
+- Starting dev 111e814340b76a3fa87ebd496c3efe09f5703406; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 141 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable, 141 commits / 49 files, zero independent reviews.
+- Exact-head Push Quality #46160935649 and PR Quality #46160939768 both passed on the starting SHA, including structural/Python, browser setup, general browser smoke and Truss steps 212/214/215. Fresh exact-head checks are required for this candidate.
+- The sectionProperties API already returned centroid coordinates for all seven shapes, but the apply-result UI appended them only for rectangular/composite/L-angle shapes. Circular sections therefore omitted available centroid coordinates.
+- Added the existing centroidText to the circular result branch without changing the “about any centroidal diameter” description. Added browser checks for a 40 mm solid circle and a large hollow circle at Do/2 in both axes; retained Jp's explicit distinction from torsional constant.
+- Updated standalone Truss UI, registered browser smoke, Structural Truss contract, plan, this ledger and changelog in one atomic six-file Git tree/commit on dev. Root index.html was not changed; Truss UI is an adjacent standalone asset.
+- Isolated V8 syntax check and execution of the actual modified centroid/moments expressions passed for rectangle, circular and composite branches. Full local Python/Chromium/build checks remain unavailable because the execution container has no checkout; fresh exact-head GitHub Actions are pending.
+- PR #191 remains blocked by zero independent reviews and absent/unverifiable branch protection (rulesets empty; branch-protection GET 403). No merge or direct main update.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production runs on 24-Nov-2026 at unchanged main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5. Not deployed. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
 ## 2026-11-28 07:00 CET — RETAIN SUB-THRESHOLD COMPRESSION IN THE OPTIONAL EULER SCREEN
 
 - Starting refs: `dev` `99e5abf364249f8e34ecc68020fa3d65daa02018`, `main` `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 126 ahead / 0 behind; exactly two branches. Local checkout absent; GitHub integration fallback used.

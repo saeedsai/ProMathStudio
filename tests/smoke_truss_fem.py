@@ -1060,6 +1060,7 @@ def main():
             page.locator('#section-properties-apply').click()
             section_result_text = page.locator('#section-result').inner_text()
             assert section_result_text.startswith('Hollow circle: area ')
+            assert 'about any centroidal diameter; centroid x 5e+77 mm, y 5e+77 mm' in section_result_text, section_result_text
             assert 'Jp ' in section_result_text and 'polar area moment, not a torsional constant' in section_result_text
             assert 'rp ' in section_result_text and 'polar radius of gyration' in section_result_text
             after_section = page.evaluate("""() => Object.fromEntries(
@@ -1195,7 +1196,9 @@ def main():
             before_solid_circle = section_member_snapshot()
             page.locator('#section-member').select_option('AB')
             page.locator('#section-properties-apply').click()
-            assert page.locator('#section-result').inner_text().startswith('Solid circle: area ')
+            solid_circle_result_text = page.locator('#section-result').inner_text()
+            assert solid_circle_result_text.startswith('Solid circle: area '), solid_circle_result_text
+            assert 'about any centroidal diameter; centroid x 20 mm, y 20 mm' in solid_circle_result_text, solid_circle_result_text
             after_solid_circle = section_member_snapshot()
             expected_solid_circle_area = 1256.6370614359173
             expected_solid_circle_moment = 125663.70614359172

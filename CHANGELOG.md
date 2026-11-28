@@ -1,3 +1,10 @@
+## 2026-11-28 — Show centroid coordinates for circular section applications
+
+- The Truss section-helper result now includes centroid x/y for solid and hollow circles, matching the existing rectangular/composite/L-angle summary while retaining the correct “about any centroidal diameter” inertia wording.
+- Added browser regressions for a 40 mm solid circle and a large hollow circle. No FEM calculations or solver assumptions changed.
+- Implemented on dev; fresh exact-head Push/PR Quality required. Not live on main.
+
+
 ## 2026-11-28 — Use exact binary64 wall thickness in hollow-section inset regression
 
 - Tightened the new hollow-circle and hollow-rectangle browser checks to compare inset metadata against the exact binary64 dimension subtraction, rather than a decimal-rounded wall thickness. This preserves exact-value assertions and avoids a false failure from input representation.

@@ -1,3 +1,8 @@
+## Circular section-helper centroid display
+
+The section-application summary reports the computed centroid coordinates for solid and hollow circles as it already does for rectangular, composite and L-angle sections. Circular second moment remains correctly described as applying about any centroidal diameter; the centroid text is additional location information, not a change to the isotropic inertia model. Browser regressions verify a 40 mm solid circle reports (20, 20) mm and a large hollow-circle case reports its (Do/2, Do/2) mm centroid while retaining the polar-area-moment/torsion distinction.
+
+
 ## Hollow-circle cavity transition rounding
 
 ## Pre-solve Euler input readiness summary

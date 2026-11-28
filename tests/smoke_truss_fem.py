@@ -1106,9 +1106,9 @@ def main():
             page.locator('#section-properties-apply').click()
             normal_angle_result_text = page.locator('#section-result').inner_text()
             for label in (
-                'Sx(+y/−y) 0.00041638/0.8315 mm³',
+                'Sx(+y/−y) 16282/44386 mm³',
                 'cX(+y/−y) 58.529/21.471 mm',
-                'Sy(+x/−x) 1.6667e+8/1.6667e+8 mm³',
+                'Sy(+x/−x) 24413/53160 mm³',
                 'cY(+x/−x) 68.529/31.471 mm',
                 'principal S1(+/−) 55915/61236 mm³',
                 'principal c1(+/−) 38.218/34.897 mm',

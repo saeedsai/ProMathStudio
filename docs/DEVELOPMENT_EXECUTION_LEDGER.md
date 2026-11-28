@@ -1,3 +1,13 @@
+## 28 November 2026, 22:57 CET — CORRECT STANDARD L-ANGLE BROWSER DISPLAY REFERENCES
+
+- Current dev `3eab5c81de005884e534a6990d8e86f923c0ef21`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 152 ahead / 0 behind; PR #191 open/mergeable, 152 commits / 49 files, zero independent reviews.
+- Reviewed the new browser fixture before certification and found two expected Sx/Sy strings copied from the extreme-aspect L-angle scenario into the standard 100 × 80 × 10 mm scenario. Corrected only the expected standard values to the independent section reference (Sx 16282/44386 mm³; Sy 24413/53160 mm³); retained extreme-aspect checks.
+- Isolated V8 formatting references passed for Sx, Sy and all four principal c distances. Parent candidate exact-head runs #46194348048/#46194351960 are superseded; fresh exact-head Quality is required.
+- The preceding source/test commit [3eab5c8](https://github.com/saeedsai/ProMathStudio/commit/3eab5c81de005884e534a6990d8e86f923c0ef21) implements the signed centroidal and principal distances. No production calculation changed in this follow-up.
+- PR #191 remains blocked by zero independent approvals and absent verifiable branch protection; no merge or bypass. Main Quality/Pages last verified successful 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
 ## 28 November 2026, 22:55 CET — EXPOSE SIGNED EXTREME-FIBRE DISTANCES IN TRUSS SECTION RESULTS
 
 - Starting dev `08e304d4e11fa2677606c3ce5d3b4f9766ff5d34`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 151 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 151 commits / 49 files, zero independent reviews.

@@ -1,3 +1,8 @@
+## 2026-11-28 — Correct standard L-angle browser display references
+
+- Corrected the standard 100 × 80 × 10 mm L-angle browser expectations to its independent signed centroidal section-modulus reference values; retained the separate extreme-aspect reference unchanged.
+- Test-fixture correction only; no production calculation changed. Fresh exact-head Quality required.
+
 ## 2026-11-28 — Show signed extreme-fibre distances in Truss FEM section results
 
 - The section-application summary now pairs signed centroidal face moduli Sx/Sy with their respective +/− extreme-fibre distances cX/cY. L-angle results also show the positive/negative principal-axis distances c1/c2 beside S1/S2.

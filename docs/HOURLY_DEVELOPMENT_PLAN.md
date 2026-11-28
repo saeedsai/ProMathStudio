@@ -1,3 +1,22 @@
+## Checkpoint — 28 November 2026, 22:57 CET
+
+- Current dev `3eab5c81de005884e534a6990d8e86f923c0ef21`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 152 ahead / 0 behind; exactly dev/main. PR #191 remains open, mergeable and synchronized at the same head (152 commits / 49 files); independent reviews: 0.
+- The first signed-fibre UI candidate [3eab5c8](https://github.com/saeedsai/ProMathStudio/commit/3eab5c81de005884e534a6990d8e86f923c0ef21) started exact-head Push #46194348048 and PR #46194351960. During a pre-CI fixture review, caught that the new *standard* 100 × 80 × 10 mm L-angle browser assertions had accidentally reused Sx/Sy values from the separate 1,000,000 × 1 × 0.001 mm extreme-aspect fixture. The production values and principal-distance references were not changed.
+- Corrected the standard-angle expectations to the independent seven-shape reference values: Sx(+y/−y) 16282/44386 mm³ and Sy(+x/−x) 24413/53160 mm³. Retained the extreme-aspect assertions unchanged. Isolated V8 formatting checks reproduce all eight expected display values. This follow-up supersedes the in-progress runs on the parent candidate; fresh exact-head checks are required.
+- This is a focused browser-fixture correction, not a production change. The preceding atomic source/test commit still contains the signed-distance UI implementation and desktop/390px regression. No assertions were weakened.
+- Root `index.html` remains inaccessible through the integration (empty fetch); this adjacent Truss tool does not require bundle edits. Local checkout remains absent; full browser/Node/Python/build checks are pending exact-head GitHub Actions.
+- PR #191 remains blocked by zero independent approvals and absent verifiable branch protection; rulesets empty, dev/main protected:false, branch-protection read 403. No merge or bypass. Latest verified main Quality/Pages remain successful 24-Nov-2026; no new deployment. Historical inventory remains 166 gaps / 95 partial.
+
+### NEXT FIVE — 28 November 2026
+
+1. **P0 — Release PR #191 only after governance is satisfied.** Acceptance: exact-head Push and PR Quality green on the identical latest SHA, 218/218 with zero failures/skips; independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; complete diff inspection; ordinary PR merge; successful main Quality, Pages deployment and hosted project smoke.
+2. **P1 — Finish Data Tables numeric/XLSX integrity.** Acceptance: BigInt/DataView-disabled PRODUCT, compensated SUM/AVERAGE cancellation and subnormal residuals, 132,000-cell MIN/MAX, XLSX CRC/size/data-descriptor rejection and original-workbook preservation. Avoid duplicate scientific-notation sorting, formula rewrites or PRODUCT fallback work. Wait for standalone index fetch/parity before source edits.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 round-trips, absent/null/empty/partial solver state, valid assumptions/selectors, failure injection after each restore stage, full memory/localStorage rollback, desktop/390px and source/bundle parity. Wait for index access.
+4. **P1 — Finish seven-shape Truss FEM reference/UI matrix.** Acceptance: independent Decimal section properties and signed-face references for all seven shapes; L-angle principal c1/c2 and S1/S2; thin-wall/cavity, sub-ULP and mixed-scale solver cases; mechanisms; Euler readiness and desktop/390px UI.
+5. **P1 — Harden adaptive RK45 difficult-workload boundaries.** Acceptance: overflow recovery, forward/backward ULP monotonicity, subnormal intervals, underflow, attempt exhaustion, endpoint snapping, step diagnostics, stale export invalidation and responsive recovery. Preserve standalone bundle parity.
+
+---
+
 ## Checkpoint — 28 November 2026, 22:55 CET
 
 - Starting refs verified from GitHub: dev `08e304d4e11fa2677606c3ce5d3b4f9766ff5d34`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev = **151 ahead / 0 behind**; exactly dev/main. PR #191 is open, mergeable and synchronized (151 commits / 49 files); independent submitted reviews: **0**.

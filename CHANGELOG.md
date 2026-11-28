@@ -1985,3 +1985,10 @@ Recent entries are listed here (newest first). Earlier release notes through 202
 - Kept the exact BigInt/DataView accumulator unchanged and documented the fallback as compensated finite-precision arithmetic, not arbitrary precision.
 - Added registered Chromium coverage with BigInt and DataView disabled for one-ulp recovery, normal products, overflow, zero factors, signed underflow and subnormal ties. Updated the Data Tables contract and structural regression.
 - Synchronized `src/data-tables.js` with its single inlined `index.html` copy in one atomic dev commit. Exact-head Quality and release remain pending.
+
+
+## 2026-11-28 — Repair Truss Studio material CSV readiness regression
+
+- Updated the Studio browser integration smoke for the 14-column material schedule, asserting the explicit `Not supplied` Euler state and blank Pcr for a model without I/K inputs.
+- This fixes an exact-head CI failure caused by a stale 13-column test expectation; the production CSV contract and assertions remain intact.
+- Full exact-head Push/PR Quality is pending for the combined dev candidate.

@@ -817,8 +817,12 @@ def main():
         material_export = page.evaluate('''async () => ({name:window.__exports[1].name,body:await window.__exports[1].blob.text()})''')
         assert material_export['name'] == 'promath-truss-material-schedule.csv'
         material_rows = list(csv.reader(io.StringIO(material_export['body'])))
-        assert material_rows[0] == ['Member ID','Start joint ID','End joint ID','Centreline length (m)','Cross-sectional area (m²)','Axial material volume (m³)','Elastic modulus (GPa)','Axial stiffness EA/L (kN/mm)','Density (kg/m³)','Member mass (kg)','Second moment of area I (mm⁴)','Effective length factor K (-)','Euler critical load Pcr (kN)']
-        assert material_rows[1] == ['AB','A','B','2','0.001','0.002','200','100','','','','','']
+        assert material_rows[0] == ['Member ID','Start joint ID','End joint ID','Centreline length (m)','Cross-sectional area (m²)','Axial material volume (m³)','Elastic modulus (GPa)','Axial stiffness EA/L (kN/mm)','Density (kg/m³)','Member mass (kg)','Second moment of area I (mm⁴)','Effective length factor K (-)','Euler input readiness','Euler critical load Pcr (kN)']
+        # The imported model has no optional I/K pair: readiness is explicit and Pcr stays blank.
+        assert material_rows[1] == ['AB','A','B','2','0.001','0.002','200','100','','','','','Not supplied','']
+        assert len(material_rows[0]) == 14 and len(material_rows[1]) == 14
+        assert material_rows[1][12] == 'Not supplied'
+        assert material_rows[1][13] == ''
         assert material_export['body'].endswith(chr(13) + chr(10))
         assert 'Validated member material schedule exported.' in page.locator('#status').inner_text()
         page.locator('#solve').click()

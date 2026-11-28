@@ -1,3 +1,13 @@
+## 2026-11-28 20:27 CET — REPAIR TRUSS STUDIO CSV READINESS REGRESSION
+
+- Starting dev `56a0616a228d363c9b4ba91292f5e5bdc17db293`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 148 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 148 commits / 49 files, zero independent reviews.
+- Exact parent Push #46180929819 and PR #46180934998 both failed at step 212 in `tests/smoke_truss_studio.py:820`: the production material CSV had the new `Euler input readiness` column, but the Studio browser smoke still expected the old 13-column header and row. The model has no I/K inputs, so the correct state is `Not supplied` and Pcr is blank.
+- Updated the registered Studio Chromium smoke to assert the 14-column header/row, `Not supplied` at index 12 and blank Pcr at index 13. No production calculation or test tolerance was weakened.
+- The intervening dev commit also contains the PRODUCT compensated fallback and BigInt/DataView-disabled browser regression. This follow-up updates only the stale Studio integration assertion and living records; both fixes require fresh exact-head Quality.
+- Local checkout absent; full local Python/Playwright/build checks not run. Exact failed Actions logs inspected and root cause identified. PR #191 remains blocked by zero independent reviews and absent/unverifiable branch protection; no merge or direct main update. Main Quality/Pages last verified successful 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
 ## 2026-11-28 20:25 CET — IMPROVE PRODUCT FALLBACK WITHOUT BIGINT/DATAVIEW
 
 - Starting dev `daec9e10d9b885343869fc5d3ea3b2a89cbdd997`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 147 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 147 commits / 49 files, zero independent reviews.

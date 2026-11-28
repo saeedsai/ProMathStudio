@@ -4196,7 +4196,7 @@ self.onmessage=async ({data})=>{
   // The library is a catalog, not an evaluator: insert only, never run code.
   const dataLibrary = [
     {name:'SUM',kind:'Formula',sample:'=SUM(A1:A5)',help:'Sum a numeric cell range.'},
-    {name:'PRODUCT',kind:'Formula',sample:'=PRODUCT(A1:A5)',help:'Multiply numeric cells without intermediate overflow; BigInt browsers round once.'},
+    {name:'PRODUCT',kind:'Formula',sample:'=PRODUCT(A1:A5)',help:'Multiply numeric cells without intermediate overflow; exact BigInt path with compensated fallback.'},
     {name:'AVERAGE',kind:'Formula',sample:'=AVERAGE(A1:A5)',help:'Average numeric cells.'},
     {name:'MIN',kind:'Formula',sample:'=MIN(A1:A5)',help:'Smallest numeric value.'},
     {name:'MAX',kind:'Formula',sample:'=MAX(A1:A5)',help:'Largest numeric value.'},
@@ -4793,9 +4793,12 @@ self.onmessage=async ({data})=>{
   // Multiply binary64 factors without overflowing/underflowing intermediate products.
   // Mantissas stay in [1,2); powers of two are accumulated separately and restored once.
   // Preserve the original scale-safe algorithm for browsers without BigInt.
+  // Compensated double-double mantissa multiplication for browsers without BigInt/DataView.
+  // Dekker splitting retains the high-product rounding residual before the final binary64 scale.
   function stableProductScaled(values){
     if(!values.length)return 1;
-    let sign=1,zero=false,mantissa=1,exponent=0;
+    const splitter=134217729,two52=4503599627370496;
+    let sign=1,zero=false,hi=1,lo=0,exponent=0;
     for(const value of values){
       if(value===0){if(Object.is(value,-0))sign=-sign;zero=true;continue;}
       if(value<0)sign=-sign;
@@ -4807,22 +4810,38 @@ self.onmessage=async ({data})=>{
       let part=absolute/unit;
       if(part>=2){part/=2;power++;}
       else if(part<1){part*=2;power--;}
-      mantissa*=part;
+      const product=hi*part;
+      const hiSplit=splitter*hi,partSplit=splitter*part;
+      const hiHigh=hiSplit-(hiSplit-hi),hiLow=hi-hiHigh;
+      const partHigh=partSplit-(partSplit-part),partLow=part-partHigh;
+      const productError=((hiHigh*partHigh-product)+hiHigh*partLow+hiLow*partHigh)+hiLow*partLow;
+      const tail=productError+lo*part;
+      const sum=product+tail;
+      const residual=tail-(sum-product);
+      hi=sum;lo=residual;
       exponent+=power;
-      const adjustment=Math.floor(Math.log2(mantissa));
-      mantissa/=Math.pow(2,adjustment);
-      exponent+=adjustment;
+      while(hi>=2){hi*=0.5;lo*=0.5;exponent++;}
+      while(hi<1){hi*=2;lo*=2;exponent--;}
     }
     if(zero)return sign*0;
     if(exponent>1023)return sign*Infinity;
     if(exponent< -1075)return sign*0;
-    const magnitude=exponent< -1022
-      ? mantissa*Math.pow(2,exponent+1022)*2.2250738585072014e-308
-      : mantissa*Math.pow(2,exponent);
-    return sign*magnitude;
+    if(exponent>=-1022){
+      const roundedSignificand=hi*two52+lo*two52;
+      return sign*(roundedSignificand*Math.pow(2,exponent-52));
+    }
+    const shift=exponent+1074;
+    const scaledHigh=hi*Math.pow(2,shift);
+    const scaledLow=lo*Math.pow(2,shift);
+    let whole=Math.floor(scaledHigh);
+    let fraction=(scaledHigh-whole)+scaledLow;
+    if(fraction<0){whole--;fraction+=1;}
+    else if(fraction>=1){whole++;fraction-=1;}
+    if(fraction>0.5||(fraction===0.5&&whole%2===1))whole++;
+    return sign*(whole*Number.MIN_VALUE);
   }
-  // Multiply the exact integer significands and powers of two, then round once.
-  // This avoids both intermediate range loss and one-ulp drift from rounding each factor.
+  // Prefer exact integer-significand accumulation and one rounding when BigInt/DataView exist.
+  // The compensated fallback above preserves substantially more precision without either API.
   function stableProduct(values){
     if(!values.length)return 1;
     if(typeof BigInt!=='function'||typeof DataView!=='function')return stableProductScaled(values);

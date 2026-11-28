@@ -30,6 +30,27 @@ def main():
   assert product_values[12] == 1e-200
   assert page.evaluate("Object.is(MathStudio.dataTables.calculate()[0][13],-0)") is True
   assert product_values[14] == 1e-323
+  fallback_product_values = page.evaluate("""() => {
+   const originalBigInt=window.BigInt, originalDataView=window.DataView;
+   try {
+    window.BigInt=undefined; window.DataView=undefined;
+    const values=MathStudio.dataTables.calculate();
+    return {
+     row:values[0],
+     negativeUnderflow:Object.is(values[0][13],-0),
+     nestedNegativeZero:Object.is(values[1][11],-0)
+    };
+   } finally {
+    window.BigInt=originalBigInt; window.DataView=originalDataView;
+   }
+  }""")
+  assert fallback_product_values['row'][8] == 0.9999999999999999
+  assert fallback_product_values['row'][9] == "#NUM!"
+  assert fallback_product_values['row'][10] == 0
+  assert fallback_product_values['row'][12] == 1e-200
+  assert fallback_product_values['row'][14] == 1e-323
+  assert fallback_product_values['negativeUnderflow'] is True
+  assert fallback_product_values['nestedNegativeZero'] is True
   assert page.evaluate("MathStudio.dataTables.calculate()[1][3]") == 0
   page.evaluate("""() => MathStudio.dataTables.restoreState({version:1,selected:'sheet-1',tables:[
    {id:'sheet-1',name:'Data1',columns:['x','y','z'],rows:[['3','2','=A1*B1'],['1','1','1'],['2','4','8']]}

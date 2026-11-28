@@ -28,12 +28,16 @@ class SpreadsheetNumericHardeningTests(unittest.TestCase):
         self.assertIn("function stableProduct(values)", SOURCE)
         self.assertIn("typeof BigInt!=='function'||typeof DataView!=='function'", SOURCE)
         self.assertIn("const view=new DataView(new ArrayBuffer(8));", SOURCE)
+        self.assertIn("const splitter=134217729,two52=4503599627370496;", SOURCE)
+        self.assertIn("const productError=((hiHigh*partHigh-product)+hiHigh*partLow+hiLow*partHigh)+hiLow*partLow;", SOURCE)
+        self.assertIn("const roundedSignificand=hi*two52+lo*two52;", SOURCE)
+        self.assertIn("const shift=exponent+1074;", SOURCE)
         self.assertIn("const bitLength=significand.toString(2).length;", SOURCE)
         self.assertIn("remainder===halfway&&(quotient&one)===one", SOURCE)
         self.assertIn("x=stableProduct(nums);", SOURCE)
         self.assertIn("Object.is(value,-0)", SOURCE)
         self.assertIn("Object.is(x,-0)?'-0':String(x)", SOURCE)
-        self.assertIn("Multiply numeric cells without intermediate overflow; BigInt browsers round once.", SOURCE)
+        self.assertIn("Multiply numeric cells without intermediate overflow; exact BigInt path with compensated fallback.", SOURCE)
         smoke = (ROOT / "tests/smoke_data_tables.py").read_text(encoding="utf-8")
         for formula in (
             "=PRODUCT(A1:E1)", "=PRODUCT(2,3,4)",
@@ -46,6 +50,9 @@ class SpreadsheetNumericHardeningTests(unittest.TestCase):
             "=PRODUCT(-1e-308,1e-308)", "=PRODUCT(3,5e-324,0.5)",
         ):
             self.assertIn(formula, smoke)
+        self.assertIn("window.BigInt=undefined;", smoke)
+        self.assertIn("window.DataView=undefined;", smoke)
+        self.assertIn("fallback_product_values", smoke)
         self.assertIn("python tests/smoke_data_tables.py", WORKFLOW)
 
     def test_mean_prefers_finite_compensated_sum_before_scaled_fallback(self):

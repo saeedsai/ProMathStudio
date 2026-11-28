@@ -1977,3 +1977,11 @@ Recent entries are listed here (newest first). Earlier release notes through 202
 - Kept the Euler Pcr cell blank unless both I and K produce a finite positive critical load. No FEM calculation, solver assumption or buckling/design claim changed.
 - Added direct Node coverage for all four readiness states and updated the registered desktop/390px Chromium export regression for the 14-column schedule. Implemented on dev; exact-head Quality and release are pending.
 
+
+
+## 2026-11-28 — Improve PRODUCT precision when BigInt is unavailable
+
+- Replaced per-factor rounded mantissa multiplication with a compensated double-double fallback using Dekker product residuals, carried low components and explicit nearest-even final scaling for normal and subnormal results.
+- Kept the exact BigInt/DataView accumulator unchanged and documented the fallback as compensated finite-precision arithmetic, not arbitrary precision.
+- Added registered Chromium coverage with BigInt and DataView disabled for one-ulp recovery, normal products, overflow, zero factors, signed underflow and subnormal ties. Updated the Data Tables contract and structural regression.
+- Synchronized `src/data-tables.js` with its single inlined `index.html` copy in one atomic dev commit. Exact-head Quality and release remain pending.

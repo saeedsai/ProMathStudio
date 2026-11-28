@@ -1,3 +1,15 @@
+## 2026-11-28 20:25 CET — IMPROVE PRODUCT FALLBACK WITHOUT BIGINT/DATAVIEW
+
+- Starting dev `daec9e10d9b885343869fc5d3ea3b2a89cbdd997`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 147 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 147 commits / 49 files, zero independent reviews.
+- Exact-head parent Push #46180929819 and PR #46180934998 were in progress (107/217 and 98/217 respectively), zero failures/skips observed; Truss 212/214/215 pending. Fresh exact-head checks are required for this change.
+- Reproduced one-ulp drift in the old BigInt/DataView compatibility fallback for PRODUCT(1e-200,1e-200,1e200). Replaced per-factor rounded mantissas with compensated double-double multiplication using Dekker splitting and a carried low residual; added explicit nearest-even normal/subnormal final scaling. BigInt exact path unchanged.
+- Added registered browser coverage with both BigInt and DataView disabled, verifying one-ulp recovery, normal-range result, overflow, zero factor, negative underflow/nested negative zero and subnormal tie rounding. Added static regression assertions and updated the Data Tables contract.
+- Updated `src/data-tables.js` and the complete standalone `index.html` in exact one-occurrence parity, plus tests, docs, plan, ledger and changelog in one atomic Git tree/commit on existing dev.
+- Isolated Node/V8 check: 8 edge references passed; 100,000 seeded random finite products matched the exact BigInt reference with zero mismatches; 6,000 factors benchmarked in 0.15 ms. Full local repository tests/build unavailable because no checkout is mounted; fresh exact-head GitHub Actions must certify the browser and structural tests.
+- PR #191 remains blocked by zero independent reviews and absent/unverifiable branch protection (rulesets empty; branch-protection GET 403). No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain latest verified successes on 24-Nov-2026 at unchanged main; this change is dev-only. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
 ## 2026-11-28 19:00 CET — FIX NUMERIC/SCIENTIFIC-NOTATION DATA TABLE SORTING
 
 - Starting refs: dev 41abbe187e08bee14bdc86dde0d76b4cd6034250, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 144 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 144 commits / 49 files, zero independent reviews.

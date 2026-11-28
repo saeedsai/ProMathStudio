@@ -88,3 +88,7 @@ The supported cell grid is A1:AF6000. When a structural insertion moves a previo
 ## Action menus and accessibility
 
 The Data Tables toolbar groups related controls into native disclosure menus: **Table**, **Filter**, **Combine**, **Files** and **Python**. Their summaries expose explicit accessible names (“Table actions”, “Filter actions”, etc.) while retaining the visible labels. Open **Table** to add, duplicate, rename or delete a sheet; the controls are intentionally hidden while that menu is collapsed.
+
+## PRODUCT compatibility precision
+
+PRODUCT uses exact binary64 integer-significand and power-of-two accumulation with one nearest-even rounding when both BigInt and DataView are available. If either API is unavailable, the compatibility path multiplies normalized mantissas as a compensated double-double: Dekker splitting recovers the high-product rounding residual, the low component is carried across factors, and the final exponent is restored only once. The subnormal path rounds explicitly to integer multiples of the minimum subnormal using ties-to-even. This is a substantial precision improvement over rounding the mantissa after every factor, but the fallback remains finite-precision binary64 arithmetic rather than arbitrary precision or a formal correctly-rounded guarantee for every possible factor sequence. The registered browser regression disables both BigInt and DataView and checks normal-range recovery, overflow, signed underflow zero, and subnormal rounding.

@@ -1,3 +1,21 @@
+## Checkpoint — 28 November 2026, 19:58 CET
+
+- Starting refs: dev `c3f38fc41f44e80c0defb4d02833d346890b1c10`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev = **146 ahead / 0 behind**; exactly dev/main. PR #191 open, mergeable and synchronized; independent submitted reviews: **0**.
+- Exact-head Push Quality [#46177701401](https://github.com/saeedsai/ProMathStudio/actions/runs/46177701401) and PR Quality [#46177705156](https://github.com/saeedsai/ProMathStudio/actions/runs/46177705156) both passed **218/218**, zero failures and zero skipped steps on `c3f38fc41f44e80c0defb4d02833d346890b1c10`, including Truss steps 212, 214 and 215. No existing exact-head CI failure was present at the start.
+- Added an explicit `Euler input readiness` column to the Truss material-schedule CSV, carrying the validated states `Not supplied`, `Missing I`, `Missing K` and `Ready`. Pcr remains blank unless both inputs yield a finite positive value; solver calculations and design assumptions are unchanged.
+- Added direct Node coverage for all four states and registered Chromium export coverage for the 14-column schema and a ready member. Updated Structural Truss documentation, the living plan, execution ledger and changelog in the same atomic dev commit.
+- The change is confined to adjacent `tools/truss-fem.js` and Truss tests/docs. No root standalone bundle edit is required. Fetching current `index.html` returned an empty body (0 characters) with a blob SHA; Data Tables source/bundle work is deferred rather than risking a mismatch.
+- One bounded local Git check found no checkout at `/` and `git ls-remote` failed because `github.com` could not resolve. The connected GitHub integration was used; no repeated network retries.
+- Frozen historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+### NEXT FIVE — 28 November 2026, 19:58 CET
+
+1. **P0 — Release PR #191 only after governance is satisfied.** Acceptance: Push and PR Quality green on the identical latest dev SHA (218/218, zero failures/skips); independent submitted approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; complete diff inspection; ordinary PR merge; successful main Quality, Pages deployment and hosted save/import smoke.
+2. **P1 — Finish Data Tables numeric and XLSX integrity.** Acceptance: exercise PRODUCT when BigInt is unavailable (the compatibility fallback still needs a single-round precision audit); compensated SUM/AVERAGE cancellation and subnormal residuals; MIN/MAX across 132,000 cells; XLSX CRC, declared-size and data-descriptor rejection with original workbook preserved. Scientific-notation numeric sorting and stable formula rewrites are already implemented and covered by `tests/smoke_sheet_sort_references.py`; verify rather than duplicate. Do not edit `src/data-tables.js` until the synchronized standalone `index.html` can be fetched in full.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 workspace round-trips; absent/null/empty/partial solver state; valid assumptions and selector boundaries; injected failure after every restore stage; complete in-memory/localStorage rollback; desktop/390px tests and exact source/bundle parity.
+4. **P1 — Finish the seven-shape Truss FEM reference/UI matrix.** Acceptance: independent Decimal area, centroid, Ixx/Iyy, Jp, rp, Sx/Sy, rx/ry and signed-face references for all seven shapes; L-angle principal r1/r2 and S1+/S1−/S2+/S2−; thin-wall/cavity transitions; sub-ULP arithmetic; mixed-scale reactions/energy; mechanisms; Euler readiness and CSV labels; desktop/390px browser regressions.
+5. **P1 — Harden adaptive RK45 difficult-workload boundaries.** Acceptance: recoverable/unrecoverable overflow retries; forward/backward ULP monotonicity; subnormal intervals/underflow; attempt exhaustion; endpoint snapping; accepted/rejected-step diagnostics; stale table/graph export invalidation and desktop/390px recovery.
+
 ## Checkpoint — 28 November 2026, 19:27 CET
 
 - Starting refs verified from GitHub: dev `873b54b54a87f9f01274b4231c7bd30a8eb296a2`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **145 ahead / 0 behind**; exactly two branches (dev, main). PR #191 is open, mergeable and synchronized to dev (145 commits / 49 files); independent submitted reviews: **0**.

@@ -1969,3 +1969,11 @@ Recent entries are listed here (newest first). Earlier release notes through 202
 - Fixed a reproducible one-ulp error: PRODUCT(1e-200,1e-200,1e200) now returns the correctly rounded binary64 value 1e-200 rather than 9.999999999999998e-201.
 - Added browser regressions for normal-range recovery, negative underflow to signed zero, and tie-to-even subnormal rounding; retained empty-range identity, zero-factor, overflow and nested PRODUCT coverage. Updated Data Tables numerical documentation.
 - Updated src/data-tables.js and its standalone index.html copy in exact parity, with tests and living development records. Implemented on dev; fresh exact-head Quality and release are pending.
+
+
+## 2026-11-28 — Export Euler input readiness in Truss material schedules
+
+- Added an explicit `Euler input readiness` column to the per-member material CSV, using `Not supplied`, `Missing I`, `Missing K` and `Ready` labels from the validated member preview.
+- Kept the Euler Pcr cell blank unless both I and K produce a finite positive critical load. No FEM calculation, solver assumption or buckling/design claim changed.
+- Added direct Node coverage for all four readiness states and updated the registered desktop/390px Chromium export regression for the 14-column schedule. Implemented on dev; exact-head Quality and release are pending.
+

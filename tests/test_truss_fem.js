@@ -1183,13 +1183,14 @@ test('inspectJSON reports complete and partial aggregate member mass without tre
 test('material schedule CSV exports validated per-member SI quantities without solving',()=>{
  const barCSV=fem.exportMaterialCSV(fem.examples.bar);
  const header='"Member ID","Start joint ID","End joint ID","Centreline length (m)","Cross-sectional area (m²)","Axial material volume (m³)","Elastic modulus (GPa)","Axial stiffness EA/L (kN/mm)","Density (kg/m³)","Member mass (kg)","Second moment of area I (mm⁴)","Effective length factor K (-)","Euler critical load Pcr (kN)"';
- assert.equal(barCSV,header+'\r\n"AB","A","B","2","0.001","0.002","200","100","","","","",""\r\n');
+ assert.equal(barCSV,header+'\r\n"AB","A","B","2","0.001","0.002","200","100","","","","","Not supplied",""\r\n');
  assert.ok(barCSV.endsWith('\r\n'));
  assert.equal(barCSV.replace(/\r\n/g,'').includes('\n'),false);
  const triangleCSV=fem.exportMaterialCSV(fem.examples.triangle);
  const rows=triangleCSV.trimEnd().split('\r\n').map(line=>line.slice(1,-1).split('","'));
- assert.deepEqual(rows[0],['Member ID','Start joint ID','End joint ID','Centreline length (m)','Cross-sectional area (m²)','Axial material volume (m³)','Elastic modulus (GPa)','Axial stiffness EA/L (kN/mm)','Density (kg/m³)','Member mass (kg)','Second moment of area I (mm⁴)','Effective length factor K (-)','Euler critical load Pcr (kN)']);
+ assert.deepEqual(rows[0],['Member ID','Start joint ID','End joint ID','Centreline length (m)','Cross-sectional area (m²)','Axial material volume (m³)','Elastic modulus (GPa)','Axial stiffness EA/L (kN/mm)','Density (kg/m³)','Member mass (kg)','Second moment of area I (mm⁴)','Effective length factor K (-)','Euler input readiness','Euler critical load Pcr (kN)']);
  assert.equal(rows.length,4);
+ assert.ok(rows.slice(1).every(row=>row[12]==='Not supplied'&&row[13]===''));
  const lengths=[4,Math.hypot(2,3),Math.hypot(2,3)];
  rows.slice(1).forEach((row,i)=>{
   close(Number(row[3]),lengths[i]);close(Number(row[4]),0.0012);close(Number(row[5]),lengths[i]*0.0012);
@@ -1283,12 +1284,24 @@ test('optional Euler buckling estimate uses SI units, validates I/K and remains 
   members:[{id:'AB',a:'A',b:'B',E:200e9,A:0.001,I:1e-6,K:1}]};
  const legacyMetric=fem.inspectJSON(JSON.stringify(legacy)).memberMetrics[0];
  close(legacyMetric.secondMoment,1e-6);close(legacyMetric.eulerCriticalLoad,expected,1e-12);
+ const readinessCases=[
+  [clone(bar),'Not supplied'],
+  [(()=>{const model=clone(bar);model.members[0].I=1e6;return model;})(),'Missing K'],
+  [(()=>{const model=clone(bar);model.members[0].K=1;return model;})(),'Missing I'],
+  [pinned,'Ready']
+ ];
+ for(const [model,label] of readinessCases){
+  const exportedRows=fem.exportMaterialCSV(model).trimEnd().split(String.fromCharCode(13)+String.fromCharCode(10)).map(line=>line.slice(1,-1).split('","'));
+  assert.equal(exportedRows[1][12],label);
+  assert.equal(exportedRows[1][13],label==='Ready'?String(fem.inspectJSON(JSON.stringify(model)).memberMetrics[0].eulerCriticalLoad/1000):'');
+ }
  const rows=fem.exportMaterialCSV(pinned).trimEnd().split(String.fromCharCode(13)+String.fromCharCode(10)).map(line=>line.slice(1,-1).split('\",\"'));
- assert.deepEqual(rows[0].slice(-3),['Second moment of area I (mm⁴)','Effective length factor K (-)','Euler critical load Pcr (kN)']);
+ assert.deepEqual(rows[0].slice(-4),['Second moment of area I (mm⁴)','Effective length factor K (-)','Euler input readiness','Euler critical load Pcr (kN)']);
  assert.equal(rows[1][10],'1000000');assert.equal(rows[1][11],'1');
  const eulerCriticalLoadKN=metric.eulerCriticalLoad/1000;
- assert.equal(rows[1][12],String(eulerCriticalLoadKN),'Euler CSV must preserve the shortest round-trip kN value');
- assert.equal(Number(rows[1][12]),eulerCriticalLoadKN);
+ assert.equal(rows[1][12],'Ready');
+ assert.equal(rows[1][13],String(eulerCriticalLoadKN),'Euler CSV must preserve the shortest round-trip kN value');
+ assert.equal(Number(rows[1][13]),eulerCriticalLoadKN);
  close(eulerCriticalLoadKN,expected/1000,1e-12);
  const tinyCSV=clone(bar);
  tinyCSV.members[0].E=1e-170;tinyCSV.members[0].area=1e-155;

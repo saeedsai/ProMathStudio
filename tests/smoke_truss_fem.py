@@ -1490,10 +1490,10 @@ def main():
                 'Member ID', 'Start joint ID', 'End joint ID', 'Centreline length (m)',
                 'Cross-sectional area (m²)', 'Axial material volume (m³)', 'Elastic modulus (GPa)',
                 'Axial stiffness EA/L (kN/mm)', 'Density (kg/m³)', 'Member mass (kg)',
-                'Second moment of area I (mm⁴)', 'Effective length factor K (-)', 'Euler critical load Pcr (kN)'
+                'Second moment of area I (mm⁴)', 'Effective length factor K (-)', 'Euler input readiness', 'Euler critical load Pcr (kN)'
             ]
             assert len(material_rows) == 2  # header plus the imported AB member
-            assert all(len(row) == 13 for row in material_rows)
+            assert all(len(row) == 14 for row in material_rows)
             assert material_rows[1][:3] == ['AB', 'A', 'B']
             assert float(material_rows[1][3]) == 2.0
             assert abs(float(material_rows[1][4]) - 0.001) < 1e-15  # schedule is SI m², not editor mm²
@@ -1504,6 +1504,8 @@ def main():
             assert float(material_rows[1][8]) == 7850.0
             assert float(material_rows[1][10]) == 1000000.0
             assert float(material_rows[1][11]) == 1.0
+            assert material_rows[1][12] == 'Ready'
+            assert float(material_rows[1][13]) > 0.0
             svg_metadata = page.evaluate("""text => {
                 const document = new DOMParser().parseFromString(text, 'image/svg+xml');
                 const root = document.documentElement;

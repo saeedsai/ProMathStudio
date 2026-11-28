@@ -1558,7 +1558,7 @@
   function exportMaterialCSV(model) {
     const preview = inspectJSON(exportJSON(model));
     const rows = [
-      ['Member ID', 'Start joint ID', 'End joint ID', 'Centreline length (m)', 'Cross-sectional area (m²)', 'Axial material volume (m³)', 'Elastic modulus (GPa)', 'Axial stiffness EA/L (kN/mm)', 'Density (kg/m³)', 'Member mass (kg)', 'Second moment of area I (mm⁴)', 'Effective length factor K (-)', 'Euler critical load Pcr (kN)'],
+      ['Member ID', 'Start joint ID', 'End joint ID', 'Centreline length (m)', 'Cross-sectional area (m²)', 'Axial material volume (m³)', 'Elastic modulus (GPa)', 'Axial stiffness EA/L (kN/mm)', 'Density (kg/m³)', 'Member mass (kg)', 'Second moment of area I (mm⁴)', 'Effective length factor K (-)', 'Euler input readiness', 'Euler critical load Pcr (kN)'],
       ...preview.memberMetrics.map(member => {
         const eulerCriticalLoadKN = member.eulerCriticalLoad === null ? '' : member.eulerCriticalLoad / 1000;
         if (member.eulerCriticalLoad !== null && member.eulerCriticalLoad > 0 && !(eulerCriticalLoadKN > 0)) {
@@ -1569,6 +1569,9 @@
           member.density ?? '', member.mass ?? '',
           member.secondMoment === null ? '' : member.secondMoment * 1e12,
           member.effectiveLengthFactor ?? '',
+          member.eulerInputStatus === 'ready' ? 'Ready' :
+            member.eulerInputStatus === 'missing-I' ? 'Missing I' :
+              member.eulerInputStatus === 'missing-K' ? 'Missing K' : 'Not supplied',
           eulerCriticalLoadKN];
       })
     ];

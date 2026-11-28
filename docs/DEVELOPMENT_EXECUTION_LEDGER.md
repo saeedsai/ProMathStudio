@@ -3081,3 +3081,16 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - Updated src/data-tables.js and the exact inlined module in index.html, plus tests/smoke_data_tables.py, tests/test_sheet_numeric_hardening.py, docs/DATA_TABLES.md, this plan, this ledger and CHANGELOG.md in one atomic Git tree/commit on existing dev. Verified the old source occurred exactly once in the 1,319,035-character bundle and the new source occurs exactly once after replacement.
 - Isolated Node/V8 checks passed 11 numerical edge references. A 6,000-factor benchmark completed in about 40 ms. Full local Playwright/Python/build checks remain unavailable because no checkout is mounted; fresh exact-head Push/PR Quality must certify this candidate.
 - PR #191 remains open/mergeable with zero independent reviews; dev/main protections false and rulesets empty. No merge or direct main update. Main Quality #45360386408/#45360390636 (218/218) and Pages #45360367251 (build/status/deploy) remain successful on 24-Nov-2026 at unchanged main. This dev change is not live. Historical inventory remains 166 gaps / 95 partial.
+
+
+## 2026-11-28 19:58 CET — EXPORT EULER INPUT READINESS IN TRUSS MATERIAL CSV
+
+- Starting refs: dev `c3f38fc41f44e80c0defb4d02833d346890b1c10`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 146 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, zero independent submitted reviews.
+- Starting exact-head Push Quality [#46177701401](https://github.com/saeedsai/ProMathStudio/actions/runs/46177701401) and PR Quality [#46177705156](https://github.com/saeedsai/ProMathStudio/actions/runs/46177705156) both passed 218/218, zero failures/skips, including Truss steps 212/214/215.
+- Added explicit `Euler input readiness` to the material schedule CSV. All four validated states use the pre-solve UI labels; Pcr remains blank for incomplete I/K pairs.
+- Added direct Node assertions for `Not supplied`, `Missing I`, `Missing K` and `Ready`; updated the Chromium material-export assertion to require the 14-column schema and Ready status for a fully specified member.
+- Updated `tools/truss-fem.js`, `tests/test_truss_fem.js`, `tests/smoke_truss_fem.py`, `docs/STRUCTURAL_TRUSS_FEM.md`, the living plan and changelog in one atomic Git tree/commit on existing dev. No root `index.html` change is required for adjacent Truss assets.
+- Isolated V8 execution of the actual FEM module passed the four readiness states, blank/finite Pcr semantics and CSV quoting/CRLF shape. Full Node, Python/Chromium and build checks are pending exact-head GitHub Actions because no local checkout is mounted.
+- Branch protections are absent (`protected:false` on both branches), rulesets are empty, and branch-protection reads are unavailable to the integration (HTTP 403). PR #191 still needs an independent review; no merge or bypass.
+- Main Quality #45360386408 and Pages #45360367251 remain latest verified successful production evidence on 24-Nov-2026 for unchanged main. This dev change is not live. Historical inventory remains **166 gaps / 95 partial**, unchanged.
+

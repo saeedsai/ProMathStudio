@@ -410,6 +410,10 @@
     let analyticSectionModulusX = null, analyticSectionModulusY = null;
     let productOfInertia = null, principalMomentMajor = null, principalMomentMinor = null, principalAxisAngleDegrees = null;
     let principalRadiusOfGyrationMajor = null, principalRadiusOfGyrationMinor = null;
+    let principalExtremeFiberDistanceMajorPositive = null, principalExtremeFiberDistanceMajorNegative = null;
+    let principalExtremeFiberDistanceMinorPositive = null, principalExtremeFiberDistanceMinorNegative = null;
+    let principalSectionModulusMajorPositive = null, principalSectionModulusMajorNegative = null;
+    let principalSectionModulusMinorPositive = null, principalSectionModulusMinorNegative = null;
     let boundsWidth, boundsHeight, centroidX, centroidY;
     if (angle) {
       const width = finite(dimensions.width, 'L-angle outer width B (mm)');
@@ -992,6 +996,42 @@
     if (angle) {
       principalRadiusOfGyrationMajor = optionalRadiusOfGyration(principalMomentMajor);
       principalRadiusOfGyrationMinor = optionalRadiusOfGyration(principalMomentMinor);
+      // An L-angle is unsymmetric about both principal axes: retain the two
+      // extreme-fibre distances and elastic moduli on each signed side.
+      const theta = principalAxisAngleDegrees * Math.PI / 180;
+      const cosine = Math.cos(theta), sine = Math.sin(theta);
+      const legThickness = finite(dimensions.thickness,'L-angle leg thickness t (mm)');
+      const vertices = [[0,0],[boundsWidth,0],[boundsWidth,legThickness],
+        [legThickness,legThickness],[legThickness,boundsHeight],[0,boundsHeight]];
+      let majorPositive = 0, majorNegative = 0, minorPositive = 0, minorNegative = 0;
+      let projectionsFinite = true;
+      for (const [x,y] of vertices) {
+        const dx = x - centroidX, dy = y - centroidY;
+        const majorProjection = dx*cosine + dy*sine;
+        const minorProjection = -dx*sine + dy*cosine;
+        if (!Number.isFinite(majorProjection) || !Number.isFinite(minorProjection)) {
+          projectionsFinite = false; break;
+        }
+        majorPositive = Math.max(majorPositive,majorProjection);
+        majorNegative = Math.max(majorNegative,-majorProjection);
+        minorPositive = Math.max(minorPositive,minorProjection);
+        minorNegative = Math.max(minorNegative,-minorProjection);
+      }
+      const optionalSectionModulus = (moment,distance) => {
+        if (!(moment > 0) || !(distance > 0) || !Number.isFinite(moment) || !Number.isFinite(distance)) return null;
+        const value = moment / distance;
+        return Number.isFinite(value) && value > 0 ? value : null;
+      };
+      if (projectionsFinite) {
+        principalExtremeFiberDistanceMajorPositive = majorPositive;
+        principalExtremeFiberDistanceMajorNegative = majorNegative;
+        principalExtremeFiberDistanceMinorPositive = minorPositive;
+        principalExtremeFiberDistanceMinorNegative = minorNegative;
+        principalSectionModulusMajorPositive = optionalSectionModulus(principalMomentMajor,majorPositive);
+        principalSectionModulusMajorNegative = optionalSectionModulus(principalMomentMajor,majorNegative);
+        principalSectionModulusMinorPositive = optionalSectionModulus(principalMomentMinor,minorPositive);
+        principalSectionModulusMinorNegative = optionalSectionModulus(principalMomentMinor,minorNegative);
+      }
     }
     if (!(sectionModulusX > 0) || !(sectionModulusY > 0)) throw Error('Section modulus underflow; increase the section dimensions or wall thickness.');
     if (!(radiusOfGyrationX > 0) || !(radiusOfGyrationY > 0)) throw Error('Radius of gyration underflow; increase the section dimensions.');
@@ -1008,7 +1048,11 @@
       extremeFiberDistanceAboutX, extremeFiberDistanceAboutY,
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),
       ...(angle ? {productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees,
-        principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor} : {})});
+        principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor,
+        principalExtremeFiberDistanceMajorPositive,principalExtremeFiberDistanceMajorNegative,
+        principalExtremeFiberDistanceMinorPositive,principalExtremeFiberDistanceMinorNegative,
+        principalSectionModulusMajorPositive,principalSectionModulusMajorNegative,
+        principalSectionModulusMinorPositive,principalSectionModulusMinorNegative} : {})});
   }
   const supportFlag = (value, name) => {
     if (value === undefined || value === false || value === 'false') return false;

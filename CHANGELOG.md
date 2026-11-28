@@ -1,3 +1,10 @@
+## 2026-11-28 — Add signed principal section moduli for L-angle sections
+
+- Truss section properties now expose positive/negative extreme-fibre distances and elastic section moduli on both principal axes of an L-angle.
+- The section helper displays S1+/S1− and S2+/S2− separately, preserving the unsymmetric section's two-sided geometry.
+- Added independent high-precision references, S*c=I checks, direct Node coverage and registered desktop/390px Chromium UI regression.
+- Implemented on dev; fresh exact-head Push/PR Quality is required. Not live on main. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 2026-11-28 — Add range-safe principal radii of gyration to L-angle sections
 
 - The Truss section helper now exposes immutable major/minor principal radii r1/r2 for L-angles, derived from I1/I2 and area.

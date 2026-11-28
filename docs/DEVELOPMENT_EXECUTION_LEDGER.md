@@ -2981,3 +2981,16 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - Isolated V8 execution of the actual modified production module and focused assertions passed before commit. Full local Node/Python/Playwright/build checks remain unavailable because the execution container has no checkout; fresh exact-head Push/PR Quality is authoritative.
 - PR #191 remains open/mergeable; independent reviews 0. Branch-protection read returns HTTP 403 and rulesets are empty. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026; this dev change is not live.
 - Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+
+---
+
+## 2026-11-28 15:27 CET — Add signed principal section moduli for L-angle geometry
+
+- Starting refs: dev `440d5ccc3708e7af3a7a789b90fec4fea305217b`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 137 ahead / 0 behind; exactly dev/main branches.
+- Starting exact-head Push Quality #46150377463 and PR Quality #46150381620 both passed 218/218 with zero failures/skips, including Truss steps 212, 214 and 215. New candidate checks remain pending.
+- Added L-angle principal-axis extreme-fibre distances and elastic section moduli for both signed sides of both principal axes. The major axis follows theta counter-clockwise from +x; the minor axis is theta+90 degrees. The six polygon vertices are projected from the centroid, so asymmetric positive/negative distances remain distinct.
+- Independent high-precision 100 × 80 × 10 mm references cover c1+/c1−/c2+/c2− and S1+/S1−/S2+/S2−; direct tests verify all values and S*c=I. Registered Chromium smoke checks both visible modulus pairs at desktop and 390px.
+- Updated adjacent Truss source/UI, Node and browser tests, Structural Truss contract, living plan, this ledger and changelog together in one atomic Git tree/commit on existing dev. No index.html bundle edit is required for this standalone tool.
+- Isolated V8 execution of the actual modified production module and focused numerical assertions passed. Full local repository tests/build remain unavailable because no checkout is mounted; exact-head Push/PR Quality is required for full certification.
+- PR #191 remains open/mergeable, independent reviews 0. Branches unprotected, rulesets empty, branch-protection read 403; no merge/direct main update. Main Quality #45360386408 and Pages #45360367251 remain successful on 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.

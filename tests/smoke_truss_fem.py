@@ -1119,6 +1119,7 @@ def main():
             angle_result_text = page.locator('#section-result').inner_text()
             assert angle_result_text.startswith('L-angle (web left, bottom leg right): area ')
             assert 'principal r1 ' in angle_result_text and 'principal r2 ' in angle_result_text, angle_result_text
+            assert 'principal S1(+/−) ' in angle_result_text and 'principal S2(+/−) ' in angle_result_text, angle_result_text
             after_angle = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;

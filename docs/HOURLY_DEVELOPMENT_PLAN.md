@@ -1,3 +1,17 @@
+## Latest checkpoint — 28 November 2026, 15:27 CET
+
+- Starting refs verified before this iteration: dev `440d5ccc3708e7af3a7a789b90fec4fea305217b`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **137 ahead / 0 behind**; exactly two branches (dev, main). PR #191 is open, mergeable and synchronized, 137 commits / 49 files.
+- Re-read root `AGENTS.md`, the frozen 26-Oct inventory, this plan, Structural Truss FEM contract/source/tests, PR #191 and reviews, branch refs, latest exact-head Actions and main/Pages evidence.
+- Starting exact-head Push Quality [#46150377463](https://github.com/saeedsai/ProMathStudio/actions/runs/46150377463) and PR Quality [#46150381620](https://github.com/saeedsai/ProMathStudio/actions/runs/46150381620) both passed **218/218**, zero failures/skips. Truss browser/analytical steps 212, 214 and 215 passed in both. This certifies the starting SHA only; the new candidate needs fresh checks.
+- Added four signed extreme-fibre distances and four elastic section moduli for L-angle principal axes. The helper projects the six polygon vertices onto the major axis (theta) and minor axis (theta+90 degrees), then reports S1+/S1− and S2+/S2− separately; this preserves the asymmetry of the L-angle instead of collapsing both faces into one modulus.
+- Added independent high-precision references for a 100 × 80 × 10 mm L-angle: c1+ 38.2179047400368571 mm, c1− 34.8974425509531132 mm, c2+ 57.7313062668452993 mm, c2− 69.4791194125557754 mm; S1+ 55915.4124078321 mm³, S1− 61235.7166798756 mm³, S2+ 8470.45596013644 mm³, S2− 7038.23668735346 mm³. Tests verify all eight values and S*c=I for every side.
+- The Truss section-helper result now visibly includes both principal modulus pairs. Updated direct Node and registered desktop/390px Chromium regressions, engineering contract, this plan, execution ledger and changelog in one atomic Git tree/commit on existing dev. Truss uses adjacent standalone assets; no root `index.html` bundle change is required.
+- Isolated V8 execution of the actual modified production FEM module passed the independent distance/modulus checks and S*c=I identities. Full local repository Node/Python/Playwright/build commands remain unavailable because the container has no checkout; new exact-head GitHub Actions are pending after the commit.
+- PR #191 remains open/mergeable; independent reviews **0**. Branches report `protected:false`, rulesets empty, branch-protection read HTTP 403. No merge or bypass. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026; this dev change is not live.
+- Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+---
+
 ## Latest checkpoint — 28 November 2026, 14:23 CET
 
 - Verified GitHub refs: dev `e42cafd77846f0ce2ea7071a09682a7bca6759b0`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **136 ahead / 0 behind**; exactly two branches (dev, main). PR #191 is open, mergeable and synchronized, 136 commits / 49 files.
@@ -132,7 +146,7 @@
 - Historical audit remains frozen at **166 gaps / 95 partial**; no counts are reduced.
 # ProMathStudio — Hourly Development Plan
 
-**Last updated:** 28 November 2026, 14:23 CET  
+**Last updated:** 28 November 2026, 15:27 CET  
 **Repository:** [saeedsai/ProMathStudio](https://github.com/saeedsai/ProMathStudio)  
 **Development branch:** `dev` · **Release branch:** `main`
 
@@ -159,12 +173,12 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ## Current repository and release checkpoint
 
-- Starting refs for this iteration: dev `e42cafd77846f0ce2ea7071a09682a7bca6759b0`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; verified compare **136 ahead / 0 behind** and exactly two branch refs (dev, main).
-- PR [#191](https://github.com/saeedsai/ProMathStudio/pull/191) is the sole dev-to-main release PR, open and mergeable at the starting head, 136 commits and 49 changed files; submitted independent reviews: **0**.
+- Starting refs for this iteration: dev `440d5ccc3708e7af3a7a789b90fec4fea305217b`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; verified compare **137 ahead / 0 behind** and exactly two branch refs (dev, main).
+- PR [#191](https://github.com/saeedsai/ProMathStudio/pull/191) is the sole dev-to-main release PR, open and mergeable at the starting head, 137 commits and 49 changed files; submitted independent reviews: **0**.
 - Both branches report `protected:false`; repository rulesets are empty and branch-protection reads return HTTP 403 (Resource not accessible by integration). No merge is authorized.
-- Exact-head Push Quality [#46148965439](https://github.com/saeedsai/ProMathStudio/actions/runs/46148965439) passed **218/218** on `e42cafd77846f0ce2ea7071a09682a7bca6759b0`, zero failures/skips. PR Quality [#46148970383](https://github.com/saeedsai/ProMathStudio/actions/runs/46148970383) is still running on that exact SHA; step 212 is in progress, with no failures or skipped steps observed.
-- The local execution container has no Git checkout (`git rev-parse --show-toplevel` returned `fatal: not a git repository`). The GitHub integration cannot retrieve the oversized standalone `index.html`; this iteration changes only adjacent standalone Truss assets, tests and docs, without risking source/bundle parity.
-- Latest verified production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on 24-Nov-2026 at unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`. No newer Pages deployment was found in the inspected run history; the new dev work is not live.
+- Exact-head Push Quality [#46150377463](https://github.com/saeedsai/ProMathStudio/actions/runs/46150377463) and PR Quality [#46150381620](https://github.com/saeedsai/ProMathStudio/actions/runs/46150381620) both passed **218/218** on `440d5ccc3708e7af3a7a789b90fec4fea305217b`, zero failures and zero skipped steps. Truss steps 212, 214 and 215 passed in both. Fresh exact-head checks are required for the new candidate.
+- The local execution container has no Git checkout (`git rev-parse --show-toplevel` returned `fatal: not a git repository`). The connected GitHub integration cannot retrieve the oversized standalone `index.html`; this iteration changes only adjacent standalone Truss assets, tests and docs, without risking source/bundle parity.
+- Latest verified production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on 24-Nov-2026 at unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`. No newer Pages deployment was found in the inspected main Actions history; the new dev work is not live.
 - The historical 26-Oct inventory remains frozen at **166 gaps / 95 partial**.
 
 
@@ -172,7 +186,7 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ### 1. P0 — Certify and release PR #191 safely
 
-**Status:** Exact-head Push Quality #46145540744 and PR Quality #46145544902 both passed 218/218 on `e59688f64fd92081bc52da15339dc1595c6c27b3`, zero failures and zero skipped steps, including Truss steps 212, 214 and 215. Promotion remains blocked by zero independent submitted reviews, both branches reporting unprotected, empty repository rulesets and branch-protection GET 403. No merge is authorized. The next dev candidate must receive fresh exact-head checks.
+**Status:** The current starting dev head `440d5ccc3708e7af3a7a789b90fec4fea305217b` passed exact-head Push Quality [#46150377463](https://github.com/saeedsai/ProMathStudio/actions/runs/46150377463) and PR Quality [#46150381620](https://github.com/saeedsai/ProMathStudio/actions/runs/46150381620), each 218/218 with zero failures/skips; Truss steps 212, 214 and 215 passed in both. The new candidate from this iteration still requires fresh exact-head checks. Promotion remains blocked by zero independent submitted reviews, both branches reporting `protected:false`, empty repository rulesets and branch-protection GET 403. No merge is authorized.
 **Acceptance tests:**
 - Fresh Push and PR Quality both pass on the same exact candidate SHA; all 218 steps complete with zero failures and zero skipped tests.
 - Inspect the complete PR diff and review threads; an eligible independent reviewer approves.
@@ -200,9 +214,9 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ### 4. P1 — Finish seven-shape Truss FEM reference and disclosure coverage
 
-**Status:** Partial. Truss FEM has compensated stiffness/reaction/energy accumulation, seven-shape boundary fixes, aggregate material mass, range-aware Euler ratios, sub-threshold compression screening, per-member Euler readiness and signed-zero/non-finite-safe results CSV serialization. The applied-moment underflow fixture is isolated from the built-in bar load. The helper exposes centroidal polar area moment Jp and range-safe polar radius rp for all seven shapes; L-angle principal radii r1/r2 are now included with split-square-root range handling. The broader Decimal reference matrix remains open.
+**Status:** Partial. Truss FEM has compensated stiffness/reaction/energy accumulation, seven-shape boundary fixes, aggregate material mass, range-aware Euler ratios, sub-threshold compression screening, per-member Euler readiness and signed-zero/non-finite-safe results CSV serialization. The helper exposes Jp/rp for all seven shapes and L-angle principal r1/r2 with range-safe handling. This iteration adds signed extreme-fibre distances and principal elastic section moduli S1+/S1−/S2+/S2− for L-angles; the wider seven-shape Decimal reference matrix remains open.
 **Acceptance tests:**
-- Independent Decimal area, centroid, Ixx/Iyy, Jp=Ixx+Iyy, rp=hypot(rx,ry), Sx/Sy and rx/ry references for all seven shapes; for L-angles also verify r1=sqrt(I1/A) and r2=sqrt(I2/A). If I1/A overflows while r1 is representable, split square roots must retain r1 without rejecting the section; unrepresentable optional radii return null.
+- Independent Decimal area, centroid, Ixx/Iyy, Jp=Ixx+Iyy, rp=hypot(rx,ry), Sx/Sy and rx/ry references for all seven shapes; for L-angles also verify r1/r2 and the four signed principal section moduli S1+/S1−/S2+/S2− from polygon extreme-fibre projections. Check S·c=I on each side, asymmetric positive/negative values, principal-axis orientation and optional range handling.
 - Thin-wall/cavity transitions, sub-ULP contributions, mixed-scale stiffness, mechanism rejection, SI boundaries, equilibrium residual and energy references.
 - Euler mass/readiness/ratio boundaries: unknown density is not zero; explicit zero density is known; partial subtotal never claims a complete total; overflow rejects; tiny compression with supplied I/K is assessed.
 - Results CSV preserves `-0` for member force/stress/strain, joint displacement and support reaction; positive zero remains `0`; finite values round-trip; numeric NaN/±Infinity abort without a download.

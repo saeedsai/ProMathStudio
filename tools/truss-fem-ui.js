@@ -344,6 +344,9 @@
       const principalMetrics=angle
         ? '; Ixy '+fmtSectionMoment(properties.productOfInertia)+' mm⁴; principal I1 '+fmtSectionMoment(properties.principalMomentMajor)+' mm⁴; principal I2 '+fmtSectionMoment(properties.principalMomentMinor)+' mm⁴; principal r1 '+(properties.principalRadiusOfGyrationMajor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMajor,5)+' mm')+'; principal r2 '+(properties.principalRadiusOfGyrationMinor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMinor,5)+' mm')+'; I1 axis '+fmt(properties.principalAxisAngleDegrees,5)+'° counter-clockwise from +x'
         : '';
+      const principalSectionModuli=angle
+        ? '; principal S1(+/−) '+(properties.principalSectionModulusMajorPositive===null?'unavailable':fmt(properties.principalSectionModulusMajorPositive,5))+'/'+(properties.principalSectionModulusMajorNegative===null?'unavailable':fmt(properties.principalSectionModulusMajorNegative,5))+' mm³; principal S2(+/−) '+(properties.principalSectionModulusMinorPositive===null?'unavailable':fmt(properties.principalSectionModulusMinorPositive,5))+'/'+(properties.principalSectionModulusMinorNegative===null?'unavailable':fmt(properties.principalSectionModulusMinorNegative,5))+' mm³'
+        : '';
       const polarMetric=properties.polarSecondMoment===null
         ? '; Jp unavailable (> max; polar area moment, not a torsional constant)'
         : '; Jp '+fmtSectionMoment(properties.polarSecondMoment)+' mm⁴ (polar area moment, not a torsional constant)';
@@ -351,7 +354,7 @@
         ? '; rp unavailable (> max; polar radius of gyration)'
         : '; rp '+fmt(properties.polarRadiusOfGyration,5)+' mm (polar radius of gyration)';
       const sectionMetrics=polarMetric+polarRadiusMetric+'; Sx '+fmt(properties.sectionModulusX,5)+' mm³; Sy '+fmt(properties.sectionModulusY,5)+' mm³; rx '+fmt(properties.radiusOfGyrationX,5)+' mm; ry '+fmt(properties.radiusOfGyrationY,5)+' mm; cX '+fmt(properties.extremeFiberDistanceAboutX,5)+' mm; cY '+fmt(properties.extremeFiberDistanceAboutY,5)+' mm';
-      $('section-result').textContent=shapeName+': area '+fmt(properties.area,5)+' mm²'+moments+principalMetrics+sectionMetrics+', applied to member '+memberId+'.';
+      $('section-result').textContent=shapeName+': area '+fmt(properties.area,5)+' mm²'+moments+principalMetrics+principalSectionModuli+sectionMetrics+', applied to member '+memberId+'.';
     } catch(error) {
       $('section-result').textContent='Not applied: '+error.message;
     }

@@ -2852,3 +2852,32 @@ test('L-angle principal radii match independent references and survive an overfl
  assert.ok(Math.abs(slender.principalRadiusOfGyrationMajor/2.8867513459481288225457439025097873e199-1)<=5e-13);
  assert.ok(Math.abs(slender.principalRadiusOfGyrationMinor/5.7735026918962576450914878050195746e49-1)<=5e-13);
 });
+
+
+test('L-angle principal elastic section moduli use signed extreme fibres on both principal axes',()=>{
+ const section=fem.sectionProperties('l-angle',{width:100,height:80,thickness:10});
+ const references={
+  principalExtremeFiberDistanceMajorPositive:38.2179047400368571238975646356,
+  principalExtremeFiberDistanceMajorNegative:34.8974425509531132164183123457,
+  principalExtremeFiberDistanceMinorPositive:57.7313062668452992859089595442,
+  principalExtremeFiberDistanceMinorNegative:69.4791194125557753638196964962,
+  principalSectionModulusMajorPositive:55915.41240783206220601730521756,
+  principalSectionModulusMajorNegative:61235.71667987561723791091294530,
+  principalSectionModulusMinorPositive:8470.455960136441824771754702614,
+  principalSectionModulusMinorNegative:7038.236687353460638477985202262
+ };
+ for(const [key,reference] of Object.entries(references)){
+  const actual=section[key];
+  assert.ok(Number.isFinite(actual)&&actual>0,key+' must be finite and positive');
+  assert.ok(Math.abs(actual/reference-1)<=5e-13,key+' must match the independent high-precision reference');
+ }
+ assert.notEqual(section.principalSectionModulusMajorPositive,section.principalSectionModulusMajorNegative,
+  'the unsymmetric L-angle must retain distinct major-axis positive/negative moduli');
+ assert.notEqual(section.principalSectionModulusMinorPositive,section.principalSectionModulusMinorNegative,
+  'the unsymmetric L-angle must retain distinct minor-axis positive/negative moduli');
+ assert.ok(Math.abs(section.principalSectionModulusMajorPositive*section.principalExtremeFiberDistanceMajorPositive/section.principalMomentMajor-1)<=2e-14);
+ assert.ok(Math.abs(section.principalSectionModulusMajorNegative*section.principalExtremeFiberDistanceMajorNegative/section.principalMomentMajor-1)<=2e-14);
+ assert.ok(Math.abs(section.principalSectionModulusMinorPositive*section.principalExtremeFiberDistanceMinorPositive/section.principalMomentMinor-1)<=2e-14);
+ assert.ok(Math.abs(section.principalSectionModulusMinorNegative*section.principalExtremeFiberDistanceMinorNegative/section.principalMomentMinor-1)<=2e-14);
+ assert.ok(Object.isFrozen(section));
+});

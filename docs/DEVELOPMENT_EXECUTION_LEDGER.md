@@ -2966,3 +2966,18 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - Independent 80-digit Decimal geometry references: rectangle 20.816659994661327 mm; hollow rectangle 46.54746681256314 mm; solid circle 14.142135623730951 mm; hollow circle 45.27692569068708 mm; channel 45.14345991158759 mm; I-section 40.30715403829284 mm; L-angle 39.30259976550618 mm. Local Node/Chromium/build commands remain unavailable because no checkout is mounted; fresh exact-head CI is pending.
 - PR #191 remains open/mergeable, zero independent reviews. Branches report unprotected, rulesets empty, branch-protection GET 403. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026; this dev change is not live.
 - Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+
+---
+
+## 2026-11-28 14:23 CET — Add range-safe principal radii of gyration for L-angle sections
+
+- Starting refs: dev `e42cafd77846f0ce2ea7071a09682a7bca6759b0`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 136 ahead / 0 behind; exactly dev/main branches.
+- Exact-head Push Quality #46148965439 passed 218/218 on e42cafd, zero failures/skips. PR Quality #46148970383 was still running at Truss step 212 when inspected; it had no failures/skips. The new commit requires fresh exact-head checks.
+- Added immutable `principalRadiusOfGyrationMajor` and `principalRadiusOfGyrationMinor` to L-angle section results, defined by sqrt(I1/A) and sqrt(I2/A). The helper uses the direct quotient when representable and split square roots when I/A overflows or underflows; an unrepresentable optional radius is null and does not invalidate the section.
+- The 100 × 80 × 10 mm L-angle is checked against independent high-precision references: r1 = 35.4547757083700068405 mm and r2 = 16.9603427971471850289 mm. A slender 1e200 × 1e100 × 1e-293 mm fixture makes I1/A overflow while retaining finite r1 ≈ 2.8867513459481288e199 mm and r2 ≈ 5.7735026918962576e49 mm.
+- Added direct Node and registered Chromium regressions for both reference radii, principal-moment/radius consistency, the overflowing quotient and the visible r1/r2 UI summary at desktop and 390px.
+- Updated the standalone Truss FEM source/UI, Node and browser tests, Structural Truss contract, living plan, this ledger and changelog in one atomic Git tree/commit on existing dev. No root index.html edit is needed because Truss uses adjacent standalone assets.
+- Isolated V8 execution of the actual modified production module and focused assertions passed before commit. Full local Node/Python/Playwright/build checks remain unavailable because the execution container has no checkout; fresh exact-head Push/PR Quality is authoritative.
+- PR #191 remains open/mergeable; independent reviews 0. Branch-protection read returns HTTP 403 and rulesets are empty. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026; this dev change is not live.
+- Historical inventory remains **166 gaps / 95 partial**, unchanged.

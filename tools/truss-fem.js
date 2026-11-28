@@ -409,6 +409,7 @@
     let analyticRadiusOfGyrationX = null, analyticRadiusOfGyrationY = null;
     let analyticSectionModulusX = null, analyticSectionModulusY = null;
     let productOfInertia = null, principalMomentMajor = null, principalMomentMinor = null, principalAxisAngleDegrees = null;
+    let principalRadiusOfGyrationMajor = null, principalRadiusOfGyrationMinor = null;
     let boundsWidth, boundsHeight, centroidX, centroidY;
     if (angle) {
       const width = finite(dimensions.width, 'L-angle outer width B (mm)');
@@ -979,6 +980,19 @@
       ? radiusOfGyration(secondMoment, 'Radius of gyration rx (mm)') : analyticRadiusOfGyrationX;
     const radiusOfGyrationY = analyticRadiusOfGyrationY === null
       ? radiusOfGyration(secondMomentPerpendicular, 'Radius of gyration ry (mm)') : analyticRadiusOfGyrationY;
+    // Principal radii are optional derived values: split the square roots when I/A
+    // overflows or underflows, and preserve the section if the final radius is out of range.
+    const optionalRadiusOfGyration = moment => {
+      if (!(moment > 0) || !Number.isFinite(moment)) return null;
+      const ratio = moment / area;
+      const value = Number.isFinite(ratio) && ratio > 0
+        ? Math.sqrt(ratio) : Math.sqrt(moment) / Math.sqrt(area);
+      return Number.isFinite(value) && value > 0 ? value : null;
+    };
+    if (angle) {
+      principalRadiusOfGyrationMajor = optionalRadiusOfGyration(principalMomentMajor);
+      principalRadiusOfGyrationMinor = optionalRadiusOfGyration(principalMomentMinor);
+    }
     if (!(sectionModulusX > 0) || !(sectionModulusY > 0)) throw Error('Section modulus underflow; increase the section dimensions or wall thickness.');
     if (!(radiusOfGyrationX > 0) || !(radiusOfGyrationY > 0)) throw Error('Radius of gyration underflow; increase the section dimensions.');
     // Jp is the sum of the already-rounded centroidal area moments. Keep a valid
@@ -993,7 +1007,8 @@
       sectionModulusX, sectionModulusY, radiusOfGyrationX, radiusOfGyrationY,
       extremeFiberDistanceAboutX, extremeFiberDistanceAboutY,
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),
-      ...(angle ? {productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees} : {})});
+      ...(angle ? {productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees,
+        principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor} : {})});
   }
   const supportFlag = (value, name) => {
     if (value === undefined || value === false || value === 'false') return false;

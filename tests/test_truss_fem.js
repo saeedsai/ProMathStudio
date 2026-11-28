@@ -2828,3 +2828,27 @@ test('all seven section shapes expose the centroidal polar area moment without i
  assert.equal(largeCircle.polarRadiusOfGyration,
   Math.hypot(largeCircle.radiusOfGyrationX,largeCircle.radiusOfGyrationY));
 });
+
+
+test('L-angle principal radii match independent references and survive an overflowing I1/area quotient',()=>{
+ const standard=fem.sectionProperties('l-angle',{width:100,height:80,thickness:10});
+ const referenceMajor=35.4547757083700068405330893138300247279;
+ const referenceMinor=16.9603427971471850289068789671586578996;
+ assert.ok(Number.isFinite(standard.principalRadiusOfGyrationMajor)&&standard.principalRadiusOfGyrationMajor>0);
+ assert.ok(Number.isFinite(standard.principalRadiusOfGyrationMinor)&&standard.principalRadiusOfGyrationMinor>0);
+ assert.ok(Math.abs(standard.principalRadiusOfGyrationMajor/referenceMajor-1)<=2e-13);
+ assert.ok(Math.abs(standard.principalRadiusOfGyrationMinor/referenceMinor-1)<=2e-13);
+ assert.ok(standard.principalRadiusOfGyrationMajor>standard.principalRadiusOfGyrationMinor);
+ assert.ok(Math.abs(standard.principalRadiusOfGyrationMajor**2*standard.area/standard.principalMomentMajor-1)<=2e-14);
+ assert.ok(Math.abs(standard.principalRadiusOfGyrationMinor**2*standard.area/standard.principalMomentMinor-1)<=2e-14);
+ assert.ok(Object.isFrozen(standard));
+ const slender=fem.sectionProperties('l-angle',{width:1e200,height:1e100,thickness:1e-293});
+ assert.equal(slender.principalMomentMajor/slender.area,Infinity,
+  'the major principal I/A quotient must reproduce the binary64 overflow boundary');
+ assert.ok(Number.isFinite(slender.principalRadiusOfGyrationMajor)&&slender.principalRadiusOfGyrationMajor>0,
+  'split square roots must preserve a representable major principal radius');
+ assert.ok(Number.isFinite(slender.principalRadiusOfGyrationMinor)&&slender.principalRadiusOfGyrationMinor>0,
+  'the minor principal radius must remain available');
+ assert.ok(Math.abs(slender.principalRadiusOfGyrationMajor/2.8867513459481288225457439025097873e199-1)<=5e-13);
+ assert.ok(Math.abs(slender.principalRadiusOfGyrationMinor/5.7735026918962576450914878050195746e49-1)<=5e-13);
+});

@@ -1,3 +1,10 @@
+## 2026-11-28 — Add range-safe principal radii of gyration to L-angle sections
+
+- The Truss section helper now exposes immutable major/minor principal radii r1/r2 for L-angles, derived from I1/I2 and area.
+- Uses split square roots when I/A overflows or underflows; an unrepresentable optional radius is null without rejecting otherwise valid section properties.
+- Added independent high-precision normal and slender-overflow references, direct Node coverage, and registered desktop/390px Chromium numerical and UI regressions.
+- Implemented on dev; fresh exact-head Push/PR Quality is required. Not live on main. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 2026-11-28 — Add centroidal polar radius of gyration to all seven Truss section shapes
 
 - Added immutable polarRadiusOfGyration (rp) using hypot(rx, ry), equivalent to sqrt(Jp/A) without an overflowing Jp/A intermediate. A finite rp remains available even when optional Jp itself overflows; an unrepresentable rp is null.

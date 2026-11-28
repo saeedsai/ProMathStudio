@@ -639,13 +639,21 @@ def main():
                     secondMoment: section.secondMoment,
                     secondMomentPerpendicular: section.secondMomentPerpendicular,
                     radiusOfGyrationX: section.radiusOfGyrationX,
-                    radiusOfGyrationY: section.radiusOfGyrationY
+                    radiusOfGyrationY: section.radiusOfGyrationY,
+                    principalMomentMajor: section.principalMomentMajor,
+                    principalRadiusOfGyrationMajor: section.principalRadiusOfGyrationMajor,
+                    principalRadiusOfGyrationMinor: section.principalRadiusOfGyrationMinor
                 };
             }""")
             assert not math.isfinite(slender['secondMomentPerpendicular'] / slender['area'])
             assert math.isfinite(slender['radiusOfGyrationY'])
             assert abs(slender['radiusOfGyrationY'] / 2.8867513459481287e199 - 1) <= 5e-13
             assert abs(slender['radiusOfGyrationX'] / 5.773502691896258e49 - 1) <= 5e-13
+            assert not math.isfinite(slender['principalMomentMajor'] / slender['area'])
+            assert math.isfinite(slender['principalRadiusOfGyrationMajor'])
+            assert abs(slender['principalRadiusOfGyrationMajor'] / 2.8867513459481287e199 - 1) <= 5e-13
+            assert math.isfinite(slender['principalRadiusOfGyrationMinor'])
+            assert abs(slender['principalRadiusOfGyrationMinor'] / 5.773502691896258e49 - 1) <= 5e-13
 
             # One L-angle axis can be subnormal while the other is normal; retain
             # geometric Sy/ry rather than dividing a quantized dimensional Iyy.
@@ -1108,7 +1116,9 @@ def main():
                 }).filter(Boolean)
             )""")
             page.locator('#section-properties-apply').click()
-            assert page.locator('#section-result').inner_text().startswith('L-angle (web left, bottom leg right): area ')
+            angle_result_text = page.locator('#section-result').inner_text()
+            assert angle_result_text.startswith('L-angle (web left, bottom leg right): area ')
+            assert 'principal r1 ' in angle_result_text and 'principal r2 ' in angle_result_text, angle_result_text
             after_angle = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;

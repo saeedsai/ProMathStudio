@@ -836,25 +836,34 @@ test('inspectJSON reports signed applied moment about origin in SI N m',()=>{
 test('inspectJSON retains aggregate applied moment when individual products underflow',()=>{
  const make=positive=>{
   const model=clone(fem.examples.bar);
+  model.nodes.forEach(node=>{node.fx=0;node.fy=0;});
   model.nodes.push(...Array.from({length:78},(_,i)=>positive
    ? {id:'P'+i,x:1e-162,y:0,fixX:true,fixY:true,fx:0,fy:1e-165}
    : {id:'N'+i,x:0,y:1e-162,fixX:true,fixY:true,fx:1e-165,fy:0}));
   return model;
  };
  const positive=make(true),negative=make(false),expected=16*Number.MIN_VALUE;
+ const positivePreview=fem.inspectJSON(JSON.stringify(positive));
+ const negativePreview=fem.inspectJSON(JSON.stringify(negative));
  const naivePositive=positive.nodes.reduce((sum,node)=>sum+node.x*(node.fy*1000)-node.y*(node.fx*1000),0);
  const naiveNegative=negative.nodes.reduce((sum,node)=>sum+node.x*(node.fy*1000)-node.y*(node.fx*1000),0);
  assert.equal(positive.nodes.length,80);
  assert.equal(negative.nodes.length,80);
  assert.equal(naivePositive,0,'each positive coordinate×load product rounds to zero');
  assert.equal(naiveNegative,0,'each negative coordinate×load product rounds to zero');
- assert.equal(fem.inspectJSON(JSON.stringify(positive)).appliedMoment,expected);
- assert.equal(fem.inspectJSON(JSON.stringify(negative)).appliedMoment,-expected);
+ assert.equal(positivePreview.appliedMoment,expected);
+ assert.equal(negativePreview.appliedMoment,-expected);
+ assert.equal(positivePreview.appliedForce.x,0);
+ assert.equal(positivePreview.appliedForce.y,78*1e-162);
+ assert.equal(negativePreview.appliedForce.x,78*1e-162);
+ assert.equal(negativePreview.appliedForce.y,0);
  const originalBigInt=globalThis.BigInt;
  try{
   globalThis.BigInt=undefined;
   assert.equal(fem.inspectJSON(JSON.stringify(positive)).appliedMoment,expected,
-   'the scaled compensated fallback must retain the aggregate subnormal moment');
+   'the scaled compensated fallback must retain the positive aggregate subnormal moment');
+  assert.equal(fem.inspectJSON(JSON.stringify(negative)).appliedMoment,-expected,
+   'the scaled compensated fallback must retain the negative aggregate subnormal moment');
  }finally{
   globalThis.BigInt=originalBigInt;
  }
@@ -2782,4 +2791,31 @@ test('optional Euler screening retains sub-threshold compressive demand',()=>{
   'members without I/K retain the established near-zero force classification');
  assert.equal(withoutScreen.compressionDemand,0);
  assert.equal(withoutScreen.eulerAssessment,'Not assessed (I/K missing)');
+});
+
+
+test('all seven section shapes expose the centroidal polar area moment without implying torsional resistance',()=>{
+ const references=[
+  {shape:'rectangle',dimensions:{width:40,height:60},jp:1040000},
+  {shape:'hollow-rectangle',dimensions:{width:100,height:80,innerWidth:80,innerHeight:60},jp:6933333.333333333},
+  {shape:'solid-circle',dimensions:{diameter:40},jp:251327.41228718346},
+  {shape:'hollow-circle',dimensions:{diameter:100,innerDiameter:80},jp:5796238.445873168},
+  {shape:'channel',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},jp:4564967.619047619},
+  {shape:'i-section',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},jp:3639253.3333333335},
+  {shape:'l-angle',dimensions:{width:100,height:80,thickness:10},jp:2625980.3921568627}
+ ];
+ for(const {shape,dimensions,jp} of references){
+  const section=fem.sectionProperties(shape,dimensions);
+  assert.ok(Number.isFinite(section.polarSecondMoment)&&section.polarSecondMoment>0,shape+' Jp must be finite and positive');
+  assert.equal(section.polarSecondMoment,section.secondMoment+section.secondMomentPerpendicular,
+   shape+' Jp must equal the correctly rounded sum of centroidal Ixx and Iyy');
+  assert.ok(Math.abs(section.polarSecondMoment/jp-1)<=2e-13,
+   shape+' Jp must match the independent high-precision geometric reference');
+  assert.ok(Object.isFrozen(section),shape+' section result remains immutable');
+ }
+ const largeCircle=fem.sectionProperties('solid-circle',{diameter:2.45e77});
+ assert.ok(Number.isFinite(largeCircle.secondMoment)&&Number.isFinite(largeCircle.secondMomentPerpendicular));
+ assert.equal(largeCircle.secondMoment+largeCircle.secondMomentPerpendicular,Infinity);
+ assert.equal(largeCircle.polarSecondMoment,null,
+  'an unrepresentable optional Jp must not reject otherwise valid section properties');
 });

@@ -981,7 +981,12 @@
       ? radiusOfGyration(secondMomentPerpendicular, 'Radius of gyration ry (mm)') : analyticRadiusOfGyrationY;
     if (!(sectionModulusX > 0) || !(sectionModulusY > 0)) throw Error('Section modulus underflow; increase the section dimensions or wall thickness.');
     if (!(radiusOfGyrationX > 0) || !(radiusOfGyrationY > 0)) throw Error('Radius of gyration underflow; increase the section dimensions.');
-    return Object.freeze({shape, area, secondMoment, secondMomentPerpendicular, axis, perpendicularAxis,
+    // Jp is the sum of the already-rounded centroidal area moments. Keep a valid
+    // section usable when that optional sum alone exceeds binary64 range.
+    const polarSecondMoment = Number.isFinite(secondMoment + secondMomentPerpendicular)
+      ? sectionPropertySum([secondMoment, secondMomentPerpendicular], 'Polar second moment of area Jp (mm⁴)')
+      : null;
+    return Object.freeze({shape, area, secondMoment, secondMomentPerpendicular, polarSecondMoment, axis, perpendicularAxis,
       sectionModulusX, sectionModulusY, radiusOfGyrationX, radiusOfGyrationY,
       extremeFiberDistanceAboutX, extremeFiberDistanceAboutY,
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),

@@ -1,3 +1,19 @@
+## Latest checkpoint — 28 November 2026, 13:22 CET
+
+- Starting refs verified from GitHub: `dev` `86f9203ba1c2d01a0c8b0848dedd02ee0e97b268`, `main` `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **134 ahead / 0 behind**; exactly two branches (dev, main). A bounded local `git rev-parse --show-toplevel` failed with `fatal: not a git repository`; the connected GitHub integration fallback is used without repeated retries.
+- Re-read root `AGENTS.md`, the living plan, frozen 26-Oct inventory, Truss FEM contract/source/tests, PR #191, reviews, refs, rulesets, exact-head Actions and main/Pages evidence.
+- Exact-head Push Quality [#46139111541](https://github.com/saeedsai/ProMathStudio/actions/runs/46139111541) and PR Quality [#46139114359](https://github.com/saeedsai/ProMathStudio/actions/runs/46139114359) both failed only at Truss browser step 215. The direct Node FEM suite passed; the browser traceback at `tests/smoke_truss_fem.py:378` expected the negative fixture's applied Fx to be only 78 tiny loads, but the cloned built-in bar already carries a 1 kN Fx. The production preview correctly returned 1000 N after adding a quantity too small to change that binary64 total; the moment result itself was correctly `+/-8e-323 N·m` while both naive sums were zero.
+- Corrected the Node and Chromium fixtures to clear all pre-existing example loads before appending the 78 synthetic nodes. Added direct assertions for both applied-force components and both BigInt-free positive/negative moment paths. No production solver result, numerical tolerance or CI assertion was weakened.
+- Added the centroidal polar second moment of area `Jp = Ixx + Iyy` to all seven section-property results and the live helper summary. If only Jp overflows, the property is `null` and the UI says unavailable; the valid individual moments and section remain usable. The label explicitly says this is a polar area moment, not a torsional constant.
+- Added Node references for solid/hollow rectangles, solid/hollow circles, channel, I-section and L-angle using independent high-precision geometric calculations; added an overflow boundary using the existing finite 2.45e77 mm solid-circle fixture. Browser regression checks the visible Jp label and its limitation.
+- Updated source, direct/browser regressions, Structural Truss contract, this plan, execution ledger and changelog in one atomic Git tree/commit on existing dev. Truss remains an adjacent standalone tool; no root bundle edit is required.
+- Full local Node/Playwright/build execution remains unavailable because the execution container has no checkout. A bounded Node/Python numerical spot-check is run separately; fresh exact-head Push and PR Quality are required for full certification.
+- PR #191 remains open/mergeable; current starting head had 134 commits and 49 changed files, zero independent reviews. Branches report `protected:false`, rulesets are empty and branch-protection GET is HTTP 403. No merge or direct main update.
+- Latest verified production runs remain Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), successful on 24-Nov-2026 at unchanged main. The new dev work is not live.
+- Frozen historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+---
+
 ## Latest checkpoint — 28 November 2026, 11:59 CET
 
 - Starting refs verified from GitHub: dev de9fc2513cc87273f4df70f669e21499f92c8220, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; compare main...dev = 133 ahead / 0 behind; exactly two branches (dev, main). A bounded local git rev-parse --show-toplevel is unavailable because no checkout is mounted; the connected GitHub integration fallback is used without repeated network retries.
@@ -86,7 +102,7 @@
 - Historical audit remains frozen at **166 gaps / 95 partial**; no counts are reduced.
 # ProMathStudio — Hourly Development Plan
 
-**Last updated:** 28 November 2026, 11:59 CET  
+**Last updated:** 28 November 2026, 13:22 CET  
 **Repository:** [saeedsai/ProMathStudio](https://github.com/saeedsai/ProMathStudio)  
 **Development branch:** `dev` · **Release branch:** `main`
 
@@ -126,7 +142,7 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ### 1. P0 — Certify and release PR #191 safely
 
-**Status:** Exact-head Push and PR Quality passed 218/218 on starting candidate `de9fc2513cc87273f4df70f669e21499f92c8220` (runs #46134287329 and #46134292496, zero failures/skips). This iteration's applied-moment correction requires fresh exact-head runs. Promotion remains blocked by zero independent submitted reviews, both branches reporting unprotected, empty repository rulesets and branch-protection GET 403. No merge is authorized.
+**Status:** The exact-head candidate `86f9203ba1c2d01a0c8b0848dedd02ee0e97b268` failed both Push Quality #46139111541 and PR Quality #46139114359 at Truss browser step 215. The Node suite passed; the browser failure was a fixture contamination from the built-in bar's existing 1 kN Fx, not a production moment error. This checkpoint isolates the synthetic loads and adds section Jp coverage; fresh exact-head runs are required. Promotion remains blocked by zero independent submitted reviews, both branches reporting unprotected, empty repository rulesets and branch-protection GET 403. No merge is authorized.
 **Acceptance tests:**
 - Fresh Push and PR Quality both pass on the same exact candidate SHA; all 218 steps complete with zero failures and zero skipped tests.
 - Inspect the complete PR diff and review threads; an eligible independent reviewer approves.
@@ -154,9 +170,9 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ### 4. P1 — Finish seven-shape Truss FEM reference and disclosure coverage
 
-**Status:** Partial. Truss FEM has compensated stiffness/reaction/energy accumulation, seven-shape boundary fixes, aggregate material mass, range-aware Euler ratios, sub-threshold compression screening, per-member Euler readiness and signed-zero/non-finite-safe results CSV serialization. This iteration adds exact aggregation when individual applied-moment products underflow; the independent seven-shape Decimal reference matrix remains open.
+**Status:** Partial. Truss FEM has compensated stiffness/reaction/energy accumulation, seven-shape boundary fixes, aggregate material mass, range-aware Euler ratios, sub-threshold compression screening, per-member Euler readiness and signed-zero/non-finite-safe results CSV serialization. The applied-moment underflow fixture is now isolated from the built-in bar load. The helper additionally exposes centroidal polar area moment Jp for all seven shapes; the broader Decimal reference matrix remains open.
 **Acceptance tests:**
-- Independent Decimal area, centroid, Ixx/Iyy, Sx/Sy and rx/ry references for solid/hollow rectangles, solid/hollow circles, channel, I-section and L-angle.
+- Independent Decimal area, centroid, Ixx/Iyy, Jp=Ixx+Iyy, Sx/Sy and rx/ry references for solid/hollow rectangles, solid/hollow circles, channel, I-section and L-angle; if Jp alone overflows, return null and preserve the otherwise valid section.
 - Thin-wall/cavity transitions, sub-ULP contributions, mixed-scale stiffness, mechanism rejection, SI boundaries, equilibrium residual and energy references.
 - Euler mass/readiness/ratio boundaries: unknown density is not zero; explicit zero density is known; partial subtotal never claims a complete total; overflow rejects; tiny compression with supplied I/K is assessed.
 - Results CSV preserves `-0` for member force/stress/strain, joint displacement and support reaction; positive zero remains `0`; finite values round-trip; numeric NaN/±Infinity abort without a download.

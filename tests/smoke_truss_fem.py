@@ -357,6 +357,7 @@ def main():
             product_underflow = page.evaluate("""() => {
                 const make = positive => {
                     const model = JSON.parse(JSON.stringify(ProMathTrussFEM.examples.bar));
+                    model.nodes.forEach(node => { node.fx=0; node.fy=0; });
                     model.nodes.push(...Array.from({length:78},(_,i) => positive
                         ? {id:'P'+i,x:1e-162,y:0,fixX:true,fixY:true,fx:0,fy:1e-165}
                         : {id:'N'+i,x:0,y:1e-162,fixX:true,fixY:true,fx:1e-165,fy:0}));
@@ -1038,7 +1039,9 @@ def main():
             )""")
             assert set(before_section) == {'AB', 'AC', 'BC'}, before_section
             page.locator('#section-properties-apply').click()
-            assert page.locator('#section-result').inner_text().startswith('Hollow circle: area ')
+            section_result_text = page.locator('#section-result').inner_text()
+            assert section_result_text.startswith('Hollow circle: area ')
+            assert 'Jp ' in section_result_text and 'polar area moment, not a torsional constant' in section_result_text
             after_section = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;
@@ -1212,7 +1215,9 @@ def main():
             page.locator('#section-member').select_option('AC')
             before_range_circle = section_member_snapshot()
             page.locator('#section-properties-apply').click()
-            assert page.locator('#section-result').inner_text().startswith('Hollow circle: area ')
+            section_result_text = page.locator('#section-result').inner_text()
+            assert section_result_text.startswith('Hollow circle: area ')
+            assert 'Jp ' in section_result_text and 'polar area moment, not a torsional constant' in section_result_text
             after_range_circle = section_member_snapshot()
             expected_range_circle_area = 3.230940642955516e140
             expected_range_circle_moment = 4.038675803694394e295

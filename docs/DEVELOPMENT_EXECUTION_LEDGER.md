@@ -2936,3 +2936,18 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - Local Node/Playwright/build commands remain unavailable because there is no checkout. Fresh exact-head Push and PR Quality are pending for the new commit; the starting SHA's 218/218 runs do not certify it.
 - PR #191 remains open/mergeable; zero independent reviews, both branches unprotected, rulesets empty and branch-protection GET 403. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026 at unchanged main; this dev work is not live.
 - Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+
+---
+
+## 2026-11-28 13:22 CET — Repair applied-moment fixture and expose polar area moment for all seven Truss shapes
+
+- Starting refs: `dev` `86f9203ba1c2d01a0c8b0848dedd02ee0e97b268`, `main` `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 134 ahead / 0 behind; exactly dev/main branches. Local `git rev-parse --show-toplevel` failed because no checkout is mounted; connected GitHub integration fallback used.
+- Exact-head Push Quality #46139111541 and PR Quality #46139114359 both failed only at Truss browser step 215. The direct Node FEM suite passed. Traceback at `tests/smoke_truss_fem.py:378` showed the negative fixture expected 78 tiny x-forces only, but `examples.bar` already contains a 1 kN x-load. The preview correctly returned 1000 N; the tiny additional terms cannot change that binary64 total. Positive/negative underflowed moments were already correctly +/-8e-323 N·m.
+- Corrected the Node and Chromium fixtures to zero all inherited bar loads before adding the 78 synthetic nodes. Direct Node assertions now verify the isolated positive/negative force components and both BigInt-free moment signs. No production solver behavior, tolerance or CI assertion was weakened.
+- Added immutable `polarSecondMoment` = correctly rounded centroidal `Ixx + Iyy` to every section-property result. When that optional sum alone overflows, the field is `null`; finite individual moments and the section remain usable. Truss Studio now displays Jp and explicitly labels it a polar area moment, not a torsional constant.
+- Added seven-shape Node reference coverage using independent high-precision geometry calculations for rectangle, hollow rectangle, solid circle, hollow circle, channel, I-section and L-angle. Added the 2.45e77 mm solid-circle overflow case to prove an unrepresentable Jp does not reject finite Ixx/Iyy. Registered Chromium smoke checks the visible Jp wording at desktop and 390px.
+- Updated `tools/truss-fem.js`, `tools/truss-fem-ui.js`, `tests/test_truss_fem.js`, `tests/smoke_truss_fem.py`, `docs/STRUCTURAL_TRUSS_FEM.md`, this plan, this ledger and `CHANGELOG.md` in one atomic Git tree/commit on existing dev. No root `index.html` bundle change is required because Truss uses adjacent standalone assets.
+- Full local Node/Playwright/build checks could not run because no checkout is mounted. The previous Actions Node suite passed; fresh exact-head Push/PR Quality must verify the corrected fixture and new feature. The commit is not certified or released until those runs complete.
+- PR #191 remains open/mergeable; starting metadata showed 134 commits / 49 files and zero independent reviews. Both branches report unprotected, rulesets empty, branch-protection GET 403. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain the latest verified success on 24-Nov-2026 at unchanged main; this work is dev-only.
+- Historical inventory remains **166 gaps / 95 partial**, unchanged.

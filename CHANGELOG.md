@@ -1,3 +1,15 @@
+## 2026-11-28 — Expose centroidal polar area moment for all seven Truss section shapes
+
+- Added immutable `polarSecondMoment = Ixx + Iyy` to the section-property API and live Truss helper. If only the sum exceeds binary64 range, it is `null` and the UI reports unavailable without rejecting finite section properties.
+- Explicitly labels Jp as a polar area moment, not a torsional constant. Added seven-shape independent high-precision reference coverage and an overflow-preservation regression, plus registered desktop/390px UI coverage.
+- Implemented on dev; exact-head Push/PR Quality is required. Not live on main. Historical inventory remains **166 gaps / 95 partial**.
+
+## 2026-11-28 — Isolate applied-moment underflow browser regression from example loads
+
+- Repaired the exact-head Truss step-215 fixture: the negative 78-node case cloned the built-in bar's existing 1 kN Fx, so its correct total was 1000 N rather than only the tiny synthetic loads. The test now clears inherited loads before adding the symmetric positive/negative fixtures.
+- Added direct force-component assertions and BigInt-free fallback checks for both moment signs. No production numerical behavior or test threshold was weakened.
+- Implemented on dev; fresh exact-head Push/PR Quality required. Not live on main. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 2026-11-28 — Preserve signed zero in Truss results CSV and reject non-finite cells
 
 - Fixed a results-export fidelity issue: JavaScript's `String(-0)` emits `0`, losing the sign when a tiny signed force, stress, strain, displacement or reaction rounds to zero during unit conversion.

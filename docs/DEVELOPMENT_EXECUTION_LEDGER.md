@@ -2994,3 +2994,18 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - Updated adjacent Truss source/UI, Node and browser tests, Structural Truss contract, living plan, this ledger and changelog together in one atomic Git tree/commit on existing dev. No index.html bundle edit is required for this standalone tool.
 - Isolated V8 execution of the actual modified production module and focused numerical assertions passed. Full local repository tests/build remain unavailable because no checkout is mounted; exact-head Push/PR Quality is required for full certification.
 - PR #191 remains open/mergeable, independent reviews 0. Branches unprotected, rulesets empty, branch-protection read 403; no merge/direct main update. Main Quality #45360386408 and Pages #45360367251 remain successful on 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
+## 2026-11-28 15:54 CET — Add signed-face section moduli for all seven Truss shapes
+
+- Starting refs: dev `2b9dc909d62c8dfde5f7ed420b5af8035df0b842`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev 138 ahead / 0 behind; exactly dev/main branches. PR #191 open/mergeable, 138 commits / 49 files; independent reviews 0. Branches report unprotected and repository rulesets are empty.
+- Starting exact-head Push Quality #46155978355 and PR Quality #46155981564 both passed 218/218, zero failures/skips. Truss browser/analytical/responsive steps 212, 214 and 215 passed in both. Fresh exact-head checks are required for this candidate.
+- Added signed centroidal extreme-fibre distances and elastic section moduli for all seven section shapes: X-axis bending uses +y/−y faces; Y-axis bending uses +x/−x faces. Existing `sectionModulusX/Y` remain the smaller (conservative) face values for compatibility.
+- The channel now exposes its unequal positive/negative x-face moduli; the L-angle exposes unequal pairs on both centroidal axes. Symmetric rectangle/circle/I-section pairs remain equal.
+- Added a scaled product-ratio helper so subnormal channel/I-section inertias retain accurate face moduli without repeating a quantized I/c division. Unrepresentable optional face values are null without rejecting an otherwise valid section.
+- Added independent high-precision Node references for all seven shapes and subnormal channel/I-section regressions; registered Chromium checks channel and L-angle face labels/values at desktop and 390px.
+- Updated adjacent Truss source/UI, direct/browser tests, Structural Truss contract, living plan and changelog in one atomic Git tree/commit on existing dev. No root `index.html` bundle edit is required for this standalone tool.
+- A bounded local checkout check returned `fatal: not a git repository`; full local Node/Python/Playwright/build execution is unavailable. Isolated V8 execution of the actual production FEM module and focused numerical assertions passed; exact-head GitHub Actions must certify the new commit.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026. No merge or deployment is claimed.
+- Historical inventory remains **166 gaps / 95 partial**, unchanged.

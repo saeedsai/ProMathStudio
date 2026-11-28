@@ -2881,3 +2881,68 @@ test('L-angle principal elastic section moduli use signed extreme fibres on both
  assert.ok(Math.abs(section.principalSectionModulusMinorNegative*section.principalExtremeFiberDistanceMinorNegative/section.principalMomentMinor-1)<=2e-14);
  assert.ok(Object.isFrozen(section));
 });
+
+test('all seven section shapes expose signed centroidal face moduli and preserve subnormal composite values',()=>{
+ const references=[
+  {shape:'rectangle',dimensions:{width:40,height:60},distances:[30,30,20,20],moduli:[24000,24000,16000,16000]},
+  {shape:'hollow-rectangle',dimensions:{width:100,height:80,innerWidth:80,innerHeight:60},
+   distances:[40,40,50,50],moduli:[70666.6666666666667,70666.6666666666667,82133.3333333333333,82133.3333333333333]},
+  {shape:'solid-circle',dimensions:{diameter:40},distances:[20,20,20,20],
+   moduli:[6283.18530717958648,6283.18530717958648,6283.18530717958648,6283.18530717958648]},
+  {shape:'hollow-circle',dimensions:{diameter:100,innerDiameter:80},distances:[50,50,50,50],
+   moduli:[57962.3844587316852,57962.3844587316852,57962.3844587316852,57962.3844587316852]},
+  {shape:'channel',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},
+   distances:[40,40,62.8571428571428571,37.1428571428571429],
+   moduli:[57514.6666666666667,57514.6666666666667,36024.2424242424242,60964.1025641025641]},
+  {shape:'i-section',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},
+   distances:[40,40,50,50],moduli:[57514.6666666666667,57514.6666666666667,26773.3333333333333,26773.3333333333333]},
+  {shape:'l-angle',dimensions:{width:100,height:80,thickness:10},
+   distances:[58.5294117647058824,21.4705882352941176,68.5294117647058824,31.4705882352941176],
+   moduli:[16282.2445561139028,44385.8447488584475,24412.7324749642346,53160.4361370716511]}
+ ];
+ const relative=(actual,expected,label,tolerance=5e-13)=>{
+  assert.ok(Number.isFinite(actual)&&actual>0,label+' must be finite and positive');
+  assert.ok(Math.abs(actual/expected-1)<=tolerance,label+' '+actual+' must match '+expected);
+ };
+ const sections=[];
+ for(const {shape,dimensions,distances,moduli} of references){
+  const section=fem.sectionProperties(shape,dimensions);
+  sections.push(section);
+  const actualDistances=[
+   section.extremeFiberDistanceAboutXPositive,section.extremeFiberDistanceAboutXNegative,
+   section.extremeFiberDistanceAboutYPositive,section.extremeFiberDistanceAboutYNegative
+  ];
+  const actualModuli=[
+   section.sectionModulusXPositive,section.sectionModulusXNegative,
+   section.sectionModulusYPositive,section.sectionModulusYNegative
+  ];
+  distances.forEach((value,i)=>relative(actualDistances[i],value,shape+' face distance '+i));
+  moduli.forEach((value,i)=>relative(actualModuli[i],value,shape+' face modulus '+i));
+  relative(section.sectionModulusX,Math.min(actualModuli[0],actualModuli[1]),shape+' conservative Sx');
+  relative(section.sectionModulusY,Math.min(actualModuli[2],actualModuli[3]),shape+' conservative Sy');
+  assert.ok(Object.isFrozen(section),shape+' result remains immutable');
+ }
+ assert.notEqual(sections[4].sectionModulusYPositive,sections[4].sectionModulusYNegative,
+  'the channel must retain its distinct positive/negative x-face moduli');
+ assert.notEqual(sections[6].sectionModulusXPositive,sections[6].sectionModulusXNegative,
+  'the L-angle must retain its distinct positive/negative y-face moduli');
+ assert.notEqual(sections[6].sectionModulusYPositive,sections[6].sectionModulusYNegative,
+  'the L-angle must retain its distinct positive/negative x-face moduli');
+ const scale=10**-82.2;
+ const subnormal=[
+  {shape:'channel',expected:[1.4447031081279352e-242,1.4447031081279352e-242,
+    9.048880575086456e-243,1.5313490203992464e-242]},
+  {shape:'i-section',expected:[1.4447031081279352e-242,1.4447031081279352e-242,
+    6.725157272628184e-243,6.725157272628184e-243]}
+ ];
+ for(const item of subnormal){
+  const section=fem.sectionProperties(item.shape,{width:100*scale,height:80*scale,
+    webThickness:10*scale,flangeThickness:8*scale});
+  assert.ok(section.secondMoment>0&&section.secondMoment<16*Number.MIN_VALUE);
+  assert.ok(section.secondMomentPerpendicular>0&&section.secondMomentPerpendicular<16*Number.MIN_VALUE);
+  [
+   section.sectionModulusXPositive,section.sectionModulusXNegative,
+   section.sectionModulusYPositive,section.sectionModulusYNegative
+  ].forEach((value,i)=>relative(value,item.expected[i],item.shape+' subnormal face modulus '+i,5e-12));
+ }
+});

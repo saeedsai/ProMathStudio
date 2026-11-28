@@ -400,6 +400,36 @@
         : mantissa*Math.pow(2,exponent);
       return sign*magnitude;
     };
+    // Evaluate a*b/c without overflowing or underflowing either intermediate.
+    // The result is rounded once after combining the binary exponents.
+    const scaleProductRatio = (value,numerator,denominator) => {
+      if (value === 0 || numerator === 0) return 0;
+      if (!Number.isFinite(value) || !Number.isFinite(numerator) ||
+          !Number.isFinite(denominator) || denominator === 0) return NaN;
+      const sign = Math.sign(value)*Math.sign(numerator)*Math.sign(denominator);
+      const split = input => {
+        const absolute = Math.abs(input);
+        let exponent = Math.floor(Math.log2(absolute));
+        let unit = Math.pow(2,exponent);
+        if (!Number.isFinite(unit)) { exponent=1023; unit=Math.pow(2,1023); }
+        else if (unit === 0) { exponent=-1074; unit=Number.MIN_VALUE; }
+        let mantissa = absolute/unit;
+        if (mantissa >= 2) { mantissa/=2; exponent++; }
+        else if (mantissa < 1) { mantissa*=2; exponent--; }
+        return {mantissa,exponent};
+      };
+      const a=split(value), b=split(numerator), c=split(denominator);
+      let mantissa=a.mantissa*b.mantissa/c.mantissa;
+      let exponent=a.exponent+b.exponent-c.exponent;
+      if (mantissa >= 2) { mantissa/=2; exponent++; }
+      else if (mantissa < 1) { mantissa*=2; exponent--; }
+      if (exponent > 1023) return sign*Infinity;
+      if (exponent < -1075) return sign*0;
+      const magnitude=exponent < -1022
+        ? mantissa*Math.pow(2,exponent+1022)*MIN_NORMAL
+        : mantissa*Math.pow(2,exponent);
+      return sign*magnitude;
+    };
     const circular = shape === 'solid-circle' || shape === 'hollow-circle';
     const composite = shape === 'channel' || shape === 'i-section';
     const angle = shape === 'l-angle';
@@ -961,15 +991,47 @@
     if (!(area > 0)) throw Error('Section area underflow; increase the dimensions or use a resolvable wall thickness.');
     if (!(secondMoment > 0)) throw Error('Section second moment underflow (Ixx); increase the dimensions or use a resolvable wall thickness.');
     if (!(secondMomentPerpendicular > 0)) throw Error('Section second moment underflow (Iyy); increase the dimensions or use a resolvable wall thickness.');
-    const extremeFiberDistanceAboutX = finite(Math.max(centroidY, boundsHeight-centroidY), 'Extreme-fibre distance about X (mm)');
-    const extremeFiberDistanceAboutY = finite(Math.max(centroidX, boundsWidth-centroidX), 'Extreme-fibre distance about Y (mm)');
-    if (!(extremeFiberDistanceAboutX > 0) || !(extremeFiberDistanceAboutY > 0)) throw Error('Section extreme-fibre distance underflow.');
+    // Keep signed extreme-fibre distances for both sides of each centroidal axis.
+    // About X, the faces lie at +y/-y; about Y, the faces lie at +x/-x.
+    const extremeFiberDistanceAboutXPositive = finite(boundsHeight-centroidY, 'Positive-y extreme-fibre distance about X (mm)');
+    const extremeFiberDistanceAboutXNegative = finite(centroidY, 'Negative-y extreme-fibre distance about X (mm)');
+    const extremeFiberDistanceAboutYPositive = finite(boundsWidth-centroidX, 'Positive-x extreme-fibre distance about Y (mm)');
+    const extremeFiberDistanceAboutYNegative = finite(centroidX, 'Negative-x extreme-fibre distance about Y (mm)');
+    const extremeFiberDistanceAboutX = finite(Math.max(extremeFiberDistanceAboutXPositive,extremeFiberDistanceAboutXNegative),
+      'Extreme-fibre distance about X (mm)');
+    const extremeFiberDistanceAboutY = finite(Math.max(extremeFiberDistanceAboutYPositive,extremeFiberDistanceAboutYNegative),
+      'Extreme-fibre distance about Y (mm)');
+    if (!(extremeFiberDistanceAboutXPositive > 0) || !(extremeFiberDistanceAboutXNegative > 0) ||
+        !(extremeFiberDistanceAboutYPositive > 0) || !(extremeFiberDistanceAboutYNegative > 0))
+      throw Error('Section extreme-fibre distance underflow.');
     const sectionModulusX = analyticSectionModulusX === null
       ? finite(secondMoment/extremeFiberDistanceAboutX, 'Section modulus Sx (mm³)')
       : finite(analyticSectionModulusX, 'Section modulus Sx (mm³)');
     const sectionModulusY = analyticSectionModulusY === null
       ? finite(secondMomentPerpendicular/extremeFiberDistanceAboutY, 'Section modulus Sy (mm³)')
       : finite(analyticSectionModulusY, 'Section modulus Sy (mm³)');
+    // The legacy Sx/Sy values remain the conservative (smaller) face moduli.
+    // For subnormal inertias, scale that stable value by the exact face-distance ratio
+    // instead of dividing a heavily quantized subnormal Ixx/Iyy again.
+    const optionalFaceSectionModulus = (moment,baseModulus,referenceDistance,distance) => {
+      if (!(moment > 0) || !Number.isFinite(moment) || !(baseModulus > 0) ||
+          !Number.isFinite(baseModulus) || !(referenceDistance > 0) ||
+          !Number.isFinite(referenceDistance) || !(distance > 0) || !Number.isFinite(distance)) return null;
+      if (moment >= MIN_NORMAL) {
+        const direct=moment/distance;
+        if (Number.isFinite(direct) && direct > 0) return direct;
+      }
+      const recovered=scaleProductRatio(baseModulus,referenceDistance,distance);
+      return Number.isFinite(recovered) && recovered > 0 ? recovered : null;
+    };
+    const sectionModulusXPositive = optionalFaceSectionModulus(secondMoment,sectionModulusX,
+      extremeFiberDistanceAboutX,extremeFiberDistanceAboutXPositive);
+    const sectionModulusXNegative = optionalFaceSectionModulus(secondMoment,sectionModulusX,
+      extremeFiberDistanceAboutX,extremeFiberDistanceAboutXNegative);
+    const sectionModulusYPositive = optionalFaceSectionModulus(secondMomentPerpendicular,sectionModulusY,
+      extremeFiberDistanceAboutY,extremeFiberDistanceAboutYPositive);
+    const sectionModulusYNegative = optionalFaceSectionModulus(secondMomentPerpendicular,sectionModulusY,
+      extremeFiberDistanceAboutY,extremeFiberDistanceAboutYNegative);
     // Use the canonical I/area quotient when representable; it avoids the extra
     // rounding of two square roots. If the quotient over/underflows, split the
     // square roots so a representable physical radius is not lost to the ratio.
@@ -1045,7 +1107,10 @@
     const polarRadiusOfGyration = Number.isFinite(polarRadiusCandidate) ? polarRadiusCandidate : null;
     return Object.freeze({shape, area, secondMoment, secondMomentPerpendicular, polarSecondMoment, polarRadiusOfGyration, axis, perpendicularAxis,
       sectionModulusX, sectionModulusY, radiusOfGyrationX, radiusOfGyrationY,
+      sectionModulusXPositive,sectionModulusXNegative,sectionModulusYPositive,sectionModulusYNegative,
       extremeFiberDistanceAboutX, extremeFiberDistanceAboutY,
+      extremeFiberDistanceAboutXPositive,extremeFiberDistanceAboutXNegative,
+      extremeFiberDistanceAboutYPositive,extremeFiberDistanceAboutYNegative,
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),
       ...(angle ? {productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees,
         principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor,

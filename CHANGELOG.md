@@ -1924,3 +1924,10 @@ Recent entries are listed here (newest first). Earlier release notes through 202
 
 - Truss JSON preview now retains a representable signed applied-moment resultant when nonzero coordinate×load products individually underflow to zero. The exact binary64 product accumulator rounds the combined sum once; ordinary representable products retain their established path, and the BigInt-free fallback uses scale-normalized compensated accumulation. Non-finite individual products still reject.
 - Added direct Node and registered Chromium regressions for positive and negative 78-term subnormal moment sums; Node also exercises the BigInt-free fallback. The naive per-node products return zero while the preview correctly returns +/-16 minimum binary64 subnormals. Implemented on dev; fresh exact-head Push/PR Quality and release are pending.
+
+## 2026-11-28 — Signed-face section moduli for all seven Truss shapes
+
+- The Truss section helper now reports separate positive/negative elastic section moduli about both centroidal axes: Sx(+y/−y) and Sy(+x/−x), with matching extreme-fibre distances. Existing Sx/Sy fields remain the smaller face values for compatibility.
+- Added independent high-precision references for rectangle, hollow rectangle, solid/hollow circle, channel, I-section and L-angle. The channel retains its distinct +x/−x values; the L-angle retains asymmetry on both axes.
+- Subnormal channel/I-section inertias use a scaled distance ratio so face moduli are not recalculated by dividing a heavily quantized subnormal inertia. Unrepresentable optional face values are reported as unavailable without invalidating the section.
+- Added direct Node and registered desktop/390px Chromium regressions; updated the Structural Truss FEM contract and living development records. Implemented on dev; exact-head Quality and release remain pending.

@@ -353,7 +353,8 @@
       const polarRadiusMetric=properties.polarRadiusOfGyration===null
         ? '; rp unavailable (> max; polar radius of gyration)'
         : '; rp '+fmt(properties.polarRadiusOfGyration,5)+' mm (polar radius of gyration)';
-      const sectionMetrics=polarMetric+polarRadiusMetric+'; Sx '+fmt(properties.sectionModulusX,5)+' mm³; Sy '+fmt(properties.sectionModulusY,5)+' mm³; rx '+fmt(properties.radiusOfGyrationX,5)+' mm; ry '+fmt(properties.radiusOfGyrationY,5)+' mm; cX '+fmt(properties.extremeFiberDistanceAboutX,5)+' mm; cY '+fmt(properties.extremeFiberDistanceAboutY,5)+' mm';
+      const faceModulus = value => value===null ? 'unavailable' : fmt(value,5);
+      const sectionMetrics=polarMetric+polarRadiusMetric+'; Sx '+fmt(properties.sectionModulusX,5)+' mm³; Sy '+fmt(properties.sectionModulusY,5)+' mm³; Sx(+y/−y) '+faceModulus(properties.sectionModulusXPositive)+'/'+faceModulus(properties.sectionModulusXNegative)+' mm³; Sy(+x/−x) '+faceModulus(properties.sectionModulusYPositive)+'/'+faceModulus(properties.sectionModulusYNegative)+' mm³; rx '+fmt(properties.radiusOfGyrationX,5)+' mm; ry '+fmt(properties.radiusOfGyrationY,5)+' mm; cX '+fmt(properties.extremeFiberDistanceAboutX,5)+' mm; cY '+fmt(properties.extremeFiberDistanceAboutY,5)+' mm';
       $('section-result').textContent=shapeName+': area '+fmt(properties.area,5)+' mm²'+moments+principalMetrics+principalSectionModuli+sectionMetrics+', applied to member '+memberId+'.';
     } catch(error) {
       $('section-result').textContent='Not applied: '+error.message;

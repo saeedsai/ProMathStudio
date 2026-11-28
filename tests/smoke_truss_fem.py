@@ -1120,6 +1120,8 @@ def main():
             assert angle_result_text.startswith('L-angle (web left, bottom leg right): area ')
             assert 'principal r1 ' in angle_result_text and 'principal r2 ' in angle_result_text, angle_result_text
             assert 'principal S1(+/−) ' in angle_result_text and 'principal S2(+/−) ' in angle_result_text, angle_result_text
+            assert 'Sx(+y/−y) 16282/44386 mm³' in angle_result_text, angle_result_text
+            assert 'Sy(+x/−x) 24413/53160 mm³' in angle_result_text, angle_result_text
             after_angle = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;
@@ -1259,8 +1261,13 @@ def main():
                 page.locator('#section-member').select_option('AC')
                 page.locator('#section-axis').select_option('depth')
                 page.locator('#section-properties-apply').click()
-                assert page.locator('#section-result').inner_text().startswith(
-                    'Open channel' if shape == 'channel' else 'I-section')
+                face_result_text = page.locator('#section-result').inner_text()
+                assert face_result_text.startswith('Open channel' if shape == 'channel' else 'I-section'), face_result_text
+                assert 'Sx(+y/−y) ' in face_result_text and 'Sy(+x/−x) ' in face_result_text, face_result_text
+                if shape == 'channel':
+                    assert 'Sy(+x/−x) 36024/60964 mm³' in face_result_text, face_result_text
+                else:
+                    assert 'Sy(+x/−x) 26773/26773 mm³' in face_result_text, face_result_text
                 after_composite = section_member_snapshot()
                 assert abs(float(after_composite['AC']['area']) - 2240) <= 2240 * 1e-12
                 assert abs(float(after_composite['AC']['I']) - expected_i_yy) <= expected_i_yy * 1e-12

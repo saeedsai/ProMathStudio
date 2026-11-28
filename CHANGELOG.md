@@ -1,3 +1,9 @@
+## 2026-11-28 — Publish exact centroid metadata for applied Truss sections and repair stale hollow-circle smoke reference
+
+- The Truss section result now exposes the applied shape and exact shortest-round-trip centroid x/y in stable data attributes; attributes clear on geometry edits, result clearing and failed application so integrations cannot read stale geometry.
+- Corrected the 1e6 mm hollow-circle browser fixture's stale centroid expectation from 5e77 mm to its correct 5e5 mm; retained the separate 1e78 mm fixture and its 5e77 mm reference.
+- Added desktop/390px browser coverage for solid/hollow circle metadata, high-range values and invalidation. Implemented on dev; exact-head Push/PR Quality is required. Not live on main.
+
 ## 2026-11-28 — Show centroid coordinates for circular section applications
 
 - The Truss section-helper result now includes centroid x/y for solid and hollow circles, matching the existing rectangular/composite/L-angle summary while retaining the correct “about any centroidal diameter” inertia wording.

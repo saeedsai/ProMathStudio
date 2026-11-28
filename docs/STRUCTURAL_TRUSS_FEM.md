@@ -1,3 +1,7 @@
+## Applied section-result metadata
+
+After a successful section application, the result element publishes data-section-shape, data-section-centroid-x-mm and data-section-centroid-y-mm. Centroid attributes use shortest round-trippable binary64 strings (including the sign of zero), rather than rounded display text, so integrations can read exact computed coordinates without scraping prose. Editing section geometry, clearing the result or a failed application removes all three attributes; stale metadata must never outlive the displayed result. This metadata does not change member area/inertia calculations or the FEM solve. Registered Chromium regressions verify solid and hollow circles, a 1e78 mm boundary, and invalidation after editing at desktop and 390px widths.
+
 ## Circular section-helper centroid display
 
 The section-application summary reports the computed centroid coordinates for solid and hollow circles as it already does for rectangular, composite and L-angle sections. Circular second moment remains correctly described as applying about any centroidal diameter; the centroid text is additional location information, not a change to the isotropic inertia model. Browser regressions verify a 40 mm solid circle reports (20, 20) mm and a large hollow-circle case reports its (Do/2, Do/2) mm centroid while retaining the polar-area-moment/torsion distinction.

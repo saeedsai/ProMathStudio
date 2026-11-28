@@ -1,3 +1,16 @@
+## 2026-11-28 17:55 CET — FIX STALE HOLLOW-CIRCLE CENTROID REFERENCE AND PUBLISH EXACT RESULT METADATA
+
+- Starting refs: dev a41048ec4096a42ac12bd035ff2cfaa09800acf4, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 143 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 143 commits / 49 files, zero independent reviews.
+- Exact-head Push Quality [#46163850155](https://github.com/saeedsai/ProMathStudio/actions/runs/46163850155) and PR Quality [#46163854213](https://github.com/saeedsai/ProMathStudio/actions/runs/46163854213) both failed at Truss browser step 215; steps 212 and 214 passed. Both tracebacks point to the same stale expected centroid at tests/smoke_truss_fem.py:1063: the fixture inputs Do=1e6 mm, Di=999999.9999999 mm, so its centroid is 5e5 mm, not 5e77 mm. The distinct preceding 1e78 mm boundary fixture correctly expects 5e77 mm. Production FEM and formatted output were correct.
+- Corrected the stale expected value without changing tolerances or weakening assertions. Added data-section-shape and shortest-round-trip data-section-centroid-x-mm/y-mm attributes to successful section-application results; attributes are removed whenever the result is cleared or application fails.
+- Expanded registered Chromium smoke to verify solid circle (20,20 mm), 1e78 mm hollow circle (5e77,5e77 mm), 1e6 mm hollow circle (5e5,5e5 mm), and stale metadata removal after geometry edit. Existing member-preservation and polar-area-moment/torsion wording assertions remain.
+- Updated standalone Truss UI, browser regression, Structural Truss contract, living plan, this ledger and changelog in one atomic six-file Git tree/commit on existing dev. No root index.html edit is required because Truss uses adjacent standalone assets.
+- The local checkout is absent; one bounded git rev-parse --show-toplevel returned fatal: not a git repository. Full local Python/Playwright/build execution is not claimed. Exact-head Push/PR Quality must certify the new commit.
+- PR #191 remains open/mergeable with zero independent reviews; rulesets empty and branch-protection GET HTTP 403. No merge or direct main update.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026 at unchanged main. This dev change is not live. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+---
+
 ## 2026-11-28 17:00 CET — INCLUDE CIRCULAR SECTION CENTROIDS IN THE APPLY SUMMARY
 
 - Starting dev 111e814340b76a3fa87ebd496c3efe09f5703406; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 141 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable, 141 commits / 49 files, zero independent reviews.

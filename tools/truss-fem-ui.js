@@ -74,7 +74,9 @@
   }
   function readModel() {return {nodes:readRows('nodes'),members:readRows('members')};}
   function clearSectionResult() {
-    $('section-result').textContent='';
+    const result=$('section-result');
+    result.textContent='';
+    ['data-section-shape','data-section-centroid-x-mm','data-section-centroid-y-mm'].forEach(name=>result.removeAttribute(name));
   }
   function syncSectionMembers() {
     const select=$('section-member'), previous=select.value;
@@ -362,8 +364,18 @@
         : '; rp '+fmt(properties.polarRadiusOfGyration,5)+' mm (polar radius of gyration)';
       const faceModulus = value => value===null ? 'unavailable' : fmt(value,5);
       const sectionMetrics=polarMetric+polarRadiusMetric+'; Sx '+fmt(properties.sectionModulusX,5)+' mm³; Sy '+fmt(properties.sectionModulusY,5)+' mm³; Sx(+y/−y) '+faceModulus(properties.sectionModulusXPositive)+'/'+faceModulus(properties.sectionModulusXNegative)+' mm³; Sy(+x/−x) '+faceModulus(properties.sectionModulusYPositive)+'/'+faceModulus(properties.sectionModulusYNegative)+' mm³; rx '+fmt(properties.radiusOfGyrationX,5)+' mm; ry '+fmt(properties.radiusOfGyrationY,5)+' mm; cX '+fmt(properties.extremeFiberDistanceAboutX,5)+' mm; cY '+fmt(properties.extremeFiberDistanceAboutY,5)+' mm';
-      $('section-result').textContent=shapeName+': area '+fmt(properties.area,5)+' mm²'+moments+principalMetrics+principalSectionModuli+sectionMetrics+', applied to member '+memberId+'.';
+      const result=$('section-result');
+      result.setAttribute('data-section-shape',shape);
+      if(properties.centroid&&Number.isFinite(properties.centroid.x)&&Number.isFinite(properties.centroid.y)){
+        result.setAttribute('data-section-centroid-x-mm',roundTripNumber(properties.centroid.x));
+        result.setAttribute('data-section-centroid-y-mm',roundTripNumber(properties.centroid.y));
+      }else{
+        result.removeAttribute('data-section-centroid-x-mm');
+        result.removeAttribute('data-section-centroid-y-mm');
+      }
+      result.textContent=shapeName+': area '+fmt(properties.area,5)+' mm²'+moments+principalMetrics+principalSectionModuli+sectionMetrics+', applied to member '+memberId+'.';
     } catch(error) {
+      clearSectionResult();
       $('section-result').textContent='Not applied: '+error.message;
     }
   }

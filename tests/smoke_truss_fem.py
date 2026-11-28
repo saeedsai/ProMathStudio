@@ -1060,7 +1060,10 @@ def main():
             page.locator('#section-properties-apply').click()
             section_result_text = page.locator('#section-result').inner_text()
             assert section_result_text.startswith('Hollow circle: area ')
-            assert 'about any centroidal diameter; centroid x 5e+77 mm, y 5e+77 mm' in section_result_text, section_result_text
+            assert 'about any centroidal diameter; centroid x 5e+5 mm, y 5e+5 mm' in section_result_text, section_result_text
+            assert page.locator('#section-result').get_attribute('data-section-shape') == 'hollow-circle'
+            assert page.locator('#section-result').get_attribute('data-section-centroid-x-mm') == '500000'
+            assert page.locator('#section-result').get_attribute('data-section-centroid-y-mm') == '500000'
             assert 'Jp ' in section_result_text and 'polar area moment, not a torsional constant' in section_result_text
             assert 'rp ' in section_result_text and 'polar radius of gyration' in section_result_text
             after_section = page.evaluate("""() => Object.fromEntries(
@@ -1199,6 +1202,9 @@ def main():
             solid_circle_result_text = page.locator('#section-result').inner_text()
             assert solid_circle_result_text.startswith('Solid circle: area '), solid_circle_result_text
             assert 'about any centroidal diameter; centroid x 20 mm, y 20 mm' in solid_circle_result_text, solid_circle_result_text
+            assert page.locator('#section-result').get_attribute('data-section-shape') == 'solid-circle'
+            assert page.locator('#section-result').get_attribute('data-section-centroid-x-mm') == '20'
+            assert page.locator('#section-result').get_attribute('data-section-centroid-y-mm') == '20'
             after_solid_circle = section_member_snapshot()
             expected_solid_circle_area = 1256.6370614359173
             expected_solid_circle_moment = 125663.70614359172
@@ -1210,6 +1216,11 @@ def main():
             assert after_solid_circle['AC'] == before_solid_circle['AC']
             assert after_solid_circle['BC'] == before_solid_circle['BC']
             restore_section_member('AB', before_solid_circle)
+            page.locator('#section-diameter').fill('41')
+            assert page.locator('#section-result').inner_text() == ''
+            assert page.locator('#section-result').get_attribute('data-section-shape') is None
+            assert page.locator('#section-result').get_attribute('data-section-centroid-x-mm') is None
+            assert page.locator('#section-result').get_attribute('data-section-centroid-y-mm') is None
 
             # A solid circle's coefficient can make I finite even when the unscaled Do^4 overflows.
             page.locator('#section-shape').select_option('solid-circle')
@@ -1245,6 +1256,10 @@ def main():
             page.locator('#section-properties-apply').click()
             section_result_text = page.locator('#section-result').inner_text()
             assert section_result_text.startswith('Hollow circle: area ')
+            assert 'centroid x 5e+77 mm, y 5e+77 mm' in section_result_text, section_result_text
+            assert page.locator('#section-result').get_attribute('data-section-shape') == 'hollow-circle'
+            assert page.locator('#section-result').get_attribute('data-section-centroid-x-mm') == '5e+77'
+            assert page.locator('#section-result').get_attribute('data-section-centroid-y-mm') == '5e+77'
             assert 'Jp ' in section_result_text and 'polar area moment, not a torsional constant' in section_result_text
             assert 'rp ' in section_result_text and 'polar radius of gyration' in section_result_text
             after_range_circle = section_member_snapshot()

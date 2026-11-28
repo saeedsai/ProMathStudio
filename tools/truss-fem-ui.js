@@ -21,6 +21,9 @@
   };
   // Preserve the exact binary64 diagnostic value, including negative zero, for browser integrations.
   const roundTripNumber = value => Object.is(value,-0) ? '-0' : String(value);
+  // Publish exact, machine-readable signed section faces alongside the rounded UI summary.
+  const SECTION_RESULT_METRIC_ATTRIBUTES = Object.freeze([["data-section-extreme-fiber-distance-about-x-positive-mm","extremeFiberDistanceAboutXPositive"],["data-section-extreme-fiber-distance-about-x-negative-mm","extremeFiberDistanceAboutXNegative"],["data-section-extreme-fiber-distance-about-y-positive-mm","extremeFiberDistanceAboutYPositive"],["data-section-extreme-fiber-distance-about-y-negative-mm","extremeFiberDistanceAboutYNegative"],["data-section-modulus-x-positive-mm3","sectionModulusXPositive"],["data-section-modulus-x-negative-mm3","sectionModulusXNegative"],["data-section-modulus-y-positive-mm3","sectionModulusYPositive"],["data-section-modulus-y-negative-mm3","sectionModulusYNegative"],["data-section-principal-extreme-fiber-distance-major-positive-mm","principalExtremeFiberDistanceMajorPositive"],["data-section-principal-extreme-fiber-distance-major-negative-mm","principalExtremeFiberDistanceMajorNegative"],["data-section-principal-extreme-fiber-distance-minor-positive-mm","principalExtremeFiberDistanceMinorPositive"],["data-section-principal-extreme-fiber-distance-minor-negative-mm","principalExtremeFiberDistanceMinorNegative"],["data-section-principal-section-modulus-major-positive-mm3","principalSectionModulusMajorPositive"],["data-section-principal-section-modulus-major-negative-mm3","principalSectionModulusMajorNegative"],["data-section-principal-section-modulus-minor-positive-mm3","principalSectionModulusMinorPositive"],["data-section-principal-section-modulus-minor-negative-mm3","principalSectionModulusMinorNegative"]].map(([attribute, property]) =>
+    Object.freeze([attribute, property])));
   const fmtAngle = x => Number(x).toFixed(3);
   // Keep whole-number section properties readable; retain compact precision for fractional values.
   const fmtSectionMoment = value => Number.isSafeInteger(value) ? String(value) : fmt(value,4);
@@ -76,7 +79,16 @@
   function clearSectionResult() {
     const result=$('section-result');
     result.textContent='';
-    ['data-section-shape','data-section-centroid-x-mm','data-section-centroid-y-mm'].forEach(name=>result.removeAttribute(name));
+    ['data-section-shape','data-section-centroid-x-mm','data-section-centroid-y-mm',
+      ...SECTION_RESULT_METRIC_ATTRIBUTES.map(([attribute])=>attribute)]
+      .forEach(name=>result.removeAttribute(name));
+  }
+  function setSectionResultMetricAttributes(result, properties) {
+    SECTION_RESULT_METRIC_ATTRIBUTES.forEach(([attribute, property]) => {
+      const value=properties[property];
+      if(typeof value==='number'&&Number.isFinite(value)) result.setAttribute(attribute,roundTripNumber(value));
+      else result.removeAttribute(attribute);
+    });
   }
   function syncSectionMembers() {
     const select=$('section-member'), previous=select.value;
@@ -373,6 +385,7 @@
         result.removeAttribute('data-section-centroid-x-mm');
         result.removeAttribute('data-section-centroid-y-mm');
       }
+      setSectionResultMetricAttributes(result,properties);
       result.textContent=shapeName+': area '+fmt(properties.area,5)+' mm²'+moments+principalMetrics+principalSectionModuli+sectionMetrics+', applied to member '+memberId+'.';
     } catch(error) {
       clearSectionResult();

@@ -1213,6 +1213,64 @@ def main():
                     }
                 }""", {'id': member_id, 'original': original[member_id]})
 
+            # Every supported section publishes shortest-round-trip signed-face values;
+            # unsupported principal-axis fields stay absent rather than becoming zero.
+            section_metric_attributes = [["data-section-extreme-fiber-distance-about-x-positive-mm","extremeFiberDistanceAboutXPositive"],["data-section-extreme-fiber-distance-about-x-negative-mm","extremeFiberDistanceAboutXNegative"],["data-section-extreme-fiber-distance-about-y-positive-mm","extremeFiberDistanceAboutYPositive"],["data-section-extreme-fiber-distance-about-y-negative-mm","extremeFiberDistanceAboutYNegative"],["data-section-modulus-x-positive-mm3","sectionModulusXPositive"],["data-section-modulus-x-negative-mm3","sectionModulusXNegative"],["data-section-modulus-y-positive-mm3","sectionModulusYPositive"],["data-section-modulus-y-negative-mm3","sectionModulusYNegative"],["data-section-principal-extreme-fiber-distance-major-positive-mm","principalExtremeFiberDistanceMajorPositive"],["data-section-principal-extreme-fiber-distance-major-negative-mm","principalExtremeFiberDistanceMajorNegative"],["data-section-principal-extreme-fiber-distance-minor-positive-mm","principalExtremeFiberDistanceMinorPositive"],["data-section-principal-extreme-fiber-distance-minor-negative-mm","principalExtremeFiberDistanceMinorNegative"],["data-section-principal-section-modulus-major-positive-mm3","principalSectionModulusMajorPositive"],["data-section-principal-section-modulus-major-negative-mm3","principalSectionModulusMajorNegative"],["data-section-principal-section-modulus-minor-positive-mm3","principalSectionModulusMinorPositive"],["data-section-principal-section-modulus-minor-negative-mm3","principalSectionModulusMinorNegative"]]
+            def assert_section_result_metadata(shape, dimensions):
+                metadata = page.evaluate("""({shape, dimensions, fields}) => {
+                    const properties = ProMathTrussFEM.sectionProperties(shape, dimensions);
+                    const result = document.querySelector('#section-result');
+                    return fields.map(([attribute, property]) => ({
+                        attribute,
+                        expected: typeof properties[property] === 'number' && Number.isFinite(properties[property])
+                            ? String(properties[property]) : null,
+                        actual: result.getAttribute(attribute)
+                    }));
+                }""", {'shape': shape, 'dimensions': dimensions, 'fields': section_metric_attributes})
+                for item in metadata:
+                    assert item['actual'] == item['expected'], (shape, item)
+
+            section_metadata_cases = [
+                ('rectangle', {'#section-width': '40', '#section-height': '60'},
+                    {'width': 40, 'height': 60}),
+                ('hollow-rectangle', {'#section-width': '100', '#section-height': '80',
+                    '#section-inner-width': '80', '#section-inner-height': '60'},
+                    {'width': 100, 'height': 80, 'innerWidth': 80, 'innerHeight': 60}),
+                ('solid-circle', {'#section-diameter': '40'}, {'diameter': 40}),
+                ('hollow-circle', {'#section-diameter': '100', '#section-inner-diameter': '80'},
+                    {'diameter': 100, 'innerDiameter': 80}),
+                ('channel', {'#section-width': '100', '#section-height': '80',
+                    '#section-web-thickness': '10', '#section-flange-thickness': '8'},
+                    {'width': 100, 'height': 80, 'webThickness': 10, 'flangeThickness': 8}),
+                ('i-section', {'#section-width': '100', '#section-height': '80',
+                    '#section-web-thickness': '10', '#section-flange-thickness': '8'},
+                    {'width': 100, 'height': 80, 'webThickness': 10, 'flangeThickness': 8}),
+                ('l-angle', {'#section-width': '100', '#section-height': '80',
+                    '#section-angle-thickness': '10'},
+                    {'width': 100, 'height': 80, 'thickness': 10})
+            ]
+            for shape, controls, dimensions in section_metadata_cases:
+                page.locator('#section-shape').select_option(shape)
+                for selector, value in controls.items():
+                    page.locator(selector).fill(value)
+                if shape in ('rectangle', 'hollow-rectangle'):
+                    page.locator('#section-axis').select_option('width')
+                elif shape == 'l-angle':
+                    page.locator('#section-axis').select_option('principal-major')
+                page.locator('#section-member').select_option('AB')
+                before_metadata = section_member_snapshot()
+                page.locator('#section-properties-apply').click()
+                assert page.locator('#section-result').get_attribute('data-section-shape') == shape
+                assert_section_result_metadata(shape, dimensions)
+                if shape == 'l-angle':
+                    page.set_viewport_size({'width': 390, 'height': 850})
+                    page.locator('#section-properties-apply').click()
+                    assert_section_result_metadata(shape, dimensions)
+                    page.set_viewport_size({'width': 1280, 'height': 850})
+                restore_section_member('AB', before_metadata)
+                for attribute, _ in section_metric_attributes:
+                    assert page.locator('#section-result').get_attribute(attribute) is None, (shape, attribute)
+
             # Solid-circle preview and application must use the circular I=pi*D^4/64 path.
             page.locator('#section-shape').select_option('solid-circle')
             page.locator('#section-diameter').fill('40')

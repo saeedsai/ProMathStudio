@@ -1,3 +1,15 @@
+## 28 November 2026, 23:59 CET — PUBLISH EXACT SIGNED SECTION-FACE METADATA FOR ALL SEVEN SHAPES
+
+- Starting dev 185e5ed5773d96cd0e670b0eef0a6f630f031dc0, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; compare: 153 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable at starting head, 153 commits / 49 files, zero independent reviews; rulesets empty, branches unprotected, branch-protection read 403.
+- Verified current exact-head Push #46194410596 and PR #46194415907 both passed 218/218 on the identical starting SHA; Truss steps 212/214/215 passed. No active exact-head CI failure.
+- Extended tools/truss-fem-ui.js so successful section applications publish 16 shortest-round-trip numeric data attributes: four signed centroidal face distances, four signed centroidal face moduli, and four each for L-angle major/minor principal faces. Optional/unavailable fields are removed; all fields clear with existing stale-result invalidation.
+- Added a seven-shape registered Chromium regression for rectangle, hollow rectangle, solid/hollow circle, channel, I-section and L-angle. It compares all attributes with the section-helper API, verifies non-L-angle principal fields are absent, checks L-angle metadata at 390px and checks invalidation after member edits. Existing independent Node reference tests remain unchanged.
+- Updated the Truss FEM contract, this plan, execution ledger and changelog in the same atomic source/test/docs commit. Root index.html was not changed; its connected fetch remains empty, and the adjacent Truss tool does not require bundle synchronization.
+- Local checkout absent. Isolated V8 syntax and metadata-contract checks are recorded in the run report; full Python/Chromium suite and exact-head Quality are pending the new commit's GitHub Actions.
+- PR #191 remains blocked by zero independent approvals and unverifiable main protection. No merge or bypass. Latest main Quality/Pages successes remain on 0d8ac89f7c9177806a266e56b27980c83d2c3ff5 dated 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
 ## 28 November 2026, 22:57 CET — CORRECT STANDARD L-ANGLE BROWSER DISPLAY REFERENCES
 
 - Current dev `3eab5c81de005884e534a6990d8e86f923c0ef21`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 152 ahead / 0 behind; PR #191 open/mergeable, 152 commits / 49 files, zero independent reviews.

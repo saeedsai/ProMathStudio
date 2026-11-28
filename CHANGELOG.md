@@ -1,3 +1,9 @@
+## 2026-11-28 — Publish exact signed section-face metadata for all seven Truss shapes
+
+- Successful section applications now expose shortest-round-trip binary64 data attributes for four signed centroidal extreme-fibre distances and four signed face moduli; L-angles also expose four principal-axis distances and four principal moduli. Optional values are absent, and all metadata clears when results become stale.
+- Added registered Chromium coverage for all seven section shapes, non-L-angle principal-field absence, 390px L-angle application and stale-metadata invalidation. Existing FEM calculations and visible rounding are unchanged.
+- Implemented on dev; fresh exact-head Push/PR Quality required. Not live on main.
+
 ## 2026-11-28 — Correct standard L-angle browser display references
 
 - Corrected the standard 100 × 80 × 10 mm L-angle browser expectations to its independent signed centroidal section-modulus reference values; retained the separate extreme-aspect reference unchanged.

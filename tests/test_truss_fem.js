@@ -1115,8 +1115,9 @@ test('inspectJSON identifies per-member Euler input readiness without solving',(
 test('formatEulerInputStatus provides canonical UI and CSV labels and rejects unknown states',()=>{
  assert.deepEqual(['ready','missing-I','missing-K','not-supplied'].map(state=>fem.formatEulerInputStatus(state)),
   ['Ready','Missing I','Missing K','Not supplied']);
- assert.throws(()=>fem.formatEulerInputStatus('unknown'),/Invalid Euler input status/);
- assert.throws(()=>fem.formatEulerInputStatus(null),/Invalid Euler input status/);
+ for (const invalid of ['unknown','constructor','toString','__proto__',null,undefined,0,{}]) {
+  assert.throws(()=>fem.formatEulerInputStatus(invalid),/Invalid Euler input status/);
+ }
 });
 
 test('summarizeEulerInputReadiness counts every state and rejects malformed metrics',()=>{
@@ -1137,7 +1138,9 @@ test('summarizeEulerInputReadiness counts every state and rejects malformed metr
  assert.deepEqual(fem.summarizeEulerInputReadiness([]),
   {total:0,ready:0,missingI:0,missingK:0,notSupplied:0,complete:false});
  assert.throws(()=>fem.summarizeEulerInputReadiness(null),/must be an array/);
- assert.throws(()=>fem.summarizeEulerInputReadiness([{eulerInputStatus:'unknown'}]),/invalid Euler input status/);
+ for (const invalid of ['unknown','constructor','toString','__proto__']) {
+  assert.throws(()=>fem.summarizeEulerInputReadiness([{eulerInputStatus:invalid}]),/invalid Euler input status/);
+ }
 });
 
 test('inspectJSON reports complete and partial aggregate member mass without treating unknown density as zero',()=>{
@@ -1189,7 +1192,8 @@ test('inspectJSON reports complete and partial aggregate member mass without tre
 
 test('material schedule CSV exports validated per-member SI quantities without solving',()=>{
  const barCSV=fem.exportMaterialCSV(fem.examples.bar);
- const header='"Member ID","Start joint ID","End joint ID","Centreline length (m)","Cross-sectional area (m²)","Axial material volume (m³)","Elastic modulus (GPa)","Axial stiffness EA/L (kN/mm)","Density (kg/m³)","Member mass (kg)","Second moment of area I (mm⁴)","Effective length factor K (-)","Euler critical load Pcr (kN)"';
+ const header='"Member ID","Start joint ID","End joint ID","Centreline length (m)","Cross-sectional area (m²)","Axial material volume (m³)","Elastic modulus (GPa)","Axial stiffness EA/L (kN/mm)","Density (kg/m³)","Member mass (kg)","Second moment of area I (mm⁴)","Effective length factor K (-)","Euler input readiness","Euler critical load Pcr (kN)"';
+ assert.equal(header.split(',').length,14,'material schedule must retain the 14-column contract');
  assert.equal(barCSV,header+'\r\n"AB","A","B","2","0.001","0.002","200","100","","","","","Not supplied",""\r\n');
  assert.ok(barCSV.endsWith('\r\n'));
  assert.equal(barCSV.replace(/\r\n/g,'').includes('\n'),false);

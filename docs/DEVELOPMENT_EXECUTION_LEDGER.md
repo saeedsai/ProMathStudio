@@ -1,3 +1,15 @@
+## 2026-11-28 22:03 CET — REPAIR TRUSS CSV HEADER TEST AND UNIFY EULER STATUS DEFINITIONS
+
+- Starting dev `fa93a8e1b7979b7ed225d17f0986ead0fe7e7df6`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 150 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 150 commits / 49 files, zero independent reviews.
+- Exact-head Push #46184809412 and PR #46184813204 both failed at step 214 because `tests/test_truss_fem.js:1193` expected the old 13-column material CSV header. The production exporter correctly emits the 14-column schema with `Euler input readiness`; all other 120/121 Node FEM tests passed.
+- Updated the direct Node CSV regression to assert the complete 14-column header and count. The expected row retains `Not supplied` at index 12 and blank Pcr at index 13.
+- Refactored the FEM readiness status mapping into one frozen definition table containing display labels and summary bucket keys. Both the pure formatter and immutable readiness summary now share the same validated lookup. Added regression coverage for all four valid states, inherited names (`constructor`, `toString`, `__proto__`), unknown values and invalid types.
+- Updated the Structural Truss contract, living plan, this ledger and changelog in the same atomic commit as production source and tests. No root bundle change is required because Truss FEM is an adjacent tool.
+- Local checkout absent; isolated V8 production/API and syntax checks only. Full Node, Python/Chromium and build validation pending fresh exact-head Push/PR Quality.
+- PR #191 remains blocked by zero independent reviews and unverifiable main protection (rulesets empty; branch-protection read 403). No merge or bypass. Main Quality/Pages last verified successful 24-Nov-2026; dev changes are not live. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
 ## 2026-11-28 20:59 CET — CENTRALIZE EULER READINESS LABELS AND REPAIR CSV SMOKE
 
 - Starting dev 4d36de5b682096ac53240b180dcf5416192c69d6, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 149 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 149 commits / 49 files, zero independent reviews.

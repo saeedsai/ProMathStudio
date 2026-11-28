@@ -1,3 +1,9 @@
+## 2026-11-28 — Repair Truss CSV schema regression and unify Euler readiness definitions
+
+- Fixed the direct FEM regression that still expected a 13-column material schedule; the exporter correctly emits 14 columns with `Euler input readiness` before Euler Pcr. The test now asserts the full header and count.
+- Consolidated readiness labels and summary bucket keys in one frozen definition table used by both the formatter and readiness summary. Added rejection regressions for unknown, non-string and inherited property names.
+- Updated the Structural Truss contract and living development records. Implemented on dev; exact-head Push/PR Quality required. Not live on main.
+
 ## 2026-11-28 — Sort Data Tables scientific notation numerically
 
 - Data Tables now sorts finite decimal/scientific numeric cells by numeric value (so 2e2 precedes 1e3 ascending), keeps blanks first ascending, and retains natural text collation and stable ties in both directions.

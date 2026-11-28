@@ -1539,33 +1539,36 @@
       appliedForce,
       appliedMoment};
   }
+  // One canonical definition drives both readiness counts and user-facing labels.
+  // Own-property lookup deliberately rejects inherited names such as "constructor".
+  const EULER_INPUT_STATUS_DEFINITIONS = Object.freeze({
+    ready: Object.freeze({label:'Ready', summaryKey:'ready'}),
+    'missing-I': Object.freeze({label:'Missing I', summaryKey:'missingI'}),
+    'missing-K': Object.freeze({label:'Missing K', summaryKey:'missingK'}),
+    'not-supplied': Object.freeze({label:'Not supplied', summaryKey:'notSupplied'})
+  });
+  function getEulerInputStatusDefinition(status, invalidMessage) {
+    if (typeof status !== 'string' ||
+        !Object.prototype.hasOwnProperty.call(EULER_INPUT_STATUS_DEFINITIONS, status)) {
+      throw Error(invalidMessage || 'Invalid Euler input status.');
+    }
+    return EULER_INPUT_STATUS_DEFINITIONS[status];
+  }
   // Summarize optional Euler input completeness without implying a stability assessment.
   function summarizeEulerInputReadiness(memberMetrics) {
     if (!Array.isArray(memberMetrics)) throw Error('Euler member metrics must be an array.');
     const summary = {total:memberMetrics.length,ready:0,missingI:0,missingK:0,notSupplied:0};
     memberMetrics.forEach((member,index) => {
       const state = member && member.eulerInputStatus;
-      if (state === 'ready') summary.ready++;
-      else if (state === 'missing-I') summary.missingI++;
-      else if (state === 'missing-K') summary.missingK++;
-      else if (state === 'not-supplied') summary.notSupplied++;
-      else throw Error('Member metric ' + (index + 1) + ' has invalid Euler input status.');
+      const definition = getEulerInputStatusDefinition(
+        state, 'Member metric ' + (index + 1) + ' has invalid Euler input status.');
+      summary[definition.summaryKey]++;
     });
     summary.complete = summary.total > 0 && summary.ready === summary.total;
     return Object.freeze(summary);
   }
-  // Keep the four validated readiness labels identical in the member table and CSV export.
-  const EULER_INPUT_STATUS_LABELS = Object.freeze({
-    ready: 'Ready',
-    'missing-I': 'Missing I',
-    'missing-K': 'Missing K',
-    'not-supplied': 'Not supplied'
-  });
   function formatEulerInputStatus(status) {
-    if (typeof status !== 'string' || !Object.prototype.hasOwnProperty.call(EULER_INPUT_STATUS_LABELS, status)) {
-      throw Error('Invalid Euler input status.');
-    }
-    return EULER_INPUT_STATUS_LABELS[status];
+    return getEulerInputStatusDefinition(status).label;
   }
   // Export a validated per-member material schedule in explicit SI units without solving.
   function exportMaterialCSV(model) {

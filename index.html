@@ -4196,7 +4196,7 @@ self.onmessage=async ({data})=>{
   // The library is a catalog, not an evaluator: insert only, never run code.
   const dataLibrary = [
     {name:'SUM',kind:'Formula',sample:'=SUM(A1:A5)',help:'Sum a numeric cell range.'},
-    {name:'PRODUCT',kind:'Formula',sample:'=PRODUCT(A1:A5)',help:'Multiply numeric cells with scale-safe binary64 arithmetic.'},
+    {name:'PRODUCT',kind:'Formula',sample:'=PRODUCT(A1:A5)',help:'Multiply numeric cells without intermediate overflow; BigInt browsers round once.'},
     {name:'AVERAGE',kind:'Formula',sample:'=AVERAGE(A1:A5)',help:'Average numeric cells.'},
     {name:'MIN',kind:'Formula',sample:'=MIN(A1:A5)',help:'Smallest numeric value.'},
     {name:'MAX',kind:'Formula',sample:'=MAX(A1:A5)',help:'Largest numeric value.'},
@@ -4792,7 +4792,8 @@ self.onmessage=async ({data})=>{
   }
   // Multiply binary64 factors without overflowing/underflowing intermediate products.
   // Mantissas stay in [1,2); powers of two are accumulated separately and restored once.
-  function stableProduct(values){
+  // Preserve the original scale-safe algorithm for browsers without BigInt.
+  function stableProductScaled(values){
     if(!values.length)return 1;
     let sign=1,zero=false,mantissa=1,exponent=0;
     for(const value of values){
@@ -4819,6 +4820,53 @@ self.onmessage=async ({data})=>{
       ? mantissa*Math.pow(2,exponent+1022)*2.2250738585072014e-308
       : mantissa*Math.pow(2,exponent);
     return sign*magnitude;
+  }
+  // Multiply the exact integer significands and powers of two, then round once.
+  // This avoids both intermediate range loss and one-ulp drift from rounding each factor.
+  function stableProduct(values){
+    if(!values.length)return 1;
+    if(typeof BigInt!=='function'||typeof DataView!=='function')return stableProductScaled(values);
+    const one=BigInt(1),zeroBig=BigInt(0),two32=BigInt(4294967296);
+    const two52=BigInt(4503599627370496),two53=two52*BigInt(2);
+    let sign=1,zero=false;
+    for(const value of values){
+      if(value===0){if(Object.is(value,-0))sign=-sign;zero=true;}
+      else if(value<0)sign=-sign;
+    }
+    if(zero)return sign*0;
+    const view=new DataView(new ArrayBuffer(8));
+    let significand=one,exponent=0;
+    for(const value of values){
+      view.setFloat64(0,Math.abs(value),false);
+      const high=view.getUint32(0,false),low=view.getUint32(4,false);
+      const exponentBits=(high>>>20)&0x7ff;
+      let part=BigInt(high&0xfffff)*two32+BigInt(low);
+      if(exponentBits!==0)part+=two52;
+      let power=exponentBits===0?-1074:exponentBits-1075;
+      while((part&one)===zeroBig){part=part>>one;power++;}
+      significand*=part;
+      exponent+=power;
+    }
+    const bitLength=significand.toString(2).length;
+    let topExponent=bitLength-1+exponent;
+    if(topExponent>1023)return sign*Infinity;
+    const roundShift=(integer,shift)=>{
+      if(shift<=0)return integer<<BigInt(-shift);
+      if(shift>bitLength)return zeroBig;
+      const amount=BigInt(shift),quotient=integer>>amount;
+      const remainder=integer-(quotient<<amount);
+      const halfway=one<<BigInt(shift-1);
+      return remainder>halfway||(remainder===halfway&&(quotient&one)===one)
+        ? quotient+one : quotient;
+    };
+    if(topExponent>=-1022){
+      let rounded=roundShift(significand,bitLength-53);
+      if(rounded>=two53){rounded=rounded>>one;topExponent++;}
+      if(topExponent>1023)return sign*Infinity;
+      return sign*(Number(rounded)*Math.pow(2,topExponent-52));
+    }
+    const rounded=roundShift(significand,-(exponent+1074));
+    return rounded===zeroBig?sign*0:sign*(Number(rounded)*Number.MIN_VALUE);
   }
   // Scale before taking the midpoint to avoid overflow and retain subnormal values.
   function safeMidpoint(a,b){

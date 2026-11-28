@@ -1961,3 +1961,11 @@ Recent entries are listed here (newest first). Earlier release notes through 202
 - Added independent high-precision references for rectangle, hollow rectangle, solid/hollow circle, channel, I-section and L-angle. The channel retains its distinct +x/−x values; the L-angle retains asymmetry on both axes.
 - Subnormal channel/I-section inertias use a scaled distance ratio so face moduli are not recalculated by dividing a heavily quantized subnormal inertia. Unrepresentable optional face values are reported as unavailable without invalidating the section.
 - Added direct Node and registered desktop/390px Chromium regressions; updated the Structural Truss FEM contract and living development records. Implemented on dev; exact-head Quality and release remain pending.
+
+
+## 2026-11-28 — Correctly round Data Tables PRODUCT once
+
+- Replaced per-factor floating mantissa rounding with exact integer-significand/power-of-two accumulation when BigInt is available, followed by one round-to-nearest-even conversion. The previous exponent-scaled implementation remains as a browser-compatibility fallback.
+- Fixed a reproducible one-ulp error: PRODUCT(1e-200,1e-200,1e200) now returns the correctly rounded binary64 value 1e-200 rather than 9.999999999999998e-201.
+- Added browser regressions for normal-range recovery, negative underflow to signed zero, and tie-to-even subnormal rounding; retained empty-range identity, zero-factor, overflow and nested PRODUCT coverage. Updated Data Tables numerical documentation.
+- Updated src/data-tables.js and its standalone index.html copy in exact parity, with tests and living development records. Implemented on dev; fresh exact-head Quality and release are pending.

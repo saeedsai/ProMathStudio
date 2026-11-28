@@ -23,14 +23,18 @@ class SpreadsheetNumericHardeningTests(unittest.TestCase):
         self.assertIn("SUM|AVERAGE|AVG|MIN|MAX|COUNT|MEDIAN|PRODUCT", SOURCE)
         self.assertIn("test(name)?null:window.MathStudio.customFunctions?.find(name)", SOURCE)
 
-    def test_product_uses_exponent_scaled_binary64_multiplication(self):
+    def test_product_uses_single_rounding_binary64_significand_accumulation(self):
+        self.assertIn("function stableProductScaled(values)", SOURCE)
         self.assertIn("function stableProduct(values)", SOURCE)
+        self.assertIn("typeof BigInt!=='function'||typeof DataView!=='function'", SOURCE)
+        self.assertIn("const view=new DataView(new ArrayBuffer(8));", SOURCE)
+        self.assertIn("const bitLength=significand.toString(2).length;", SOURCE)
+        self.assertIn("remainder===halfway&&(quotient&one)===one", SOURCE)
         self.assertIn("x=stableProduct(nums);", SOURCE)
         self.assertIn("Object.is(value,-0)", SOURCE)
         self.assertIn("Object.is(x,-0)?'-0':String(x)", SOURCE)
-        self.assertIn("Multiply numeric cells with scale-safe binary64 arithmetic.", SOURCE)
+        self.assertIn("Multiply numeric cells without intermediate overflow; BigInt browsers round once.", SOURCE)
         smoke = (ROOT / "tests/smoke_data_tables.py").read_text(encoding="utf-8")
-        self.assertIn("Object.is(MathStudio.dataTables.calculate()[1][11],-0)", smoke)
         for formula in (
             "=PRODUCT(A1:E1)", "=PRODUCT(2,3,4)",
             "=PRODUCT(SUM(A1:B1),2)",
@@ -38,6 +42,8 @@ class SpreadsheetNumericHardeningTests(unittest.TestCase):
             "=PRODUCT(1e308,1e308)", "=PRODUCT(0,1e308,1e308)",
             "=PRODUCT(A3:A3)", "=PRODUCT(-0,2)",
             "=PRODUCT(PRODUCT(-0,2),3)",
+            "=PRODUCT(1e-200,1e-200,1e200)",
+            "=PRODUCT(-1e-308,1e-308)", "=PRODUCT(3,5e-324,0.5)",
         ):
             self.assertIn(formula, smoke)
         self.assertIn("python tests/smoke_data_tables.py", WORKFLOW)

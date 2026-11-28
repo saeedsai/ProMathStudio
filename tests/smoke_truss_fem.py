@@ -1047,7 +1047,7 @@ def main():
             assert page.locator('#section-sketch [data-section-detail="hollow-circle"]').count() == 1
             assert page.locator('#section-sketch [data-section-detail-inner="hollow-circle"]').count() == 1
             assert page.locator('#section-sketch [data-section-detail-label="hollow-circle"]').text_content().strip() == 'Wall detail — not to scale'
-            assert abs(float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-thickness-mm')) - 5e-8) < 1e-14
+            assert float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-thickness-mm')) == (1000000 - 999999.9999999) / 2
             before_section = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;
@@ -1772,8 +1772,8 @@ def main():
             assert page.locator('#section-sketch [data-section-detail="hollow-rectangle"]').count() == 1
             assert page.locator('#section-sketch [data-section-detail-inner="hollow-rectangle"]').count() == 1
             assert page.locator('#section-sketch [data-section-detail-label="hollow-rectangle"]').text_content().strip() == 'Wall detail — not to scale'
-            assert abs(float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-x-mm')) - 5e-8) < 1e-14
-            assert abs(float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-y-mm')) - 5e-8) < 1e-14
+            assert float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-x-mm')) == (1000000 - 999999.9999999) / 2
+            assert float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-y-mm')) == (1000000 - 999999.9999999) / 2
 
             # A thin hollow rectangle can have finite net inertias even when both
             # outer and inner solid-rectangle fourth-power intermediates overflow.

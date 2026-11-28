@@ -1,3 +1,8 @@
+## 2026-11-28 — Use exact binary64 wall thickness in hollow-section inset regression
+
+- Tightened the new hollow-circle and hollow-rectangle browser checks to compare inset metadata against the exact binary64 dimension subtraction, rather than a decimal-rounded wall thickness. This preserves exact-value assertions and avoids a false failure from input representation.
+- Follow-up test/docs commit on dev; fresh exact-head Push/PR Quality required. Not live on main.
+
 ## 2026-11-28 — Fix extreme L-angle browser reference and add hollow-wall sketch insets
 
 - Corrected the extreme-aspect L-angle browser regression using independent exact-binary64 Decimal face-distance and section-modulus references; added direct Node coverage for all eight values and four S*c=I identities.

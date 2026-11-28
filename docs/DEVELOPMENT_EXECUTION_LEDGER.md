@@ -3021,3 +3021,12 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - Isolated V8 execution of the actual FEM module passed eight independent references and four S*c=I identities; UI/test JavaScript syntax and inset SVG metadata checks passed. Full local Playwright/Python/build checks remain unavailable because no checkout is mounted; fresh exact-head Push/PR Quality is pending.
 - PR #191 still has zero independent submitted reviews; branch protections remain false/unverified, rulesets empty and protection reads HTTP 403. No merge. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026; dev work is not live.
 - Frozen historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+
+## 2026-11-28 16:24 CET — USE EXACT BINARY64 WALL THICKNESS IN THE NEW INSET REGRESSION
+
+- Parent dev `4d928e0ebf51d5c97a72ff933b1b9b4fb4bf5a17`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev 140 ahead / 0 behind; PR #191 open/mergeable, 140 commits / 49 files; exactly dev and main branches.
+- Fresh exact-head Push #46160709432 and PR #46160714595 were running with no failures/skips observed. A review of the new browser assertion caught a precision issue before the suite reached it: the binary64 value of `(1000000 - 999999.9999999) / 2` is `5.00003807246685e-8`, not decimal-exact `5e-8`.
+- Updated all three hollow-wall metadata assertions (circle thickness, rectangle x-wall, rectangle y-wall) to exact equality against the same binary64 dimension expression. This keeps strict equality and correctly tests production metadata; no tolerance was widened.
+- This is a follow-up test/documentation commit to the production/UI and regression commit `4d928e0ebf51d5c97a72ff933b1b9b4fb4bf5a17`. The new exact-head workflows are required for the follow-up SHA.
+- Full browser/Python/build validation remains pending exact-head GitHub Actions; no local checkout is mounted. PR reviews/protection remain blocked; no merge. Main Quality/Pages last verified successful on 24-Nov-2026. Historical inventory remains **166 gaps / 95 partial**.

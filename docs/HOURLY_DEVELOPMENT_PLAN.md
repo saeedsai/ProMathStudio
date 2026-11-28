@@ -1,3 +1,16 @@
+## Follow-up checkpoint — 28 November 2026, 16:24 CET
+
+- Parent dev `4d928e0ebf51d5c97a72ff933b1b9b4fb4bf5a17`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **140 ahead / 0 behind**; exactly dev and main branches; PR #191 remains open/mergeable at the parent head with 140 commits / 49 files.
+- Fresh exact-head Push Quality [#46160709432](https://github.com/saeedsai/ProMathStudio/actions/runs/46160709432) and PR Quality [#46160714595](https://github.com/saeedsai/ProMathStudio/actions/runs/46160714595) were running with zero failures/skips observed. Before the browser suite reached the new inset assertions, review found that the test expected a decimal wall thickness of exactly (5\times10^{-8}) mm even though the actual binary64 subtraction ((1000000-999999.9999999)/2) is **5.00003807246685e-8 mm**. The production metadata was correct; the test's reference was rounded incorrectly.
+- Corrected the hollow-circle and hollow-rectangle metadata assertions to compare against the exact same binary64 dimension expression. This remains an exact equality check on the serialized/parsed value; it does not widen a tolerance or weaken the geometry test.
+- This follow-up changes the browser test and living execution records only; the production UI plus direct/browser feature work remains in atomic commit `4d928e0ebf51d5c97a72ff933b1b9b4fb4bf5a17`. The follow-up is one additional atomic multi-file commit on existing dev, guarded by the expected parent SHA.
+- Exact-head workflows for the follow-up commit are required; full Playwright/Python/build checks remain pending until GitHub Actions completes. No local checkout is available.
+- PR #191 still has zero independent reviews; both branches report `protected:false`, rulesets are empty and branch-protection reads return HTTP 403. No merge or direct main update.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026 at main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; no newer Pages deployment was verified.
+- Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+---
+
 ## Latest checkpoint — 28 November 2026, 16:21 CET
 
 - Parent refs verified from GitHub before this atomic update: dev `de7c525ae2dae170f74024595068124ce66745b7`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **139 ahead / 0 behind**; exactly two branches (dev, main). PR #191 is open, mergeable and synchronized to dev, 139 commits / 49 files. The execution container still has no checkout; GitHub integration fallback is used without repeated DNS retries.
@@ -176,7 +189,7 @@
 - Historical audit remains frozen at **166 gaps / 95 partial**; no counts are reduced.
 # ProMathStudio — Hourly Development Plan
 
-**Last updated:** 28 November 2026, 16:21 CET
+**Last updated:** 28 November 2026, 16:24 CET
 **Repository:** [saeedsai/ProMathStudio](https://github.com/saeedsai/ProMathStudio)  
 **Development branch:** `dev` · **Release branch:** `main`
 
@@ -203,19 +216,19 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ## Current repository and release checkpoint
 
-- Parent refs before this iteration: dev `de7c525ae2dae170f74024595068124ce66745b7`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; verified compare **139 ahead / 0 behind** and exactly two branch refs (dev, main).
-- PR [#191](https://github.com/saeedsai/ProMathStudio/pull/191) is the sole dev-to-main release PR, open and mergeable at the parent head, 139 commits and 49 changed files; submitted independent reviews: **0**.
-- Exact-head Push Quality #46159009212 and PR Quality #46159015911 failed only at Truss browser step 215; Node Truss tests passed 119/119 and steps 212/214 passed. This iteration corrects the stale extreme-aspect L-angle browser references and adds thin hollow-wall sketch insets. The new dev head requires fresh exact-head checks.
+- Parent refs before this follow-up: dev `4d928e0ebf51d5c97a72ff933b1b9b4fb4bf5a17`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; verified compare **140 ahead / 0 behind** and exactly two branch refs (dev, main).
+- PR [#191](https://github.com/saeedsai/ProMathStudio/pull/191) is the sole dev-to-main release PR, open and mergeable at the parent head, 140 commits and 49 changed files; submitted independent reviews: **0**.
+- Exact-head Push Quality [#46160709432](https://github.com/saeedsai/ProMathStudio/actions/runs/46160709432) and PR Quality [#46160714595](https://github.com/saeedsai/ProMathStudio/actions/runs/46160714595) were running with zero failures/skips observed. A follow-up test-only commit now asserts the exact binary64 hollow-wall metadata value; its own exact-head workflows must certify it.
 - Both branches report `protected:false`; repository rulesets are empty and branch-protection reads return HTTP 403 (Resource not accessible by integration). No merge is authorized.
-- The local execution container has no Git checkout and the oversized standalone `index.html` bundle is not retrievable through the current file reader. This iteration changes only adjacent standalone Truss assets, tests and docs, preserving source/bundle parity.
-- Latest verified production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on 24-Nov-2026 at unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`. No newer Pages deployment was verified; this dev work is not live.
+- The local execution container has no Git checkout and the oversized standalone `index.html` bundle is not retrievable through the current file reader. This work remains confined to adjacent standalone Truss assets, tests and docs, preserving source/bundle parity.
+- Latest verified production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on 24-Nov-2026 at unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`. No newer Pages deployment was verified; dev work is not live.
 - The historical 26-Oct inventory remains frozen at **166 gaps / 95 partial**.
 
 ## Next five features — NEXT FIVE priorities
 
 ### 1. P0 — Certify and release PR #191 safely
 
-**Status:** The starting dev head `de7c525ae2dae170f74024595068124ce66745b7` failed both exact-head Quality workflows only at Truss browser step 215: Push [#46159009212](https://github.com/saeedsai/ProMathStudio/actions/runs/46159009212) and PR [#46159015911](https://github.com/saeedsai/ProMathStudio/actions/runs/46159015911). Direct Truss Node tests passed 119/119; steps 212 and 214 passed. The failure was a stale extreme-aspect L-angle expected string and is corrected in this iteration; the new candidate requires fresh exact-head checks. PR #191 still has zero independent reviews, both branches report `protected:false`, rulesets are empty and branch-protection GET is HTTP 403. No merge is authorized.
+**Status:** The prior head `4d928e0ebf51d5c97a72ff933b1b9b4fb4bf5a17` has fresh Push #46160709432 and PR #46160714595 in progress; neither had failures/skips at the last inspection. A follow-up commit corrects the new inset browser test's expected wall thickness to the exact binary64 dimension difference; both follow-up exact-head workflows must pass. PR #191 still has zero independent reviews, both branches report `protected:false`, rulesets are empty and branch-protection GET is HTTP 403. No merge is authorized.
 **Acceptance tests:**
 - Fresh Push and PR Quality both pass on the same exact candidate SHA; all 218 steps complete with zero failures and zero skipped tests.
 - Inspect the complete PR diff and review threads; an eligible independent reviewer approves.

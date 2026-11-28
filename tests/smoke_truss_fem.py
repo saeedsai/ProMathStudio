@@ -1030,6 +1030,11 @@ def main():
             # through the actual helper preview and selected-member application at both widths.
             page.locator('#section-member').select_option('AB')
             page.locator('#section-shape').select_option('hollow-circle')
+            page.locator('#section-diameter').fill('100')
+            page.locator('#section-inner-diameter').fill('80')
+            normal_circle_caption = page.locator('#section-sketch-caption').inner_text()
+            assert normal_circle_caption.startswith('Hollow circle Do='), normal_circle_caption
+            assert page.locator('#section-sketch [data-section-detail-frame]').count() == 0
             page.locator('#section-diameter').fill('1000000')
             page.locator('#section-inner-diameter').fill('999999.9999999')
             circle_caption = page.locator('#section-sketch-caption').inner_text()
@@ -1037,6 +1042,12 @@ def main():
             assert page.locator('#section-sketch').get_attribute('aria-label') == circle_caption
             assert page.locator('#section-sketch circle[data-centroid]').count() == 1
             assert page.locator('#section-sketch line[data-centroid-axis]').count() == 2
+            assert 'Magnified wall detail shown below is not to scale.' in circle_caption
+            assert page.locator('#section-sketch [data-section-detail-frame="hollow-circle"]').count() == 1
+            assert page.locator('#section-sketch [data-section-detail="hollow-circle"]').count() == 1
+            assert page.locator('#section-sketch [data-section-detail-inner="hollow-circle"]').count() == 1
+            assert page.locator('#section-sketch [data-section-detail-label="hollow-circle"]').text_content().strip() == 'Wall detail — not to scale'
+            assert abs(float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-thickness-mm')) - 5e-8) < 1e-14
             before_section = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;
@@ -1120,8 +1131,8 @@ def main():
             assert angle_result_text.startswith('L-angle (web left, bottom leg right): area ')
             assert 'principal r1 ' in angle_result_text and 'principal r2 ' in angle_result_text, angle_result_text
             assert 'principal S1(+/−) ' in angle_result_text and 'principal S2(+/−) ' in angle_result_text, angle_result_text
-            assert 'Sx(+y/−y) 16282/44386 mm³' in angle_result_text, angle_result_text
-            assert 'Sy(+x/−x) 24413/53160 mm³' in angle_result_text, angle_result_text
+            assert 'Sx(+y/−y) 0.00041638/0.8315 mm³' in angle_result_text, angle_result_text
+            assert 'Sy(+x/−x) 1.6667e+8/1.6667e+8 mm³' in angle_result_text, angle_result_text
             after_angle = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;
@@ -1729,6 +1740,13 @@ def main():
             # A very thin but representable hollow rectangle must retain its small net area
             # and positive bending inertias instead of subtracting nearly equal outer/inner values.
             page.locator('#section-shape').select_option('hollow-rectangle')
+            page.locator('#section-width').fill('100')
+            page.locator('#section-height').fill('80')
+            page.locator('#section-inner-width').fill('80')
+            page.locator('#section-inner-height').fill('60')
+            normal_rectangle_caption = page.locator('#section-sketch-caption').inner_text()
+            assert normal_rectangle_caption.startswith('Hollow rectangle B='), normal_rectangle_caption
+            assert page.locator('#section-sketch [data-section-detail-frame]').count() == 0
             page.locator('#section-width').fill('1000000')
             page.locator('#section-height').fill('1000000')
             page.locator('#section-inner-width').fill('999999.9999999')
@@ -1748,6 +1766,14 @@ def main():
             assert section_after_thin_wall[2] == section_before_thin_wall[2]
             assert 'Hollow rectangle' in page.locator('#section-result').inner_text()
             assert 'applied Ixx' in page.locator('#section-result').inner_text()
+            thin_rectangle_caption = page.locator('#section-sketch-caption').inner_text()
+            assert 'Magnified wall detail shown below is not to scale.' in thin_rectangle_caption
+            assert page.locator('#section-sketch [data-section-detail-frame="hollow-rectangle"]').count() == 1
+            assert page.locator('#section-sketch [data-section-detail="hollow-rectangle"]').count() == 1
+            assert page.locator('#section-sketch [data-section-detail-inner="hollow-rectangle"]').count() == 1
+            assert page.locator('#section-sketch [data-section-detail-label="hollow-rectangle"]').text_content().strip() == 'Wall detail — not to scale'
+            assert abs(float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-x-mm')) - 5e-8) < 1e-14
+            assert abs(float(page.locator('#section-sketch [data-section-detail]').get_attribute('data-section-detail-wall-y-mm')) - 5e-8) < 1e-14
 
             # A thin hollow rectangle can have finite net inertias even when both
             # outer and inner solid-rectangle fourth-power intermediates overflow.

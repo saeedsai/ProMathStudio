@@ -3009,3 +3009,15 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - A bounded local checkout check returned `fatal: not a git repository`; full local Node/Python/Playwright/build execution is unavailable. Isolated V8 execution of the actual production FEM module and focused numerical assertions passed; exact-head GitHub Actions must certify the new commit.
 - Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026. No merge or deployment is claimed.
 - Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+
+## 2026-11-28 16:21 CET — FIX EXACT-HEAD L-ANGLE BROWSER REGRESSION AND ADD HOLLOW-WALL INSETS
+
+- Starting refs: dev `de7c525ae2dae170f74024595068124ce66745b7`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev 139 ahead / 0 behind; exactly dev and main branches. PR #191 open/mergeable, 139 commits / 49 files.
+- Existing exact-head Push Quality #46159009212 and PR Quality #46159015911 both failed only at Truss browser step 215. Direct Node Truss suite passed 119/119; steps 212 and 214 passed. The traceback at smoke_truss_fem.py:1123 came from a stale ordinary-L-angle face-modulus string in the extreme-aspect fixture (B=1e6, H=1, t=0.001 mm), not a production calculation failure.
+- Independent exact-binary64 Decimal references were calculated for all four signed centroidal distances and face moduli. Updated the browser assertions and added a Node regression for all eight values plus S*c=I identities. Assertions and tolerances were not weakened.
+- Added magnified wall insets for hollow rectangles and hollow circles when the smallest wall is below 2 SVG pixels. True-scale outlines/axes remain unchanged; inset and accessible caption explicitly say not to scale. Normal-wall cases show no inset. Browser coverage verifies both shapes at 1280px and 390px.
+- Updated adjacent Truss UI source, Node/browser regressions, Structural Truss contract, living plan, ledger and changelog in one atomic multi-file Git tree/commit on existing dev. No root index.html bundle edit is required.
+- Isolated V8 execution of the actual FEM module passed eight independent references and four S*c=I identities; UI/test JavaScript syntax and inset SVG metadata checks passed. Full local Playwright/Python/build checks remain unavailable because no checkout is mounted; fresh exact-head Push/PR Quality is pending.
+- PR #191 still has zero independent submitted reviews; branch protections remain false/unverified, rulesets empty and protection reads HTTP 403. No merge. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026; dev work is not live.
+- Frozen historical inventory remains **166 gaps / 95 partial**, unchanged.

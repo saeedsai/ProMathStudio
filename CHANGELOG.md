@@ -1,3 +1,9 @@
+## 2026-11-28 — Fix extreme L-angle browser reference and add hollow-wall sketch insets
+
+- Corrected the extreme-aspect L-angle browser regression using independent exact-binary64 Decimal face-distance and section-modulus references; added direct Node coverage for all eight values and four S*c=I identities.
+- Hollow rectangles and hollow circles now show a magnified, explicitly not-to-scale wall inset when their thinnest wall is below 2 SVG pixels. True-scale outlines and centroidal axes remain unchanged; normal-wall cases do not show the inset.
+- Added registered desktop/390px Chromium regressions. Implemented on dev; exact-head Push/PR Quality is required. Not live on main. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 2026-11-28 — Add signed principal section moduli for L-angle sections
 
 - Truss section properties now expose positive/negative extreme-fibre distances and elastic section moduli on both principal axes of an L-angle.

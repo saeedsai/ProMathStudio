@@ -135,6 +135,11 @@
     catch(error){unavailable('Preview unavailable: '+error.message);return;}
     const scale=circle?Math.min(190/diameter,155/diameter):Math.min(190/width,155/height);
     const x=86,y=24,w=circle?diameter*scale:width*scale,h=circle?w:height*scale;
+    const hollowCircleWall=hollowCircle?(diameter-innerDiameter)/2:null;
+    const hollowRectangleWallX=hollowRectangle?(width-innerWidth)/2:null;
+    const hollowRectangleWallY=hollowRectangle?(height-innerHeight)/2:null;
+    const thinHollowCircle=hollowCircle&&hollowCircleWall*scale<2;
+    const thinHollowRectangle=hollowRectangle&&Math.min(hollowRectangleWallX*scale,hollowRectangleWallY*scale)<2;
     const cx=x+properties.centroid.x*scale,cy=y+h-properties.centroid.y*scale;
     const outlineMetadata={'data-section-width-mm':circle?diameter:width,'data-section-height-mm':circle?diameter:height,'data-section-area-mm2':properties.area,'data-section-centroid-x-mm':properties.centroid.x,'data-section-centroid-y-mm':properties.centroid.y};
     const centroidMetadata={'data-centroid-x-mm':properties.centroid.x,'data-centroid-y-mm':properties.centroid.y};
@@ -146,6 +151,7 @@
       svg.append(svgNode('line',{x1:cx,y1:cy-axisHalf,x2:cx,y2:cy+axisHalf,stroke:'#2b7a65','stroke-width':2,'stroke-dasharray':'6 4','data-centroid-axis':'vertical',...centroidMetadata}));
       svg.append(svgNode('text',{x:cx+radius*0.48,y:cy-6,fill:'#c47b19','font-size':10,'font-weight':'600',role:'text','aria-label':'Horizontal centroidal axis Ixx'},'Ixx'));
       svg.append(svgNode('text',{x:cx+6,y:cy-radius*0.5,fill:'#2b7a65','font-size':10,'font-weight':'600',role:'text','aria-label':'Vertical centroidal axis Iyy'},'Iyy'));
+      if(thinHollowCircle) appendHollowSectionDetail(svg,'hollow-circle',hollowCircleWall);
     }else if(channel){
       const tw=webThickness*scale,tf=flangeThickness*scale;
       const path='M '+x+' '+y+' H '+(x+w)+' V '+(y+tf)+' H '+(x+tw)+' V '+(y+h-tf)+' H '+(x+w)+' V '+(y+h)+' H '+x+' Z';
@@ -241,6 +247,7 @@
         svg.append(dimensionLabel('bi',innerWidth,{x:cx-40,y:dimensionY+32,'text-anchor':'middle',fill:'currentColor','font-size':10}));
         svg.append(dimensionLabel('hi',innerHeight,{x:cx+44,y:dimensionY+32,'text-anchor':'middle',fill:'currentColor','font-size':10}));
       }
+      if(thinHollowRectangle) appendHollowSectionDetail(svg,'hollow-rectangle',hollowRectangleWallX,hollowRectangleWallY);
     }
     const summary=channel
       ?'Open channel B='+fmt(width,4)+' mm, H='+fmt(height,4)+' mm, tw='+fmt(webThickness,4)+' mm, tf='+fmt(flangeThickness,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal Ixx and vertical Iyy centroidal axes; web on left, flanges extend right.'+(Math.min(webThickness*scale,flangeThickness*scale)<2?' Magnified web/flange detail shown below is not to scale.':'')
@@ -248,12 +255,12 @@
         ?'I-section B='+fmt(width,4)+' mm, H='+fmt(height,4)+' mm, tw='+fmt(webThickness,4)+' mm, tf='+fmt(flangeThickness,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal Ixx and vertical Iyy centroidal axes; centered web and equal-width flanges.'+(Math.min(webThickness*scale,flangeThickness*scale)<2?' Magnified web/flange detail shown below is not to scale.':'')
       :circle
       ?(hollowCircle
-        ?'Hollow circle Do='+fmt(diameter,4)+' mm, Di='+fmt(innerDiameter,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal and vertical centroidal diameter axes Ixx and Iyy.'
+        ?'Hollow circle Do='+fmt(diameter,4)+' mm, Di='+fmt(innerDiameter,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal and vertical centroidal diameter axes Ixx and Iyy.'+(thinHollowCircle?' Magnified wall detail shown below is not to scale.':'')
         :'Solid circle D='+fmt(diameter,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal and vertical centroidal diameter axes Ixx and Iyy.')
       :angle
         ?'L-angle B='+fmt(width,4)+' mm, H='+fmt(height,4)+' mm, t='+fmt(thickness,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; major principal axis '+fmtAngle(properties.principalAxisAngleDegrees)+'° counter-clockwise from +x; minor principal axis '+fmtAngle(properties.principalAxisAngleDegrees+90)+'° counter-clockwise from +x.'+(thickness*scale<2?' Magnified leg detail shown below is not to scale.':'')
         :hollowRectangle
-          ?'Hollow rectangle B='+fmt(width,4)+' mm, H='+fmt(height,4)+' mm, bi='+fmt(innerWidth,4)+' mm, hi='+fmt(innerHeight,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal Ixx and vertical Iyy centroidal axes.'
+          ?'Hollow rectangle B='+fmt(width,4)+' mm, H='+fmt(height,4)+' mm, bi='+fmt(innerWidth,4)+' mm, hi='+fmt(innerHeight,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal Ixx and vertical Iyy centroidal axes.'+(thinHollowRectangle?' Magnified wall detail shown below is not to scale.':'')
           :'Solid rectangle B='+fmt(width,4)+' mm, H='+fmt(height,4)+' mm; centroid x '+fmt(properties.centroid.x,5)+' mm, y '+fmt(properties.centroid.y,5)+' mm; horizontal Ixx and vertical Iyy centroidal axes.';
     const descriptionNode=svg.querySelector('#section-sketch-desc');
     if(descriptionNode) descriptionNode.textContent=summary;
@@ -375,6 +382,25 @@
     svg.append(svgNode('path',{d:path,fill:'#b8cbe2',stroke:'#355578','stroke-width':2,'data-section-detail':shape,
       'data-section-detail-web-thickness-mm':webThickness,'data-section-detail-flange-thickness-mm':flangeThickness}));
     svg.append(svgNode('text',{x:x+width/2,y:y+height-1,'text-anchor':'middle',fill:'currentColor','font-size':10,'data-section-detail-label':shape},'Web/flange detail — not to scale'));
+  }
+  function appendHollowSectionDetail(svg,shape,wallX,wallY=null){
+    const x=220,y=116,width=120,height=108;
+    svg.append(svgNode('rect',{x,y,width,height,fill:'none',stroke:'currentColor','stroke-dasharray':'4 3','data-section-detail-frame':shape}));
+    if(shape==='hollow-circle'){
+      const cx=x+width/2,cy=y+48,r=42,innerRadius=30;
+      svg.append(svgNode('circle',{cx,cy,r,fill:'#b8cbe2',stroke:'#355578','stroke-width':2,
+        'data-section-detail':shape,'data-section-detail-wall-thickness-mm':wallX}));
+      svg.append(svgNode('circle',{cx,cy,r:innerRadius,fill:'rgba(127,127,127,.05)',stroke:'#355578','stroke-width':2,
+        'data-section-detail-inner':shape}));
+    }else{
+      const left=x+12,right=x+width-12,top=y+12,bottom=y+height-12,wall=12;
+      svg.append(svgNode('rect',{x:left,y:top,width:right-left,height:bottom-top,fill:'#b8cbe2',stroke:'#355578','stroke-width':2,
+        'data-section-detail':shape,'data-section-detail-wall-x-mm':wallX,'data-section-detail-wall-y-mm':wallY}));
+      svg.append(svgNode('rect',{x:left+wall,y:top+wall,width:right-left-2*wall,height:bottom-top-2*wall,
+        fill:'rgba(127,127,127,.05)',stroke:'#355578','stroke-width':2,'data-section-detail-inner':shape}));
+    }
+    svg.append(svgNode('text',{x:x+width/2,y:y+height-1,'text-anchor':'middle',fill:'currentColor','font-size':10,
+      'data-section-detail-label':shape},'Wall detail — not to scale'));
   }
   function updatePreview() {
     try {

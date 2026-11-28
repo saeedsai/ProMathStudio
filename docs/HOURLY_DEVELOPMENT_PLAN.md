@@ -1,3 +1,18 @@
+## Latest checkpoint — 28 November 2026, 16:21 CET
+
+- Parent refs verified from GitHub before this atomic update: dev `de7c525ae2dae170f74024595068124ce66745b7`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **139 ahead / 0 behind**; exactly two branches (dev, main). PR #191 is open, mergeable and synchronized to dev, 139 commits / 49 files. The execution container still has no checkout; GitHub integration fallback is used without repeated DNS retries.
+- Re-read root `AGENTS.md`, the frozen 26-Oct inventory, this living plan, Unified Master Implementation Plan, Engineering Architecture/Workspace plan, Engineering Toolbox catalog, Structural Engineering catalog and current Truss FEM source, UI and tests.
+- Existing exact-head Push Quality [#46159009212](https://github.com/saeedsai/ProMathStudio/actions/runs/46159009212) and PR Quality [#46159015911](https://github.com/saeedsai/ProMathStudio/actions/runs/46159015911) both failed only at Truss browser step 215. Direct Node Truss tests passed **119/119**; browser steps 212 and 214 passed. The traceback at `tests/smoke_truss_fem.py:1123` showed that the extreme-aspect L-angle fixture (B=1e6 mm, H=1 mm, t=0.001 mm) still asserted the ordinary 100 × 80 × 10 mm face-modulus strings. The production values were correct; this was a stale expected-value defect.
+- Computed independent exact-binary64 Decimal references for the extreme L-angle's four signed centroidal face distances and Sx/Sy face moduli. Corrected the browser assertions to those values and added a direct Node regression with all eight references plus four S·c=I identities. No production calculation, tolerance or test was weakened.
+- Added a user-visible section-helper improvement: hollow rectangles and hollow circles now receive a magnified wall inset when the thinnest wall is below 2 SVG pixels. The true-scale outline and centroidal axes remain unchanged; the inset and accessible caption explicitly say “not to scale”. Normal walls do not show an inset. Browser regressions cover normal/thin cases for both shapes at desktop and 390px.
+- Updated the Truss UI source, direct Node and registered Chromium regressions, Structural Truss FEM contract, this plan, execution ledger and changelog together in one atomic Git tree/commit on the existing dev branch. Truss uses adjacent standalone assets; root `index.html` bundle synchronization is not required.
+- Isolated V8 execution of the actual FEM module passed the eight exact-binary64 references and S·c=I identities; UI and Node test syntax checks passed; the inset helper's SVG element/metadata output was exercised with a stub SVG host. Full local Playwright/Python/build execution remains unavailable without a checkout; fresh exact-head Push/PR Quality must certify the candidate.
+- PR #191 remains open/mergeable with **zero independent submitted reviews**. Both branches report `protected:false`; repository rulesets are empty and branch-protection GET returns HTTP 403 to the connected integration. No merge or direct main update is authorized.
+- Latest verified production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on 24-Nov-2026 at unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`. No newer Pages deployment was verified; this dev change is not live.
+- Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+---
+
 ## Latest checkpoint — 28 November 2026, 15:54 CET
 
 - Starting refs verified from GitHub: dev `2b9dc909d62c8dfde5f7ed420b5af8035df0b842`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = **138 ahead / 0 behind**; exactly two branches (dev, main). PR #191 is open, mergeable and synchronized to dev, 138 commits / 49 files. A bounded local `git rev-parse --show-toplevel` failed with `fatal: not a git repository`; the connected GitHub integration fallback is used without repeated retries.
@@ -161,7 +176,7 @@
 - Historical audit remains frozen at **166 gaps / 95 partial**; no counts are reduced.
 # ProMathStudio — Hourly Development Plan
 
-**Last updated:** 28 November 2026, 15:54 CET  
+**Last updated:** 28 November 2026, 16:21 CET
 **Repository:** [saeedsai/ProMathStudio](https://github.com/saeedsai/ProMathStudio)  
 **Development branch:** `dev` · **Release branch:** `main`
 
@@ -188,20 +203,19 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ## Current repository and release checkpoint
 
-- Starting refs for this iteration: dev `2b9dc909d62c8dfde5f7ed420b5af8035df0b842`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; verified compare **138 ahead / 0 behind** and exactly two branch refs (dev, main).
-- PR [#191](https://github.com/saeedsai/ProMathStudio/pull/191) is the sole dev-to-main release PR, open and mergeable at the starting head, 138 commits and 49 changed files; submitted independent reviews: **0**.
+- Parent refs before this iteration: dev `de7c525ae2dae170f74024595068124ce66745b7`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; verified compare **139 ahead / 0 behind** and exactly two branch refs (dev, main).
+- PR [#191](https://github.com/saeedsai/ProMathStudio/pull/191) is the sole dev-to-main release PR, open and mergeable at the parent head, 139 commits and 49 changed files; submitted independent reviews: **0**.
+- Exact-head Push Quality #46159009212 and PR Quality #46159015911 failed only at Truss browser step 215; Node Truss tests passed 119/119 and steps 212/214 passed. This iteration corrects the stale extreme-aspect L-angle browser references and adds thin hollow-wall sketch insets. The new dev head requires fresh exact-head checks.
 - Both branches report `protected:false`; repository rulesets are empty and branch-protection reads return HTTP 403 (Resource not accessible by integration). No merge is authorized.
-- Exact-head Push Quality [#46155978355](https://github.com/saeedsai/ProMathStudio/actions/runs/46155978355) and PR Quality [#46155981564](https://github.com/saeedsai/ProMathStudio/actions/runs/46155981564) both passed **218/218** on `2b9dc909d62c8dfde5f7ed420b5af8035df0b842`, zero failures and zero skipped steps, including Truss steps 212, 214 and 215. Fresh exact-head checks are required for the new candidate.
-- The local execution container has no Git checkout (`git rev-parse --show-toplevel` returned `fatal: not a git repository`). The connected GitHub integration cannot retrieve the oversized standalone `index.html`; this iteration changes only adjacent standalone Truss assets, tests and docs, without risking source/bundle parity.
-- Latest verified production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on 24-Nov-2026 at unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`. No newer Pages deployment was verified; the new dev work is not live.
+- The local execution container has no Git checkout and the oversized standalone `index.html` bundle is not retrievable through the current file reader. This iteration changes only adjacent standalone Truss assets, tests and docs, preserving source/bundle parity.
+- Latest verified production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on 24-Nov-2026 at unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`. No newer Pages deployment was verified; this dev work is not live.
 - The historical 26-Oct inventory remains frozen at **166 gaps / 95 partial**.
-
 
 ## Next five features — NEXT FIVE priorities
 
 ### 1. P0 — Certify and release PR #191 safely
 
-**Status:** The starting dev head `2b9dc909d62c8dfde5f7ed420b5af8035df0b842` passed exact-head Push Quality #46155978355 and PR Quality #46155981564, each 218/218 with zero failures/skips; Truss steps 212, 214 and 215 passed in both. This iteration's candidate requires fresh exact-head checks. Promotion remains blocked by zero independent submitted reviews, both branches reporting `protected:false`, empty repository rulesets and branch-protection GET 403. No merge is authorized.
+**Status:** The starting dev head `de7c525ae2dae170f74024595068124ce66745b7` failed both exact-head Quality workflows only at Truss browser step 215: Push [#46159009212](https://github.com/saeedsai/ProMathStudio/actions/runs/46159009212) and PR [#46159015911](https://github.com/saeedsai/ProMathStudio/actions/runs/46159015911). Direct Truss Node tests passed 119/119; steps 212 and 214 passed. The failure was a stale extreme-aspect L-angle expected string and is corrected in this iteration; the new candidate requires fresh exact-head checks. PR #191 still has zero independent reviews, both branches report `protected:false`, rulesets are empty and branch-protection GET is HTTP 403. No merge is authorized.
 **Acceptance tests:**
 - Fresh Push and PR Quality both pass on the same exact candidate SHA; all 218 steps complete with zero failures and zero skipped tests.
 - Inspect the complete PR diff and review threads; an eligible independent reviewer approves.
@@ -229,10 +243,10 @@ This is the living execution queue. The 26-Oct audit remains the frozen historic
 
 ### 4. P1 — Finish seven-shape Truss FEM reference and disclosure coverage
 
-**Status:** Partial. Truss FEM has compensated stiffness/reaction/energy accumulation, seven-shape boundary fixes, aggregate material mass, range-aware Euler ratios, sub-threshold compression screening, per-member Euler readiness and signed-zero/non-finite-safe results CSV serialization. The helper exposes Jp/rp for all seven shapes and L-angle principal r1/r2 and S1+/S1−/S2+/S2−. This iteration adds signed centroidal Sx(+y/−y) and Sy(+x/−x) face moduli for all seven shapes, retaining the conservative legacy Sx/Sy values and range-safe subnormal behavior. The wider seven-shape Decimal reference matrix remains open.
+**Status:** Partial. Seven-shape section-property calculations now expose Jp/rp and signed centroidal Sx(+y/−y)/Sy(+x/−x); L-angle principal r1/r2 and S1+/S1−/S2+/S2− are implemented. The current iteration adds magnified, explicitly not-to-scale wall insets for sub-pixel hollow-rectangle/circle walls and corrects the extreme-aspect L-angle browser references. The wider seven-shape Decimal matrix and remaining difficult-workload checks remain open.
 **Acceptance tests:**
 - Independent Decimal area, centroid, Ixx/Iyy, Jp=Ixx+Iyy, rp=hypot(rx,ry), Sx/Sy, rx/ry and signed centroidal Sx(+y/−y)/Sy(+x/−x) face references for all seven shapes; verify subnormal channel/I-section face values and preserve conservative legacy Sx/Sy. For L-angles also verify r1/r2 and the four signed principal section moduli S1+/S1−/S2+/S2− from polygon extreme-fibre projections. Check S·c=I on each side, asymmetric positive/negative values, principal-axis orientation and optional range handling.
-- Thin-wall/cavity transitions, sub-ULP contributions, mixed-scale stiffness, mechanism rejection, SI boundaries, equilibrium residual and energy references.
+- Thin-wall/cavity transitions, sub-ULP contributions, mixed-scale stiffness, mechanism rejection, SI boundaries, equilibrium residual and energy references; normal hollow walls show no inset, while sub-2px hollow-rectangle/circle walls show a true-scale outline plus an accessible “not to scale” detail at 1280px/390px.
 - Euler mass/readiness/ratio boundaries: unknown density is not zero; explicit zero density is known; partial subtotal never claims a complete total; overflow rejects; tiny compression with supplied I/K is assessed.
 - Results CSV preserves `-0` for member force/stress/strain, joint displacement and support reaction; positive zero remains `0`; finite values round-trip; numeric NaN/±Infinity abort without a download.
 - Import-preview applied moments preserve a representable signed sum when individual coordinate×load products underflow to zero; positive and negative 78-term fixtures, exact binary64 accumulation and BigInt-free fallback agree at desktop/mobile.

@@ -609,3 +609,10 @@ The result fields are `sectionModulusXPositive`, `sectionModulusXNegative`, `sec
 When a dimensional inertia is subnormal, the helper derives each face value from its existing range-safe conservative modulus and a scaled distance ratio. It does not divide a heavily quantized subnormal inertia again. If an optional face modulus is outside binary64 range, that field is null and the otherwise valid section remains available.
 
 The direct Node regression compares independent high-precision references for all seven shapes, including the channel's distinct +x/−x moduli and the L-angle's asymmetric +y/−y and +x/−x moduli. Additional channel/I-section cases keep both dimensional inertias subnormal and verify that all four face moduli remain accurate. The registered Chromium test checks the visible face pairs for the channel and L-angle at desktop and 390px.
+
+
+## Thin-wall hollow-section sketch details
+
+The live section helper retains the true-scale outline, centroid and centroidal axes for hollow rectangles and concentric hollow circles. When the smallest wall thickness occupies less than 2 SVG pixels, it adds a separately labelled magnified wall inset. The inset is schematic and explicitly says **not to scale**; the measured outline and dimensions are never exaggerated. Normal-thickness sections do not show the inset. The accessible SVG description and live caption announce the inset, and data attributes retain the actual wall thicknesses for browser regression. Registered Chromium coverage verifies normal and sub-pixel walls for both hollow shapes at 1280px and 390px.
+
+The extreme-aspect L-angle browser fixture (B=1e6 mm, H=1 mm, t=0.001 mm) also has independent exact-binary64 Decimal references for all four signed centroidal face distances and moduli. Its expected Sx(+y/−y) is approximately 0.0004163750626 / 0.8315026638 mm³ and Sy(+x/−x) approximately 1.66666999666e8 / 1.66667332667e8 mm³; these differ from the ordinary 100 × 80 × 10 mm L-angle reference and are asserted independently.

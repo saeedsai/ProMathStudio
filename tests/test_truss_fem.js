@@ -2946,3 +2946,28 @@ test('all seven section shapes expose signed centroidal face moduli and preserve
   ].forEach((value,i)=>relative(value,item.expected[i],item.shape+' subnormal face modulus '+i,5e-12));
  }
 });
+
+
+test('extreme-aspect L-angle signed centroidal face moduli match exact-binary64 Decimal references',()=>{
+ const section=fem.sectionProperties('l-angle',{width:1e6,height:1,thickness:0.001});
+ const references={
+  extremeFiberDistanceAboutXPositive:0.999499500500499,
+  extremeFiberDistanceAboutXNegative:0.000500499499501,
+  extremeFiberDistanceAboutYPositive:500000.4994995005,
+  extremeFiberDistanceAboutYNegative:499999.5005004995,
+  sectionModulusXPositive:0.00041637506259376547,
+  sectionModulusXNegative:0.8315026638353333,
+  sectionModulusYPositive:166666999.6660005,
+  sectionModulusYNegative:166667332.6666655
+ };
+ for(const [key,expected] of Object.entries(references)){
+  const actual=section[key];
+  assert.ok(Number.isFinite(actual)&&actual>0,key+' must remain finite and positive');
+  assert.ok(Math.abs(actual/expected-1)<=5e-13,key+' must match the independent exact-binary64 Decimal reference');
+ }
+ assert.ok(Math.abs(section.sectionModulusXPositive*section.extremeFiberDistanceAboutXPositive/section.secondMoment-1)<=5e-13);
+ assert.ok(Math.abs(section.sectionModulusXNegative*section.extremeFiberDistanceAboutXNegative/section.secondMoment-1)<=5e-13);
+ assert.ok(Math.abs(section.sectionModulusYPositive*section.extremeFiberDistanceAboutYPositive/section.secondMomentPerpendicular-1)<=5e-13);
+ assert.ok(Math.abs(section.sectionModulusYNegative*section.extremeFiberDistanceAboutYNegative/section.secondMomentPerpendicular-1)<=5e-13);
+ assert.ok(Object.isFrozen(section));
+});

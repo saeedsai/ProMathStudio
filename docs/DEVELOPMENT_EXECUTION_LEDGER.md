@@ -1,3 +1,15 @@
+## 2026-11-28 20:59 CET — CENTRALIZE EULER READINESS LABELS AND REPAIR CSV SMOKE
+
+- Starting dev 4d36de5b682096ac53240b180dcf5416192c69d6, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 149 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 149 commits / 49 files, zero independent reviews.
+- Exact-head Push Quality #46183202461 failed at step 212 in tests/smoke_truss_studio.py:1081: the exporter now has a 14-column schema, but a second ready-member fixture still asserted only the old final three columns. PR Quality #46183206941 was still in step 212 when inspected.
+- Corrected the browser expectation to require I, K, readiness and Pcr in the final four columns, 14 total columns, Ready, and the same exact Pcr round-trip string.
+- Added formatEulerInputStatus to the FEM kernel and reused it in both the UI member table and CSV exporter. It maps all four documented states and rejects unknown/non-string states. Added a direct Node regression for all four labels and invalid values.
+- Updated docs/STRUCTURAL_TRUSS_FEM.md, the living plan, this ledger and CHANGELOG.md with source and test changes in one atomic Git commit on existing dev. No root bundle synchronization was required because Truss uses adjacent standalone assets.
+- Local checkout absent; no full local Python/Playwright/build run claimed. Isolated V8 core tests and JavaScript syntax checks passed. Fresh exact-head Push/PR Quality required; previous failing/pending runs do not certify this commit.
+- PR #191 remains blocked by zero independent reviews and absent/unverifiable main protection (rulesets empty; branch-protection read 403). No merge or bypass. Main Quality/Pages last verified successful 24-Nov-2026; dev changes are not live. Historical inventory remains 166 gaps / 95 partial.
+
+---
+
 ## 2026-11-28 20:27 CET — REPAIR TRUSS STUDIO CSV READINESS REGRESSION
 
 - Starting dev `56a0616a228d363c9b4ba91292f5e5bdc17db293`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 148 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 148 commits / 49 files, zero independent reviews.

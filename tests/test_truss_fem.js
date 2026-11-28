@@ -1112,6 +1112,13 @@ test('inspectJSON identifies per-member Euler input readiness without solving',(
  assert.deepEqual(omitted.memberMetrics.map(member=>member.eulerInputStatus),['not-supplied','not-supplied','not-supplied']);
 });
 
+test('formatEulerInputStatus provides canonical UI and CSV labels and rejects unknown states',()=>{
+ assert.deepEqual(['ready','missing-I','missing-K','not-supplied'].map(state=>fem.formatEulerInputStatus(state)),
+  ['Ready','Missing I','Missing K','Not supplied']);
+ assert.throws(()=>fem.formatEulerInputStatus('unknown'),/Invalid Euler input status/);
+ assert.throws(()=>fem.formatEulerInputStatus(null),/Invalid Euler input status/);
+});
+
 test('summarizeEulerInputReadiness counts every state and rejects malformed metrics',()=>{
  const model=clone(fem.examples.triangle);
  model.members[0].I=1000;

@@ -1554,6 +1554,19 @@
     summary.complete = summary.total > 0 && summary.ready === summary.total;
     return Object.freeze(summary);
   }
+  // Keep the four validated readiness labels identical in the member table and CSV export.
+  const EULER_INPUT_STATUS_LABELS = Object.freeze({
+    ready: 'Ready',
+    'missing-I': 'Missing I',
+    'missing-K': 'Missing K',
+    'not-supplied': 'Not supplied'
+  });
+  function formatEulerInputStatus(status) {
+    if (typeof status !== 'string' || !Object.prototype.hasOwnProperty.call(EULER_INPUT_STATUS_LABELS, status)) {
+      throw Error('Invalid Euler input status.');
+    }
+    return EULER_INPUT_STATUS_LABELS[status];
+  }
   // Export a validated per-member material schedule in explicit SI units without solving.
   function exportMaterialCSV(model) {
     const preview = inspectJSON(exportJSON(model));
@@ -1569,9 +1582,7 @@
           member.density ?? '', member.mass ?? '',
           member.secondMoment === null ? '' : member.secondMoment * 1e12,
           member.effectiveLengthFactor ?? '',
-          member.eulerInputStatus === 'ready' ? 'Ready' :
-            member.eulerInputStatus === 'missing-I' ? 'Missing I' :
-              member.eulerInputStatus === 'missing-K' ? 'Missing K' : 'Not supplied',
+          formatEulerInputStatus(member.eulerInputStatus),
           eulerCriticalLoadKN];
       })
     ];
@@ -1593,5 +1604,5 @@
   function solveJSON(text) {
     return solveDocument(importJSON(text));
   }
-  return Object.freeze({solve, solveDocument, solveJSON, inspectJSON, summarizeEulerInputReadiness, exportMaterialCSV, sectionProperties, parseModel, fromLegacy, importJSON, exportJSON, validateImportByteLength, decodeImportBytes, MAX_IMPORT_BYTES, describeUnits, getExample, examples, id:'structural-truss-fem-2d'});
+  return Object.freeze({solve, solveDocument, solveJSON, inspectJSON, summarizeEulerInputReadiness, formatEulerInputStatus, exportMaterialCSV, sectionProperties, parseModel, fromLegacy, importJSON, exportJSON, validateImportByteLength, decodeImportBytes, MAX_IMPORT_BYTES, describeUnits, getExample, examples, id:'structural-truss-fem-2d'});
 });

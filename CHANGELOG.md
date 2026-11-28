@@ -1992,3 +1992,11 @@ Recent entries are listed here (newest first). Earlier release notes through 202
 - Updated the Studio browser integration smoke for the 14-column material schedule, asserting the explicit `Not supplied` Euler state and blank Pcr for a model without I/K inputs.
 - This fixes an exact-head CI failure caused by a stale 13-column test expectation; the production CSV contract and assertions remain intact.
 - Full exact-head Push/PR Quality is pending for the combined dev candidate.
+
+
+## 2026-11-28 — Centralize Truss Euler readiness labels and repair CSV regression
+
+- Added a single validated FEM status-label helper shared by the member-metrics UI and material-schedule CSV for Ready, Missing I, Missing K and Not supplied.
+- Unknown/non-string readiness states now fail explicitly instead of silently displaying Not supplied.
+- Corrected the Studio browser integration to assert the complete 14-column ready-member CSV suffix, including the readiness column and unchanged round-trip Pcr value. Added direct Node coverage for all label states and invalid inputs.
+- Fresh exact-head Push/PR Quality is required; release remains blocked by missing independent review and unverifiable branch protection.

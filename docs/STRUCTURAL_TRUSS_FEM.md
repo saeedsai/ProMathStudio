@@ -630,3 +630,8 @@ The extreme-aspect L-angle browser fixture (B=1e6 mm, H=1 mm, t=0.001 mm) also h
 ## Euler input readiness in the material schedule CSV
 
 The per-member material schedule includes an explicit `Euler input readiness` column, using the same `Not supplied`, `Missing I`, `Missing K` and `Ready` labels as the pre-solve member table. This keeps optional-input state visible when the schedule is opened outside Truss Studio instead of requiring a reader to infer it from blank I/K cells. The `Euler critical load Pcr (kN)` cell remains blank unless both validated inputs produce a finite positive critical load. Readiness is not a buckling assessment or design certification. Direct Node regressions cover all four states; the registered Chromium export smoke verifies the 14-column schedule and a ready member at desktop and 390px.
+
+
+## Shared Euler readiness labels
+
+The FEM kernel exposes formatEulerInputStatus(status) as the single validated mapping for ready, missing-I, missing-K and not-supplied. The member-metrics table and material-schedule CSV both call this helper, so the human-readable readiness state cannot drift between the on-screen and exported views. Unknown or non-string states are rejected instead of silently appearing as Not supplied. Node coverage checks all four labels and invalid inputs; the registered Studio Chromium regression verifies a fully supplied member exports the 14-column schema with Ready immediately before Pcr.

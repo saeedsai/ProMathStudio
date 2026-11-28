@@ -353,8 +353,9 @@
       const principalMetrics=angle
         ? '; Ixy '+fmtSectionMoment(properties.productOfInertia)+' mm⁴; principal I1 '+fmtSectionMoment(properties.principalMomentMajor)+' mm⁴; principal I2 '+fmtSectionMoment(properties.principalMomentMinor)+' mm⁴; principal r1 '+(properties.principalRadiusOfGyrationMajor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMajor,5)+' mm')+'; principal r2 '+(properties.principalRadiusOfGyrationMinor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMinor,5)+' mm')+'; I1 axis '+fmt(properties.principalAxisAngleDegrees,5)+'° counter-clockwise from +x'
         : '';
+      const faceValue = value => value===null ? 'unavailable' : fmt(value,5);
       const principalSectionModuli=angle
-        ? '; principal S1(+/−) '+(properties.principalSectionModulusMajorPositive===null?'unavailable':fmt(properties.principalSectionModulusMajorPositive,5))+'/'+(properties.principalSectionModulusMajorNegative===null?'unavailable':fmt(properties.principalSectionModulusMajorNegative,5))+' mm³; principal S2(+/−) '+(properties.principalSectionModulusMinorPositive===null?'unavailable':fmt(properties.principalSectionModulusMinorPositive,5))+'/'+(properties.principalSectionModulusMinorNegative===null?'unavailable':fmt(properties.principalSectionModulusMinorNegative,5))+' mm³'
+        ? '; principal S1(+/−) '+faceValue(properties.principalSectionModulusMajorPositive)+'/'+faceValue(properties.principalSectionModulusMajorNegative)+' mm³; principal c1(+/−) '+faceValue(properties.principalExtremeFiberDistanceMajorPositive)+'/'+faceValue(properties.principalExtremeFiberDistanceMajorNegative)+' mm; principal S2(+/−) '+faceValue(properties.principalSectionModulusMinorPositive)+'/'+faceValue(properties.principalSectionModulusMinorNegative)+' mm³; principal c2(+/−) '+faceValue(properties.principalExtremeFiberDistanceMinorPositive)+'/'+faceValue(properties.principalExtremeFiberDistanceMinorNegative)+' mm'
         : '';
       const polarMetric=properties.polarSecondMoment===null
         ? '; Jp unavailable (> max; polar area moment, not a torsional constant)'
@@ -362,8 +363,7 @@
       const polarRadiusMetric=properties.polarRadiusOfGyration===null
         ? '; rp unavailable (> max; polar radius of gyration)'
         : '; rp '+fmt(properties.polarRadiusOfGyration,5)+' mm (polar radius of gyration)';
-      const faceModulus = value => value===null ? 'unavailable' : fmt(value,5);
-      const sectionMetrics=polarMetric+polarRadiusMetric+'; Sx '+fmt(properties.sectionModulusX,5)+' mm³; Sy '+fmt(properties.sectionModulusY,5)+' mm³; Sx(+y/−y) '+faceModulus(properties.sectionModulusXPositive)+'/'+faceModulus(properties.sectionModulusXNegative)+' mm³; Sy(+x/−x) '+faceModulus(properties.sectionModulusYPositive)+'/'+faceModulus(properties.sectionModulusYNegative)+' mm³; rx '+fmt(properties.radiusOfGyrationX,5)+' mm; ry '+fmt(properties.radiusOfGyrationY,5)+' mm; cX '+fmt(properties.extremeFiberDistanceAboutX,5)+' mm; cY '+fmt(properties.extremeFiberDistanceAboutY,5)+' mm';
+      const sectionMetrics=polarMetric+polarRadiusMetric+'; Sx '+fmt(properties.sectionModulusX,5)+' mm³; Sx(+y/−y) '+faceValue(properties.sectionModulusXPositive)+'/'+faceValue(properties.sectionModulusXNegative)+' mm³; cX(+y/−y) '+faceValue(properties.extremeFiberDistanceAboutXPositive)+'/'+faceValue(properties.extremeFiberDistanceAboutXNegative)+' mm; Sy '+fmt(properties.sectionModulusY,5)+' mm³; Sy(+x/−x) '+faceValue(properties.sectionModulusYPositive)+'/'+faceValue(properties.sectionModulusYNegative)+' mm³; cY(+x/−x) '+faceValue(properties.extremeFiberDistanceAboutYPositive)+'/'+faceValue(properties.extremeFiberDistanceAboutYNegative)+' mm; rx '+fmt(properties.radiusOfGyrationX,5)+' mm; ry '+fmt(properties.radiusOfGyrationY,5)+' mm; cX '+fmt(properties.extremeFiberDistanceAboutX,5)+' mm; cY '+fmt(properties.extremeFiberDistanceAboutY,5)+' mm';
       const result=$('section-result');
       result.setAttribute('data-section-shape',shape);
       if(properties.centroid&&Number.isFinite(properties.centroid.x)&&Number.isFinite(properties.centroid.y)){

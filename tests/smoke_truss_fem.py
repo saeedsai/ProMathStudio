@@ -1101,6 +1101,29 @@ def main():
             page.locator('#section-angle-thickness').fill('10')
             assert page.locator('#section-sketch path[data-section-outline="l-angle"]').count() == 1
             assert page.locator('#section-sketch path[data-section-detail="l-angle"]').count() == 0
+            # The section result now pairs each signed face modulus with its own
+            # centroid-to-face distance, including both unsymmetric principal axes.
+            page.locator('#section-properties-apply').click()
+            normal_angle_result_text = page.locator('#section-result').inner_text()
+            for label in (
+                'Sx(+y/−y) 0.00041638/0.8315 mm³',
+                'cX(+y/−y) 58.529/21.471 mm',
+                'Sy(+x/−x) 1.6667e+8/1.6667e+8 mm³',
+                'cY(+x/−x) 68.529/31.471 mm',
+                'principal S1(+/−) 55915/61236 mm³',
+                'principal c1(+/−) 38.218/34.897 mm',
+                'principal S2(+/−) 8470.5/7038.2 mm³',
+                'principal c2(+/−) 57.731/69.479 mm'
+            ):
+                assert label in normal_angle_result_text, (label, normal_angle_result_text)
+            page.set_viewport_size({'width': 390, 'height': 850})
+            page.locator('#section-properties-apply').click()
+            mobile_angle_result_text = page.locator('#section-result').inner_text()
+            for label in ('cX(+y/−y) 58.529/21.471 mm', 'cY(+x/−x) 68.529/31.471 mm',
+                          'principal c1(+/−) 38.218/34.897 mm',
+                          'principal c2(+/−) 57.731/69.479 mm'):
+                assert label in mobile_angle_result_text, (label, mobile_angle_result_text)
+            page.set_viewport_size({'width': 1280, 'height': 850})
             # An extreme-aspect L-angle keeps its measured outline at true scale and
             # adds an explicitly labelled detail inset for its sub-pixel leg thickness.
             page.locator('#section-width').fill('1000000')
@@ -1135,6 +1158,8 @@ def main():
             assert angle_result_text.startswith('L-angle (web left, bottom leg right): area ')
             assert 'principal r1 ' in angle_result_text and 'principal r2 ' in angle_result_text, angle_result_text
             assert 'principal S1(+/−) ' in angle_result_text and 'principal S2(+/−) ' in angle_result_text, angle_result_text
+            assert 'principal c1(+/−) ' in angle_result_text and 'principal c2(+/−) ' in angle_result_text, angle_result_text
+            assert 'cX(+y/−y) ' in angle_result_text and 'cY(+x/−x) ' in angle_result_text, angle_result_text
             assert 'Sx(+y/−y) 0.00041638/0.8315 mm³' in angle_result_text, angle_result_text
             assert 'Sy(+x/−x) 1.6667e+8/1.6667e+8 mm³' in angle_result_text, angle_result_text
             after_angle = page.evaluate("""() => Object.fromEntries(

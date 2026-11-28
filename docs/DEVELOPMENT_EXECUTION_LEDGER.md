@@ -1,3 +1,15 @@
+## 28 November 2026, 22:55 CET — EXPOSE SIGNED EXTREME-FIBRE DISTANCES IN TRUSS SECTION RESULTS
+
+- Starting dev `08e304d4e11fa2677606c3ce5d3b4f9766ff5d34`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 151 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 151 commits / 49 files, zero independent reviews.
+- Exact-head Push Quality #46189989093 and PR Quality #46189994761 passed 218/218 on the same starting SHA; Truss steps 212/214/215 passed in both. Fresh candidate checks pending.
+- Added signed centroidal extreme-fibre distances to the section-application summary: cX(+y/−y) and cY(+x/−x), paired with their Sx/Sy face moduli. L-angle output additionally shows principal c1(+/−) and c2(+/−) beside principal S1/S2.
+- Extended the registered Chromium test with independent 100 × 80 × 10 mm L-angle distances at desktop and 390px; retained the existing extreme-aspect regression. No FEM math, section geometry, units, conservative cX/cY or solver behavior changed.
+- Updated Structural Truss contract, hourly plan, this ledger and changelog in the same atomic commit. Root index fetch returned empty; this adjacent Truss tool does not require bundle changes.
+- Local checkout absent; Node v22.16.0 and Python 3.13.5 available but no repo files. Isolated V8 syntax/format checks performed; full browser/Node/Python/build checks pending exact-head GitHub Actions.
+- PR #191 remains blocked by zero independent reviews, no repository rulesets and branches reported unprotected; branch-protection read returns HTTP 403. No merge or bypass. Main Quality/Pages last verified successful 24-Nov-2026; dev change not live. Historical baseline remains 166 gaps / 95 partial.
+
+---
+
 ## 2026-11-28 22:03 CET — REPAIR TRUSS CSV HEADER TEST AND UNIFY EULER STATUS DEFINITIONS
 
 - Starting dev `fa93a8e1b7979b7ed225d17f0986ead0fe7e7df6`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 150 ahead / 0 behind; exactly dev/main; PR #191 open/mergeable, 150 commits / 49 files, zero independent reviews.

@@ -635,3 +635,10 @@ The per-member material schedule includes an explicit `Euler input readiness` co
 ## Shared Euler readiness labels
 
 The FEM kernel exposes formatEulerInputStatus(status) as the single validated mapping for ready, missing-I, missing-K and not-supplied. The member-metrics table and material-schedule CSV both call this helper, so the human-readable readiness state cannot drift between the on-screen and exported views. Unknown or non-string states are rejected instead of silently appearing as Not supplied. Node coverage checks all four labels and invalid inputs; the registered Studio Chromium regression verifies a fully supplied member exports the 14-column schema with Ready immediately before Pcr.
+
+
+## Signed extreme-fibre distances in the section-application result
+
+The section-application summary now reports the signed centroid-to-face distances alongside each signed elastic section modulus. \`cX(+y/−y)\` pairs the +y and −y extreme-fibre distances with \`Sx(+y/−y)\` about the horizontal centroidal axis; \`cY(+x/−x)\` pairs the +x and −x distances with \`Sy(+x/−x)\` about the vertical centroidal axis. These are one-sided distances from the centroid, not full section dimensions. The existing conservative \`cX\` and \`cY\` values remain visible for compatibility.
+
+For an unsymmetric L-angle, the summary also reports \`principal c1(+/−)\` and \`principal c2(+/−)\` beside the corresponding principal section-modulus pairs \`S1(+/−)\` and \`S2(+/−)\`. Positive and negative refer to the signed directions of the reported major and minor principal-axis vectors. This makes the four distinct principal elastic section moduli auditable from the displayed geometry without changing the FEM solver or section-property calculations. Registered Chromium coverage checks the independent 100 × 80 × 10 mm L-angle reference at desktop and 390px widths, then retains the existing extreme-aspect L-angle regression.

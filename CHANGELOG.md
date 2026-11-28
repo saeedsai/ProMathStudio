@@ -1,3 +1,9 @@
+## 2026-11-28 — Show signed extreme-fibre distances in Truss FEM section results
+
+- The section-application summary now pairs signed centroidal face moduli Sx/Sy with their respective +/− extreme-fibre distances cX/cY. L-angle results also show the positive/negative principal-axis distances c1/c2 beside S1/S2.
+- Added registered desktop and 390px Chromium assertions using the independent 100 × 80 × 10 mm L-angle reference. FEM calculations and conservative section-modulus API values are unchanged.
+- Implemented on dev; fresh exact-head Push/PR Quality required. Not live on main.
+
 ## 2026-11-28 — Repair Truss CSV schema regression and unify Euler readiness definitions
 
 - Fixed the direct FEM regression that still expected a 13-column material schedule; the exporter correctly emits 14 columns with `Euler input readiness` before Euler Pcr. The test now asserts the full header and count.

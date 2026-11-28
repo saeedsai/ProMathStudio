@@ -1042,6 +1042,7 @@ def main():
             section_result_text = page.locator('#section-result').inner_text()
             assert section_result_text.startswith('Hollow circle: area ')
             assert 'Jp ' in section_result_text and 'polar area moment, not a torsional constant' in section_result_text
+            assert 'rp ' in section_result_text and 'polar radius of gyration' in section_result_text
             after_section = page.evaluate("""() => Object.fromEntries(
                 [...document.querySelectorAll('#members tr')].map(row => {
                     const id = row.querySelector('input[data-field="id"]')?.value;
@@ -1218,6 +1219,7 @@ def main():
             section_result_text = page.locator('#section-result').inner_text()
             assert section_result_text.startswith('Hollow circle: area ')
             assert 'Jp ' in section_result_text and 'polar area moment, not a torsional constant' in section_result_text
+            assert 'rp ' in section_result_text and 'polar radius of gyration' in section_result_text
             after_range_circle = section_member_snapshot()
             expected_range_circle_area = 3.230940642955516e140
             expected_range_circle_moment = 4.038675803694394e295

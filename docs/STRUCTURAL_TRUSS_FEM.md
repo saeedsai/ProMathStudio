@@ -556,3 +556,14 @@ The registered Chromium regression checks the actual results-export path for neg
 The import preview computes the signed global-origin moment from the binary64 coordinate/load pairs x*Fy and -y*Fx. If a nonzero pair multiplies to zero because its individual product is below the binary64 subnormal range, the preview now retains that product in an exact integer accumulator and rounds the combined signed result once. Already-representable products keep their established direct multiplication and compensated summation path; a genuinely non-finite individual product remains rejected. Environments without BigInt use a scale-normalized compensated fallback.
 
 The regression uses 78 nodes with x=1e-162 m and Fy=1e-165 kN (SI 1e-162 N), or the mirrored y*Fx case. Each SI product is approximately 1e-324 N m, so ordinary multiplication returns zero for every term; their combined exact binary64-input sum rounds to 16*Number.MIN_VALUE, approximately 8e-323 N m. Both moment signs and the BigInt-free fallback are checked by the direct Node suite, with positive/negative browser references at 1280px and 390px. This is an import-preview resultant correction; it does not change FEM stiffness, displacements, reactions or the model's physical assumptions.
+
+
+## Polar radius of gyration
+
+The section-property result also exposes the centroidal polar radius of gyration, `polarRadiusOfGyration` (displayed as `rp`), defined by:
+
+\[
+r_p=\sqrt{\frac{I_{xx}+I_{yy}}{A}}=\sqrt{r_x^2+r_y^2}=\operatorname{hypot}(r_x,r_y)
+\]
+
+It is computed from the already range-safe centroidal radii rather than forming `Jp/A`, so `rp` can remain finite even when the optional polar area moment `Jp` overflows. If the combined radius itself is outside binary64 range, the field is `null`. This is a geometric radius of gyration about the centroidal perpendicular axis; it is not a Saint-Venant torsion constant, torsional stiffness, buckling resistance or design check. Node references cover all seven supported shapes and the large-circle case where Jp overflows but rp remains finite; the registered Chromium helper smoke verifies the visible `rp` result label at desktop and 390px.

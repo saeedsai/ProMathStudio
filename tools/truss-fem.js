@@ -986,7 +986,10 @@
     const polarSecondMoment = Number.isFinite(secondMoment + secondMomentPerpendicular)
       ? sectionPropertySum([secondMoment, secondMomentPerpendicular], 'Polar second moment of area Jp (mm⁴)')
       : null;
-    return Object.freeze({shape, area, secondMoment, secondMomentPerpendicular, polarSecondMoment, axis, perpendicularAxis,
+    // Avoid forming Jp/A: rp remains representable when Jp itself overflows.
+    const polarRadiusCandidate = Math.hypot(radiusOfGyrationX, radiusOfGyrationY);
+    const polarRadiusOfGyration = Number.isFinite(polarRadiusCandidate) ? polarRadiusCandidate : null;
+    return Object.freeze({shape, area, secondMoment, secondMomentPerpendicular, polarSecondMoment, polarRadiusOfGyration, axis, perpendicularAxis,
       sectionModulusX, sectionModulusY, radiusOfGyrationX, radiusOfGyrationY,
       extremeFiberDistanceAboutX, extremeFiberDistanceAboutY,
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),

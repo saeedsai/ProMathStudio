@@ -2796,21 +2796,26 @@ test('optional Euler screening retains sub-threshold compressive demand',()=>{
 
 test('all seven section shapes expose the centroidal polar area moment without implying torsional resistance',()=>{
  const references=[
-  {shape:'rectangle',dimensions:{width:40,height:60},jp:1040000},
-  {shape:'hollow-rectangle',dimensions:{width:100,height:80,innerWidth:80,innerHeight:60},jp:6933333.333333333},
-  {shape:'solid-circle',dimensions:{diameter:40},jp:251327.41228718346},
-  {shape:'hollow-circle',dimensions:{diameter:100,innerDiameter:80},jp:5796238.445873168},
-  {shape:'channel',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},jp:4564967.619047619},
-  {shape:'i-section',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},jp:3639253.3333333335},
-  {shape:'l-angle',dimensions:{width:100,height:80,thickness:10},jp:2625980.3921568627}
+  {shape:'rectangle',dimensions:{width:40,height:60},jp:1040000,rp:20.816659994661327},
+  {shape:'hollow-rectangle',dimensions:{width:100,height:80,innerWidth:80,innerHeight:60},jp:6933333.333333333,rp:46.54746681256314},
+  {shape:'solid-circle',dimensions:{diameter:40},jp:251327.41228718346,rp:14.142135623730951},
+  {shape:'hollow-circle',dimensions:{diameter:100,innerDiameter:80},jp:5796238.445873168,rp:45.27692569068708},
+  {shape:'channel',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},jp:4564967.619047619,rp:45.14345991158759},
+  {shape:'i-section',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},jp:3639253.3333333335,rp:40.30715403829284},
+  {shape:'l-angle',dimensions:{width:100,height:80,thickness:10},jp:2625980.3921568627,rp:39.30259976550618}
  ];
- for(const {shape,dimensions,jp} of references){
+ for(const {shape,dimensions,jp,rp} of references){
   const section=fem.sectionProperties(shape,dimensions);
   assert.ok(Number.isFinite(section.polarSecondMoment)&&section.polarSecondMoment>0,shape+' Jp must be finite and positive');
   assert.equal(section.polarSecondMoment,section.secondMoment+section.secondMomentPerpendicular,
    shape+' Jp must equal the correctly rounded sum of centroidal Ixx and Iyy');
   assert.ok(Math.abs(section.polarSecondMoment/jp-1)<=2e-13,
    shape+' Jp must match the independent high-precision geometric reference');
+  assert.equal(section.polarRadiusOfGyration,Math.hypot(section.radiusOfGyrationX,section.radiusOfGyrationY),
+   shape+' rp must use the range-safe centroidal radius identity');
+  assert.ok(Number.isFinite(section.polarRadiusOfGyration)&&section.polarRadiusOfGyration>0);
+  assert.ok(Math.abs(section.polarRadiusOfGyration/rp-1)<=2e-13,
+   shape+' rp must match the independent high-precision geometric reference');
   assert.ok(Object.isFrozen(section),shape+' section result remains immutable');
  }
  const largeCircle=fem.sectionProperties('solid-circle',{diameter:2.45e77});
@@ -2818,4 +2823,8 @@ test('all seven section shapes expose the centroidal polar area moment without i
  assert.equal(largeCircle.secondMoment+largeCircle.secondMomentPerpendicular,Infinity);
  assert.equal(largeCircle.polarSecondMoment,null,
   'an unrepresentable optional Jp must not reject otherwise valid section properties');
+ assert.ok(Number.isFinite(largeCircle.polarRadiusOfGyration)&&largeCircle.polarRadiusOfGyration>0,
+  'rp must remain available when Jp overflows but its square-root-per-area is representable');
+ assert.equal(largeCircle.polarRadiusOfGyration,
+  Math.hypot(largeCircle.radiusOfGyrationX,largeCircle.radiusOfGyrationY));
 });

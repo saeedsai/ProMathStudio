@@ -1,3 +1,10 @@
+## 2026-11-28 — Add centroidal polar radius of gyration to all seven Truss section shapes
+
+- Added immutable polarRadiusOfGyration (rp) using hypot(rx, ry), equivalent to sqrt(Jp/A) without an overflowing Jp/A intermediate. A finite rp remains available even when optional Jp itself overflows; an unrepresentable rp is null.
+- Truss Studio's live section helper displays rp in mm and labels it as a geometric radius of gyration, not a torsion constant.
+- Added independent high-precision references for all seven section shapes and a large-circle overflow regression; registered desktop/390px browser smoke verifies the visible result.
+- Implemented on dev; fresh exact-head Push/PR Quality is required. Not live on main. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 2026-11-28 — Expose centroidal polar area moment for all seven Truss section shapes
 
 - Added immutable `polarSecondMoment = Ixx + Iyy` to the section-property API and live Truss helper. If only the sum exceeds binary64 range, it is `null` and the UI reports unavailable without rejecting finite section properties.

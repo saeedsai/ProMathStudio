@@ -2951,3 +2951,18 @@ Status: source, synchronized standalone bundle, Node/Chromium regressions, proje
 - Full local Node/Playwright/build checks could not run because no checkout is mounted. The previous Actions Node suite passed; fresh exact-head Push/PR Quality must verify the corrected fixture and new feature. The commit is not certified or released until those runs complete.
 - PR #191 remains open/mergeable; starting metadata showed 134 commits / 49 files and zero independent reviews. Both branches report unprotected, rulesets empty, branch-protection GET 403. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain the latest verified success on 24-Nov-2026 at unchanged main; this work is dev-only.
 - Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+
+---
+
+## 2026-11-28 13:56 CET — Add range-safe centroidal polar radius of gyration to Truss section properties
+
+- Starting dev SHA: e59688f64fd92081bc52da15339dc1595c6c27b3; main SHA: 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; main...dev 135 ahead / 0 behind; exactly dev/main branches.
+- Exact-head Push Quality #46145540744 and PR Quality #46145544902 passed 218/218 on the starting dev SHA, zero failures/skips; Truss steps 212, 214 and 215 passed. These checks do not certify the new candidate; fresh exact-head runs are required.
+- Added immutable polarRadiusOfGyration (rp) to the Truss section-property API. It uses Math.hypot(rx, ry) = sqrt((Ixx + Iyy)/A) and avoids forming the potentially overflowing Jp/A quotient. If rp itself is outside binary64 range it is null; if Jp alone overflows but rp is finite, rp remains available.
+- Added the live section-helper rp value and explicit geometric label. It is not a torsion constant or torsional resistance.
+- Added independent high-precision reference values for all seven section shapes and an overflow boundary proving the 2.45e77 mm solid circle retains finite rp when Jp is null. Registered Chromium smoke checks the visible rp label at 1280px and 390px.
+- Updated tools/truss-fem.js, tools/truss-fem-ui.js, tests/test_truss_fem.js, tests/smoke_truss_fem.py, docs/STRUCTURAL_TRUSS_FEM.md, docs/HOURLY_DEVELOPMENT_PLAN.md, this ledger and CHANGELOG.md in one atomic Git tree/commit on existing dev. No root index.html bundle change is required because Truss uses adjacent standalone assets.
+- Independent 80-digit Decimal geometry references: rectangle 20.816659994661327 mm; hollow rectangle 46.54746681256314 mm; solid circle 14.142135623730951 mm; hollow circle 45.27692569068708 mm; channel 45.14345991158759 mm; I-section 40.30715403829284 mm; L-angle 39.30259976550618 mm. Local Node/Chromium/build commands remain unavailable because no checkout is mounted; fresh exact-head CI is pending.
+- PR #191 remains open/mergeable, zero independent reviews. Branches report unprotected, rulesets empty, branch-protection GET 403. No merge or direct main update. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on 24-Nov-2026; this dev change is not live.
+- Historical inventory remains 166 gaps / 95 partial, unchanged.

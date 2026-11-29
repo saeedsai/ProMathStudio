@@ -221,3 +221,15 @@
 - Local checkout probe: `git -C /workspace/ProMathStudio rev-parse --show-toplevel` failed because the path does not exist. No local browser/unit test is claimed; fresh exact-head GitHub Actions are authoritative.
 - Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. PR #191 remains blocked by no independent reviews, unprotected branches, empty rulesets and inaccessible branch-protection read. No merge or deployment.
 - Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+
+## 29 November 2026, 17:36 CET — FIX EXACT-HEAD TRUSS SELF-WEIGHT FLOAT ASSERTION
+
+- Starting dev `72a81ecca0b6a08116d1bf6e6aaf28ada8647553`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 182 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 182 commits and 55 files; zero independent reviews.
+- Exact-head PR Quality #46283890675 failed at step 214. The Node Truss suite ran 122 tests: 121 passed, 1 failed, zero skipped. The sole failure was strict deep equality between a hand-calculated member weight and the exponent-scaled production mass path (expected 153.96440499999997; actual 153.964405).
+- Corrected the regression to compare each member's self-weight with the independent hand estimate using the existing 1e-14 relative-tolerance helper, consistent with adjacent total and nodal-load checks. Retained the two-member count, complete/partial data, equilibrium, solver non-mutation and immutable-output assertions. No production algorithm or CI gate was changed.
+- The preceding commit `72a81ecca0b6a08116d1bf6e6aaf28ada8647553` adds the self-weight equivalent Fy CSV action and registered desktop/mobile complete/partial/zero/invalid-density browser coverage. Fresh exact-head Push/PR workflows are required for both changes.
+- Updated the plan/NEXT FIVE, execution ledger and changelog with the observed failure and correction in the same atomic commit.
+- Local checkout remains absent (`/workspace/ProMathStudio`); no local Node/Playwright execution is claimed.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest successful evidence on unchanged main from 24-Nov-2026. PR #191 still has zero independent reviews; branches unprotected, rulesets empty, branch-protection read inaccessible. No merge/deployment.
+- Historical inventory remains 166 gaps / 95 partial, unchanged.

@@ -1,3 +1,8 @@
+## 2026-11-29 — Align Truss self-weight test with binary64 operation order
+
+- Exact-head PR Quality found a strict equality mismatch between the hand-calculated member weight and the exponent-scaled production mass path (153.96440499999997 versus 153.964405).
+- Updated the direct regression to use the existing 1e-14 relative comparison already used for total and endpoint loads. Member count, total weight, nodal equilibrium, partial-density and non-mutation assertions remain intact; no production math or CI gate was weakened.
+
 ## Unreleased — Truss self-weight equivalent-load CSV export
 
 - Added an accessible pre-solve export for equivalent joint Fy loads, in kN to match editable inputs.

@@ -64,7 +64,10 @@ test('truss preview reports complete and partial lumped member self-weight witho
  assert.equal(complete.selfWeight.gravity,9.80665);
  close(complete.selfWeight.totalWeightN,2*memberWeight,1e-14);
  close(complete.selfWeight.knownWeightN,2*memberWeight,1e-14);
- assert.deepEqual(complete.selfWeight.memberWeights.map(item=>item.weightN),[memberWeight,memberWeight]);
+ // The mass helper uses exponent-scaled multiplication; compare the independent
+ // hand calculation at binary64 tolerance rather than requiring identical operation order.
+ assert.equal(complete.selfWeight.memberWeights.length,2);
+ complete.selfWeight.memberWeights.forEach(item=>close(item.weightN,memberWeight,1e-14));
  const loads=complete.selfWeight.nodalLoads;
  assert.deepEqual(loads.map(item=>item.nodeId),['A','B','C']);
  close(loads[0].fyN,-memberWeight/2,1e-14);

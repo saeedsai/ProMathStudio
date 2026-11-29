@@ -1,3 +1,10 @@
+## 29 November 2026 — ALIGN SIGNED-ZERO STRUCTURAL ASSERTION
+
+- Candidate dev `2ad357b42c47b32b0f712c411f516ae1d04e6710`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 167 ahead / 0 behind. Exact-head Push #46241208982 and PR #46241212796 failed at structural step 7 (623 tests, one failure, one optional skip).
+- Root of the sole failure: the new static unittest expected `customFunction:Object.is(...)`, but the registered browser smoke declares `const customFunction = Object.is(...)`. Browser step 85 was not reached. The production signed-zero kernel fix was not disproved.
+- Corrected the structural assertion to match the actual direct evaluator call in the smoke. Kept the browser assertion, expected signed-zero results, native/fallback PRODUCT checks and production code unchanged.
+- Fresh exact-head Push/PR Quality required. No merge; PR #191 still has zero reviews and main protection remains unreadable (403). Latest verified main Quality/Pages are from 24-Nov-2026. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 29 November 2026, 08:53 CET — FIX SIGNED ZERO IN REAL COMPLEX MULTIPLICATION
 
 - Starting dev `9b9cef77031e7541be1fabbdf8391cf8b8845580`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 166 ahead / 0 behind; exactly dev/main. Root operating contract, plan, frozen inventory, unified roadmap, engineering architecture/catalog, Quality workflow, PR #191, reviews, current Actions and latest main/Pages evidence inspected.

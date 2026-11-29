@@ -1,3 +1,8 @@
+## 2026-11-29 — Align signed-zero structural regression
+
+- Corrected the new static test to match the browser smoke's actual const customFunction = Object.is(...) declaration. The previous structural assertion used an incorrect object-property spelling.
+- No production code, browser behavior assertions, native/fallback PRODUCT checks or CI gates were changed. Fresh exact-head Push/PR Quality is required.
+
 ## 2026-11-29 — Preserve signed zero in real complex multiplication
 
 - Fixed the shared calculator kernel so multiplying two real-valued complex numbers uses the direct real product and does not subtract signed-zero imaginary cross-terms. This prevents a real `-0` from becoming `+0`.

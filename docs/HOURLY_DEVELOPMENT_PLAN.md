@@ -1,3 +1,22 @@
+## Latest checkpoint — 29 November 2026, 08:53 CET — ALIGN SIGNED-ZERO STRUCTURAL ASSERTION
+
+- Current dev candidate `2ad357b42c47b32b0f712c411f516ae1d04e6710`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 167 ahead / 0 behind; exactly dev/main. PR #191 remains open/mergeable/synchronized, with zero reviews; main protection remains unreadable (HTTP 403) and rulesets are empty.
+- Exact-head Push Quality [#46241208982](https://github.com/saeedsai/ProMathStudio/actions/runs/46241208982) and PR Quality [#46241212796](https://github.com/saeedsai/ProMathStudio/actions/runs/46241212796) both failed at structural step 7. Each ran 623 tests with one failure and one optional skip. The only failure was the new structural assertion expecting the text `customFunction:Object.is(...)`, while the browser smoke correctly declares `const customFunction = Object.is(...)`. The browser step was not reached.
+- The production signed-zero fix remains valid in the candidate: real-real complex multiplication returns the direct real product when both imaginary components are zero. The isolated Node regression reproduced the prior +0 and corrected -0; ordinary real multiplication also passed. This follow-up changes only the structural test's expected source fragment to match the actual browser declaration; it does not change or weaken the browser's signed-zero assertions.
+- Fresh exact-head Push and PR Quality are required after this structural-test correction. Full local repository tests remain unavailable because no checkout is mounted.
+- Main Quality #45360386408 and Pages deployment #45360367251 remain the latest verified successful production runs on main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`, dated 24-Nov-2026. No merge/deployment.
+- Frozen historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Certify signed-zero preservation through the shared numeric kernel and Data Tables.** Acceptance: structural test passes; browser test confirms direct custom evaluator `NEGZERO(1)` is -0, Data Tables direct/nested PRODUCT sign parity is correct, and native plus BigInt/DataView-free paths pass; identical-head Push/PR Quality pass all 218 steps with zero failures/skips.
+2. **P0 — Release PR #191 only after every governance gate is real.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full PR diff inspection; exact-head checks green; ordinary PR merge; successful main Quality, Pages deployment and hosted project save/import smoke.
+3. **P1 — Finish remaining Data Tables/XLSX correctness.** Acceptance: PRODUCT tie-to-even underflow boundaries and signed-zero nesting; stable scientific-notation sorting and atomic formula-reference rewrites; AF/AG/XFD formula boundaries; ZIP corruption rejection with workbook preservation; 132,000-cell MIN/MAX.
+4. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 round-trips, legacy/partial states, restore-stage failure injection, exact in-memory/localStorage rollback, explicit incomplete reporting when snapshots are unavailable, desktop/390px tests and source/bundle parity.
+5. **P1 — Finish the seven-shape Truss FEM reference/UI matrix.** Acceptance: independent Decimal section references, L-angle principal axes, thin-wall/cavity transitions, sub-ULP arithmetic, mixed-scale reactions/energy, mechanisms, Euler readiness/CSV labels and responsive regressions.
+
+---
+
 ## Latest checkpoint — 29 November 2026, 08:53 CET
 
 - Starting refs verified from GitHub: dev `9b9cef77031e7541be1fabbdf8391cf8b8845580`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare reports 166 ahead / 0 behind. Exactly two branches exist: dev and main. Root `AGENTS.md`, this plan, frozen 26-Oct inventory, unified master plan, engineering architecture/catalog, Quality workflow, PR #191, reviews, exact-head Actions and main/Pages evidence were inspected.

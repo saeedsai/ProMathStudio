@@ -36,6 +36,32 @@ def main():
         assert page.locator("#ode-to-table").is_enabled()
         assert page.locator("#ode-to-graph").is_enabled()
 
+        # The individually bounded endpoints permit a 2e12-wide interval.
+        # Adaptive growth must clamp to the remaining span, not reject a valid
+        # trial step merely because the un-clamped grown step exceeds 1e12.
+        wide_forward = page.evaluate("""() => MathStudio.odeTools.solveAdaptive({
+            expression:'1e-12',t0:-1e12,t1:1e12,y0:0,tolerance:1e-7
+        })""")
+        assert wide_forward["rows"][-1] == [1e12, 2], wide_forward
+        assert wide_forward["attempts"] == wide_forward["steps"] + wide_forward["rejected"]
+        assert all(wide_forward["rows"][i][0] > wide_forward["rows"][i-1][0]
+                   for i in range(1, len(wide_forward["rows"]))), wide_forward
+        wide_backward = page.evaluate("""() => MathStudio.odeTools.solveAdaptive({
+            expression:'1e-12',t0:1e12,t1:-1e12,y0:2,tolerance:1e-7
+        })""")
+        assert wide_backward["rows"][-1] == [-1e12, 0], wide_backward
+        assert wide_backward["attempts"] == wide_backward["steps"] + wide_backward["rejected"]
+        assert all(wide_backward["rows"][i][0] < wide_backward["rows"][i-1][0]
+                   for i in range(1, len(wide_backward["rows"]))), wide_backward
+        page.locator("#ode-start").fill("-1000000000000")
+        page.locator("#ode-end").fill("1000000000000")
+        page.locator("#ode-initial").fill("0")
+        page.locator("#ode-expression").fill("1e-12")
+        page.locator("#ode-run").click()
+        assert "Adaptive Dormand–Prince" in page.locator("#ode-output").inner_text()
+        assert page.locator("#ode-to-table").is_enabled()
+        assert page.locator("#ode-to-graph").is_enabled()
+
         page.locator("#ode-expression").fill("1/0")
         page.locator("#ode-run").click()
         assert "derivative failed" in page.locator("#ode-output").inner_text()

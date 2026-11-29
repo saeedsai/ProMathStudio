@@ -14,6 +14,7 @@ class RK45MonotonicTimeTests(unittest.TestCase):
         self.assertEqual(src,inline)
         self.assertIn("direction*(nextT-t)>0",src)
         self.assertIn("quantumLimitedAcceptedSteps",src)
+        self.assertIn("Math.min(Math.abs(h)*factor,Math.abs(t1-t))",src)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js required')
     def test_forward_backward_ulp_monotonic_and_smooth_reference(self):
@@ -45,6 +46,36 @@ console.log('PASS RK45 forward/backward strict time grid and near-ULP warnings')
         completed=subprocess.run(['node','-e',script],cwd=ROOT,capture_output=True,text=True,timeout=25)
         self.assertEqual(completed.returncode,0,completed.stdout+completed.stderr)
         self.assertIn('PASS RK45',completed.stdout)
+
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js required')
+    def test_growth_is_capped_to_remaining_full_interval(self):
+        script=r"""
+const fs=require('fs'),assert=require('node:assert/strict');
+const src=fs.readFileSync('src/ode-tools.js','utf8');
+const kernel=src.slice(src.indexOf('function finite('),src.indexOf('function solveSystem('));
+const solve=new Function('const MAX=1e12;const M={numerical:{evaluate:e=>e==="tiny"?1e-12:NaN}};'+
+ kernel+';return solveAdaptive;')();
+for(const [t0,t1,y0,expected] of [
+ [-1e12,1e12,0,2],
+ [1e12,-1e12,2,0]
+]){
+ const out=solve({expression:'tiny',t0,t1,y0,tolerance:1e-7,maxSteps:1000});
+ assert.equal(out.rows.at(-1)[0],t1);
+ assert.equal(out.rows.at(-1)[1],expected);
+ assert.equal(out.rejected,0);
+ assert.equal(out.attempts,out.steps+out.rejected);
+ assert.equal(out.rows.length,out.steps+1);
+ const direction=Math.sign(t1-t0);
+ for(let i=1;i<out.rows.length;i++)
+  assert(direction*(out.rows[i][0]-out.rows[i-1][0])>0);
+}
+console.log('PASS RK45 forward/backward maximum-span step-growth clamp');
+"""
+        completed=subprocess.run(['node','-e',script],cwd=ROOT,capture_output=True,text=True,timeout=25)
+        self.assertEqual(completed.returncode,0,completed.stdout+completed.stderr)
+        self.assertIn('PASS RK45 maximum-span',completed.stdout)
+
 
 if __name__=='__main__':
     unittest.main()

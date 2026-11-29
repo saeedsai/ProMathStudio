@@ -64,6 +64,12 @@ Adaptive scalar RK45 reports accepted-step magnitude range and maximum accepted 
 
 Example: `dy/dt=-30*y`, `t0=0`, `t1=1`, `y0=1`, tolerance `1e-9` has reference `y(1)=exp(-30)` and requires rejected trials before accepting sufficiently small steps. A one-ULP interval near `1e12` reports representable-time adjustment without claiming sub-ULP precision. No new external dependencies, arbitrary expression execution or data-export changes are introduced. Focused regressions: `tests/test_ode_rk45_rejected_quality.py` and `tests/smoke_ode_rk45_rejected_quality.py`.
 
+### RK45 maximum-span step growth (2026-11-29)
+
+The time inputs are individually bounded to ±1e12, so a valid forward or backward interval can span 2e12. Adaptive step growth is capped to the remaining interval before the next trial. This prevents a grown step from being rejected solely because its uncapped magnitude exceeds 1e12 when the requested endpoints are still valid. The input, time, derivative and state magnitude checks remain unchanged.
+
+Reference regression: dy/dt=1e-12, y(-1e12)=0 over [-1e12, 1e12] reaches y(1e12)=2; the backward case y(1e12)=2 reaches y(-1e12)=0. Both output grids remain strictly monotone and report attempts=accepted+rejected. Covered by `tests/test_ode_rk45_monotonic_grid.py` and the registered desktop/390px `tests/smoke_ode_rk45_workload.py`.
+
 ## Adaptive first-order IVP (offline RK45)
 
 In the same **First-order ODE initial-value problem** panel, choose **Adaptive RK45**. Enter the derivative, initial/final time (forward or backward), initial value, tolerance (1e-12 to 1e-2), and maximum integration attempts (4–10,000). The Dormand–Prince embedded Runge–Kutta 5(4) method accepts or rejects candidate steps based on a scaled local error estimate. It reports accepted/rejected counts, the **minimum and maximum accepted absolute time-step sizes** and the **maximum accepted local-error ratio** (embedded error divided by the solver's scaled tolerance). This ratio is bounded by 1 for accepted steps and is **not** a certified global error bound.

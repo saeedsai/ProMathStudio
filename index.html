@@ -9245,7 +9245,10 @@ function solveAdaptive({expression='y',t0=0,t1=1,y0=1,tolerance=1e-7,maxSteps=10
    if(Math.abs(h)<=quantum)throw progressError('Adaptive step size underflow at current time resolution; rescale time or relax tolerance');
   }
   const factor=error===0?5:Math.max(0.2,Math.min(5,0.9*Math.pow(scale/error,0.2)));
-  h=bounded(h*factor,'Step size');
+  // Clamp growth to the remaining interval before the next iteration. Each endpoint is
+  // bounded to ±1e12, but a valid interval can span 2e12; a grown trial step
+  // must not be rejected before the next loop has a chance to clamp it.
+  h=direction*Math.min(Math.abs(h)*factor,Math.abs(t1-t));
  }
  return {type:'ode-rk45',columns:['t','y'],rows,steps:accepted,attempts,rejected,tolerance,
   minAcceptedStep,maxAcceptedStep,maxAcceptedErrorRatio,maxRejectedErrorRatio,

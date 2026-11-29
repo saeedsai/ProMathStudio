@@ -1,3 +1,24 @@
+## Latest checkpoint — 29 November 2026, 20:55 CET — CONFINE TOOLBOX CATALOG PATHS TO DOCS
+
+- Starting refs verified before editing: dev `1558b63c055d68197ccf44d6ca9fbf6cd84b2571`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev = 189 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head (189 commits, 56 changed files); submitted independent reviews: 0.
+- Exact-head Push Quality [#46299148338](https://github.com/saeedsai/ProMathStudio/actions/runs/46299148338) and PR Quality [#46299153684](https://github.com/saeedsai/ProMathStudio/actions/runs/46299153684) both completed **218/218 steps successfully**, zero failures and zero skipped steps on `1558b63c055d68197ccf44d6ca9fbf6cd84b2571`. This certifies the symlinked toolbox catalog input protection.
+- A second bounded security review found that `parse_catalog(key, filename)` constructed `DOCS / filename` and relied on symlink detection alone. A path containing `../` or an absolute path could still resolve outside `docs/` without being a symlink.
+- The builder now resolves the candidate catalog path and requires it to remain under the resolved docs root before reading. Added a regression covering both parent traversal and absolute external paths, while preserving ordinary in-root catalog parsing and the prior direct/ancestor symlink tests.
+- This is a standalone Python build-tool change; no application module or root `index.html` bundle change is required. The frozen audit was inspected and remains **166 gaps / 95 partial**.
+- A bounded isolated path-containment harness passed 4/4 cases: in-root catalog accepted; parent traversal rejected; absolute external path rejected; symlink rejected. Full repository unittest/browser execution is unavailable because the checkout is not mounted. Fresh exact-head Push/PR Quality is required for this candidate.
+- PR #191 remains blocked: zero independent reviews; branch protection reports HTTP 403 to the connected integration; repository rulesets are empty. No merge or direct main update.
+- Latest verified main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages deployment [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251) succeeded on unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` on 24-Nov-2026. Current dev work is not live.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Release PR #191 only after every governance gate is verifiable.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full diff review; identical exact PR-head Push/PR Quality green; ordinary dev-to-main PR merge; successful main Quality, Pages deployment and hosted project save/import smoke. Until review/protection are satisfied, continue dev work and do not merge.
+2. **P1 — Complete Data Tables XLSX ZIP integrity.** Acceptance: stored/DEFLATE and signed/unsigned data-descriptor round-trips; end-record and per-entry disk-start checks; CRC/local-header/data-descriptor matching; overlap, path traversal, duplicate-entry and expanded-size attacks rejected before state mutation; invalid workbook relationships rejected; source/standalone parity; all 218 Quality steps green on the exact candidate. Bundle-dependent edits remain blocked until the standalone HTML can be retrieved.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 and legacy/partial round-trips; injected failure at each restore stage; exact in-memory and accessible-localStorage rollback; explicit incomplete reporting when snapshots are unavailable; desktop/390px tests and standalone/module parity.
+4. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties for all seven shapes; L-angle principal axes; thin-wall/cavity and sub-ULP arithmetic; mixed-scale reactions/energy; mechanism rejection; Euler readiness/CSV labels; 1280px/390px regressions. Self-weight status/export remains explicit and non-mutating.
+5. **P1 — Advance the interactive Matrix Workbench foundation.** Acceptance: editable rectangular grids; add/subtract/multiply/transpose; determinant/inverse/rank/RREF and Ax=b; dimension mismatch, singularity, empty and ill-conditioned cases; independent numerical references; accessible desktop/mobile browser regressions.
+
+---
+
 ## Latest checkpoint — 29 November 2026, 20:00 CET — REFUSE SYMLINKED TOOLBOX CATALOG INPUTS
 
 - Starting refs verified before editing: dev `a4b89858de52daf1d030eb2fb1966c7a83d4981f`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = 188 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head (188 commits, 55 changed files); submitted independent reviews: 0.

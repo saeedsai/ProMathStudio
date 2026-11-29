@@ -167,6 +167,25 @@ class ToolboxRegistryTests(unittest.TestCase):
 
             self.assertEqual(external.read_text(encoding="utf-8"), payload)
 
+    def test_catalog_path_traversal_and_absolute_paths_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs = root / "docs"
+            docs.mkdir()
+            external = root / "outside.md"
+            payload = "| Feature | Description |\\n|---|---|\\n| External | outside docs |\\n"
+            external.write_text(payload, encoding="utf-8")
+
+            with patch.object(registry, "DOCS", docs):
+                for filename in ("../outside.md", str(external)):
+                    with self.subTest(filename=filename):
+                        with self.assertRaisesRegex(
+                            ValueError, "Refusing to read toolbox catalog outside docs root"
+                        ):
+                            registry.parse_catalog("sample", filename)
+
+            self.assertEqual(external.read_text(encoding="utf-8"), payload)
+
     def test_catalogs_are_present_and_registry_deterministic(self):
         for filename in registry.CATALOGS.values():
             self.assertTrue((registry.DOCS / filename).is_file(), filename)

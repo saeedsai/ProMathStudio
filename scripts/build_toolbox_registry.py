@@ -105,7 +105,15 @@ def parse_catalog(key, filename):
     path = DOCS / filename
     if has_symlink_component(path):
         raise ValueError(f"Refusing to read symlinked toolbox catalog path: {filename}")
-    lines = path.read_text(encoding="utf-8").splitlines()
+    docs_root = DOCS.resolve(strict=True)
+    resolved_path = path.resolve(strict=False)
+    try:
+        resolved_path.relative_to(docs_root)
+    except ValueError as exc:
+        raise ValueError(
+            f"Refusing to read toolbox catalog outside docs root: {filename}"
+        ) from exc
+    lines = resolved_path.read_text(encoding="utf-8").splitlines()
     section = ""
     results = []
     seen = set()

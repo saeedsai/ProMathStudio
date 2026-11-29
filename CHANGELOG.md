@@ -1,3 +1,9 @@
+## 2026-11-29 — Confine toolbox catalog reads to the docs root
+
+- The planning-only toolbox registry now rejects parent-traversal and absolute catalog paths that resolve outside `docs/`, in addition to the existing symlink checks.
+- Added an automated regression for both escape forms; ordinary in-root catalog parsing and direct/ancestor symlink rejection remain covered.
+- Full exact-head Push/PR Quality is required for this candidate; no merge or deployment.
+
 ## 2026-11-29 — Reject symlinked toolbox catalog inputs
 
 - The planning-only toolbox registry builder now refuses catalog files reached through a symlinked file or any symlinked ancestor before reading Markdown.

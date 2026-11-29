@@ -296,3 +296,15 @@
 - Local checkout unavailable; no local Chromium/Playwright execution claimed.
 - Main Quality #45360386408 and Pages #45360367251 remain the latest successful main evidence from 24-Nov-2026. PR #191 still has zero independent reviews and no verifiable protection; no merge/deployment.
 - Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+
+## 29 November 2026, 20:55 CET — CONFINE TOOLBOX CATALOG PATHS TO DOCS
+
+- Starting dev `1558b63c055d68197ccf44d6ca9fbf6cd84b2571`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 189 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (189 commits, 56 changed files), zero independent reviews.
+- Both exact-head Quality workflows for the starting dev SHA passed 218/218 with zero failures and zero skipped steps: Push #46299148338 and PR #46299153684.
+- Hardened `scripts/build_toolbox_registry.py::parse_catalog`: after rejecting symlink components, resolve the candidate and require it to remain within the resolved `docs/` root before reading Markdown.
+- Added `test_catalog_path_traversal_and_absolute_paths_are_rejected`, covering both `../outside.md` and an absolute external catalog path. Existing normal catalog, direct symlink and ancestor symlink cases remain.
+- No application module or standalone `index.html` change; this is a build-tool-only slice. Frozen historical inventory remains 166 gaps / 95 partial.
+- Isolated path-containment harness: 4/4 cases passed. Full local repository tests/browser suite unavailable because no checkout is mounted. Fresh exact-head Push/PR Quality is required for this candidate.
+- PR #191 remains open; independent reviews 0, rulesets empty, branch-protection read HTTP 403. No merge/direct main update. Main Quality and Pages last succeeded on unchanged main 0d8ac89f on 24-Nov-2026.
+

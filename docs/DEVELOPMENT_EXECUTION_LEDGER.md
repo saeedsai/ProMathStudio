@@ -1,3 +1,13 @@
+## 29 November 2026, 20:00 CET — Reject symlinked toolbox catalog inputs
+
+- Starting dev `a4b89858de52daf1d030eb2fb1966c7a83d4981f`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 188 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 188 commits and 55 files; zero independent reviews.
+- Verified exact-head Push #46293889829 and PR #46293895183 both passed 218/218 with zero failures/skips on the starting SHA.
+- Found `parse_catalog` followed symlinked Markdown inputs even though registry output writes/checks already reject symlink components. Added the same full-path `has_symlink_component` guard before catalog reads.
+- Added direct-file and ancestor-directory symlink regressions; ordinary catalog reads remain supported. Isolated Python harness passed all three path cases.
+- Committed source, tests, living plan, ledger and changelog atomically on existing dev. Full repo unittest/Chromium checks await exact-head Actions because no local checkout is mounted.
+- PR #191 remains blocked by zero independent reviews and unprotected branches; rulesets empty, branch-protection GET 403. No merge/direct main update.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest successful evidence on unchanged main from 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
 ## 29 November 2026, 19:01 CET — Stabilize XLSX adversarial fixture structural assertion
 
 - Starting dev `c3d42a9279b2dd32c436daeb498753f599a9c8c3`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 187 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.

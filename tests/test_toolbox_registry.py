@@ -130,6 +130,43 @@ class ToolboxRegistryTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Choose only one alias review output format", result.stderr)
 
+    def test_catalog_file_symlink_is_rejected_before_parsing_external_content(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs = root / "docs"
+            docs.mkdir()
+            external = root / "external.md"
+            payload = "| Feature | Description |\\n|---|---|\\n| External | outside content |\\n"
+            external.write_text(payload, encoding="utf-8")
+            (docs / "catalog.md").symlink_to(external)
+
+            with patch.object(registry, "DOCS", docs):
+                with self.assertRaisesRegex(
+                    ValueError, "Refusing to read symlinked toolbox catalog path: catalog.md"
+                ):
+                    registry.parse_catalog("sample", "catalog.md")
+
+            self.assertEqual(external.read_text(encoding="utf-8"), payload)
+
+    def test_catalog_directory_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            real_docs = root / "real-docs"
+            real_docs.mkdir()
+            external = real_docs / "catalog.md"
+            payload = "| Feature | Description |\\n|---|---|\\n| External | outside content |\\n"
+            external.write_text(payload, encoding="utf-8")
+            docs_alias = root / "docs"
+            docs_alias.symlink_to(real_docs, target_is_directory=True)
+
+            with patch.object(registry, "DOCS", docs_alias):
+                with self.assertRaisesRegex(
+                    ValueError, "Refusing to read symlinked toolbox catalog path: catalog.md"
+                ):
+                    registry.parse_catalog("sample", "catalog.md")
+
+            self.assertEqual(external.read_text(encoding="utf-8"), payload)
+
     def test_catalogs_are_present_and_registry_deterministic(self):
         for filename in registry.CATALOGS.values():
             self.assertTrue((registry.DOCS / filename).is_file(), filename)

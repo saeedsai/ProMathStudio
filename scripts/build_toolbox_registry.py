@@ -103,6 +103,8 @@ def feature_id(catalog, title):
 
 def parse_catalog(key, filename):
     path = DOCS / filename
+    if has_symlink_component(path):
+        raise ValueError(f"Refusing to read symlinked toolbox catalog path: {filename}")
     lines = path.read_text(encoding="utf-8").splitlines()
     section = ""
     results = []

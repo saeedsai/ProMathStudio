@@ -1,3 +1,9 @@
+## 2026-11-29 — Reject symlinked toolbox catalog inputs
+
+- The planning-only toolbox registry builder now refuses catalog files reached through a symlinked file or any symlinked ancestor before reading Markdown.
+- Added direct catalog-file and symlinked-directory regressions; ordinary catalog parsing remains covered.
+- Isolated filesystem harness passed direct-symlink refusal, ancestor-symlink refusal and normal-file acceptance. Exact-head Push/PR Quality is required for full certification; no merge or deployment.
+
 ## 2026-11-29 — Stabilize XLSX ZIP adversarial fixture structural check
 
 - Kept the browser regression's exact central-directory signature bytes and disk-start mutation, while making the structural assertion check the signature-search call without brittle multi-layer escaping.

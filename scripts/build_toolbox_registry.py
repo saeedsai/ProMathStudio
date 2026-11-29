@@ -48,14 +48,36 @@ def has_symlink_component(path: Path) -> bool:
     return False
 
 
+def read_regular_text(path: Path, *, purpose: str, newline=None):
+    """Read only regular files, without blocking on FIFOs or following final symlinks."""
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_NONBLOCK", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_CLOEXEC", 0)
+    )
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError(f"Refusing to read non-regular {purpose} path")
+        stream = os.fdopen(fd, "r", encoding="utf-8", newline=newline)
+        fd = None
+        with stream:
+            return stream.read(), stat.S_IMODE(info.st_mode)
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
 def write_atomic(path: Path, content: str) -> bool:
     """Atomically publish generated text without clobbering concurrent edits."""
     if has_symlink_component(path):
         raise ValueError("Refusing to write symlinked toolbox registry path")
     try:
-        with path.open("r", encoding="utf-8", newline="") as current_file:
-            original = current_file.read()
-            mode = stat.S_IMODE(os.fstat(current_file.fileno()).st_mode)
+        original, mode = read_regular_text(
+            path, purpose="toolbox registry", newline=""
+        )
     except FileNotFoundError:
         original = None
         mode = 0o644
@@ -76,8 +98,9 @@ def write_atomic(path: Path, content: str) -> bool:
         if has_symlink_component(path):
             raise RuntimeError("Toolbox registry path changed during write; retry")
         try:
-            with path.open("r", encoding="utf-8", newline="") as current_file:
-                current = current_file.read()
+            current, _ = read_regular_text(
+                path, purpose="toolbox registry", newline=""
+            )
         except FileNotFoundError:
             current = None
         if current != original:
@@ -113,7 +136,10 @@ def parse_catalog(key, filename):
         raise ValueError(
             f"Refusing to read toolbox catalog outside docs root: {filename}"
         ) from exc
-    lines = resolved_path.read_text(encoding="utf-8").splitlines()
+    catalog_text, _ = read_regular_text(
+        resolved_path, purpose="toolbox catalog"
+    )
+    lines = catalog_text.splitlines()
     section = ""
     results = []
     seen = set()
@@ -236,7 +262,15 @@ def main():
     if args.check:
         if has_symlink_component(OUTPUT):
             parser.error("Refusing to read symlinked toolbox registry path")
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != encoded:
+        try:
+            current, _ = read_regular_text(
+                OUTPUT, purpose="toolbox registry"
+            )
+        except FileNotFoundError:
+            current = None
+        except ValueError as exc:
+            parser.error(str(exc))
+        if current != encoded:
             parser.error("Toolbox registry is stale; run python scripts/build_toolbox_registry.py")
     else:
         write_atomic(OUTPUT, encoded)

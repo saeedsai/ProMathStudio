@@ -1,3 +1,14 @@
+## 29 November 2026, 21:59 CET — Reject non-regular toolbox file inputs
+
+- Starting dev `11861c15069fafa4345b53b86897694af0bc17f7`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 190 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 190 commits and 56 changed files; zero independent reviews.
+- Verified exact-head Push #46304118615 and PR #46304122672 both passed 218/218 with zero failures/skips on the starting SHA.
+- Found that catalog and registry-output reads could block indefinitely when a path was replaced with a FIFO. Added shared `read_regular_text` using nonblocking/no-follow flags where supported and descriptor-level regular-file validation. Applied it to catalog parsing, atomic writer's original/concurrent reads and `--check`.
+- Added FIFO regressions for catalog parsing, atomic output writes and CLI check. Existing symlink, path traversal, deterministic output, concurrent-edit and mode-preservation tests remain.
+- Isolated filesystem harness passed regular/newline behavior, FIFO rejection, directory rejection and final symlink no-follow. Full repository suite pending exact-head Actions because no local checkout is mounted.
+- Six-file atomic dev commit includes source, both tests, living plan, ledger and changelog. No root bundle edit required.
+- PR #191 remains blocked by zero independent reviews and unverifiable branch protection (GET 403); rulesets empty. No merge/direct main update.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest successful evidence on unchanged main from 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
 ## 29 November 2026, 20:00 CET — Reject symlinked toolbox catalog inputs
 
 - Starting dev `a4b89858de52daf1d030eb2fb1966c7a83d4981f`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 188 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 188 commits and 55 files; zero independent reviews.

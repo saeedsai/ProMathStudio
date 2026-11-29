@@ -1,3 +1,9 @@
+## 2026-11-29 — Reject non-regular toolbox catalog and registry files
+
+- Added a shared nonblocking, no-follow regular-file reader for catalog parsing, atomic registry comparisons and `--check`; FIFO, directory and other non-regular inputs are refused rather than blocking the build.
+- Added automated FIFO regressions for catalog parsing, registry generation and CLI verification. Existing symlink/path-containment and atomic-write checks remain.
+- Exact-head Push/PR Quality for the preceding candidate passed 218/218; fresh exact-head Quality is required for this change. No merge or deployment.
+
 ## 2026-11-29 — Confine toolbox catalog reads to the docs root
 
 - The planning-only toolbox registry now rejects parent-traversal and absolute catalog paths that resolve outside `docs/`, in addition to the existing symlink checks.

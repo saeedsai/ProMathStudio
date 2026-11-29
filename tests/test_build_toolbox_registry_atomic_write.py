@@ -150,6 +150,43 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
                     self.assertEqual(direct_external.read_text(encoding="utf-8"), encoded)
                     self.assertEqual(ancestor_external.read_text(encoding="utf-8"), encoded)
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFO creation is unavailable")
+    def test_write_atomic_rejects_fifo_target_without_blocking(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "registry.json"
+            os.mkfifo(target)
+
+            with self.assertRaisesRegex(
+                ValueError, "Refusing to read non-regular toolbox registry path"
+            ):
+                BUILDER_MODULE.write_atomic(target, "replacement\\n")
+
+            self.assertTrue(stat.S_ISFIFO(target.lstat().st_mode))
+            self.assertEqual(list(target.parent.glob(".registry.json-*.tmp")), [])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFO creation is unavailable")
+    def test_check_rejects_fifo_registry_without_blocking(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "registry.json"
+            os.mkfifo(target)
+            registry = {"schemaVersion": 1, "status": "catalog-import-planning-only"}
+
+            with (
+                patch.object(BUILDER_MODULE, "OUTPUT", target),
+                patch.object(BUILDER_MODULE, "build", return_value=registry),
+                patch.object(sys, "argv", [str(BUILDER), "--check"]),
+                patch.object(
+                    BUILDER_MODULE.argparse.ArgumentParser, "error",
+                    autospec=True, side_effect=SystemExit(2),
+                ) as parser_error,
+            ):
+                with self.assertRaises(SystemExit) as caught:
+                    BUILDER_MODULE.main()
+
+            self.assertEqual(caught.exception.code, 2)
+            self.assertIn("non-regular toolbox registry path", parser_error.call_args.args[1])
+            self.assertTrue(stat.S_ISFIFO(target.lstat().st_mode))
+
     def test_generator_uses_atomic_writer_instead_of_direct_write(self):
         source = BUILDER.read_text(encoding="utf-8")
         self.assertIn("write_atomic(OUTPUT, encoded)", source)

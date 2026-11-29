@@ -1,6 +1,7 @@
 """Regression tests for deterministic, planning-only toolbox catalog registry."""
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -185,6 +186,19 @@ class ToolboxRegistryTests(unittest.TestCase):
                             registry.parse_catalog("sample", filename)
 
             self.assertEqual(external.read_text(encoding="utf-8"), payload)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFO creation is unavailable")
+    def test_catalog_fifo_is_rejected_without_blocking(self):
+        with tempfile.TemporaryDirectory() as temp:
+            docs = Path(temp) / "docs"
+            docs.mkdir()
+            os.mkfifo(docs / "catalog.md")
+
+            with patch.object(registry, "DOCS", docs):
+                with self.assertRaisesRegex(
+                    ValueError, "Refusing to read non-regular toolbox catalog path"
+                ):
+                    registry.parse_catalog("sample", "catalog.md")
 
     def test_catalogs_are_present_and_registry_deterministic(self):
         for filename in registry.CATALOGS.values():

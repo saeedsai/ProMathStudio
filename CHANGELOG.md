@@ -1,3 +1,8 @@
+## 2026-11-29 — Correct section-property CSV BOM/CRLF browser assertions
+
+- Corrected the new Truss section CSV regression to compare the actual UTF-8 BOM and CRLF record separators rather than literal backslash sequences. Production serialization was already emitting real CRLF; no assertions were removed.
+- Fresh exact-head Push/PR Quality is required.
+
 ## 2026-11-29 — Export seven-shape Truss section properties as CSV
 
 - Added a geometry-only section report export for all seven supported shapes, including area, centroid, centroidal/polar properties, signed face moduli and distances, radii, and L-angle principal properties.

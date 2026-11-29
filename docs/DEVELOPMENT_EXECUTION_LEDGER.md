@@ -1,3 +1,8 @@
+## 29 November 2026, 23:56 CET — Correct section CSV BOM/CRLF regression literals
+
+- Follow-up review found the Python smoke assertions used two literal backslashes, so they would compare `\\r\\n` text rather than real CRLF. Corrected the regression to assert the actual UTF-8 BOM and CRLF output; production serialization was already correct.
+- Fresh exact-head Push/PR Quality is required for this regression correction.
+
 ## 29 November 2026, 23:56 CET — Export seven-shape Truss section properties as CSV
 
 - Starting dev `ea2717758bfeabc2085f5a1d0c43ca8a6d801346`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 192 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 192 commits and 56 changed files; zero independent reviews.

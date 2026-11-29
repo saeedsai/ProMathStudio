@@ -1399,13 +1399,13 @@ def main():
                 })""")
                 assert section_csv['name'] == 'promath-truss-section-properties-' + shape + '.csv', section_csv
                 csv_text = section_csv['text']
-                assert csv_text.startswith('\\ufeff"Property","Value","Unit"\\r\\n'), repr(csv_text[:80])
-                assert csv_text.endswith('\\r\\n') and csv_text.count('\\ufeff') == 1
+                assert csv_text.startswith('\ufeff"Property","Value","Unit"\r\n'), repr(csv_text[:80])
+                assert csv_text.endswith('\r\n') and csv_text.count('\ufeff') == 1
                 assert '"Shape","' in csv_text and '"Area A","' in csv_text
                 assert '"Polar area moment Jp (not a torsional constant)"' in csv_text
                 assert '"Polar radius of gyration rp"' in csv_text
-                normalized_records = csv_text.replace('\\r\\n', '')
-                assert '\\n' not in normalized_records and '\\r' not in normalized_records
+                normalized_records = csv_text.replace('\r\n', '')
+                assert '\n' not in normalized_records and '\r' not in normalized_records
                 if shape == 'l-angle':
                     assert '"Principal major second moment I1"' in csv_text
                     assert '"Principal minor second moment I2"' in csv_text

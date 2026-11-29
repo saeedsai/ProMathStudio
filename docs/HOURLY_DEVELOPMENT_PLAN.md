@@ -1,4 +1,5 @@
 ## Latest checkpoint — 29 November 2026, 23:56 CET — EXPORT SEVEN-SHAPE SECTION PROPERTY REPORTS
+- Post-commit test review caught over-escaped BOM/CRLF literals in the new Python browser assertions. Corrected the assertions to compare actual U+FEFF and CRLF; production CSV serialization was already emitting real CRLF.
 
 - Starting refs verified before editing: dev `ea2717758bfeabc2085f5a1d0c43ca8a6d801346`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 192 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head (192 commits, 56 changed files); submitted independent reviews: 0.
 - Exact-head Push Quality [#46315856134](https://github.com/saeedsai/ProMathStudio/actions/runs/46315856134) and PR Quality [#46315862736](https://github.com/saeedsai/ProMathStudio/actions/runs/46315862736) both passed all 218 steps on `ea2717758bfeabc2085f5a1d0c43ca8a6d801346`, with zero failures and zero skipped steps. The new change requires fresh exact-head runs.

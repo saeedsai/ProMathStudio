@@ -1,3 +1,9 @@
+## 2026-11-29 — Reject symlinked ancestor paths in atomic registry writes
+
+- Hardened the planning-only toolbox registry writer to detect symlinks in every existing component of the destination path, not only the final target and immediate parent.
+- Added a regression where a real immediate parent is reached through a symlinked ancestor; publication must refuse without creating an external registry or temporary file.
+- Existing direct-symlink, atomic replacement, concurrent-edit, permissions and no-op behavior remain covered. This standalone build-tool slice does not modify the application bundle.
+
 ## 2026-11-29 — Correct atomic registry writer newline mode
 
 - Fixed an over-escaped newline mode in the registry's staged file writer and normalized the new regression fixtures to actual line feeds.

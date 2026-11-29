@@ -90,6 +90,24 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
             self.assertTrue(target.is_symlink())
             self.assertEqual(external.read_text(encoding="utf-8"), "keep\n")
 
+    def test_symlinked_ancestor_is_refused_when_immediate_parent_is_not(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            external = root / "external"
+            nested = external / "nested"
+            nested.mkdir(parents=True)
+            alias = root / "alias"
+            alias.symlink_to(external, target_is_directory=True)
+            target = alias / "nested" / "registry.json"
+
+            # The final parent itself is a directory; only an ancestor is a symlink.
+            self.assertFalse(target.parent.is_symlink())
+            with self.assertRaisesRegex(ValueError, "symlinked toolbox registry"):
+                BUILDER_MODULE.write_atomic(target, "replacement\\n")
+
+            self.assertFalse((nested / "registry.json").exists())
+            self.assertEqual(list(nested.glob(".registry.json-*.tmp")), [])
+
     def test_generator_uses_atomic_writer_instead_of_direct_write(self):
         source = BUILDER.read_text(encoding="utf-8")
         self.assertIn("write_atomic(OUTPUT, encoded)", source)

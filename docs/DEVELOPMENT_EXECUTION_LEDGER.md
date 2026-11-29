@@ -106,3 +106,15 @@
 - Updated PROJECT_FORMAT, the living plan, this ledger and changelog with the source/test change. The standalone inline bridge is updated directly in root index.html; no separate module mirror.
 - Isolated JavaScript storage harness passes the normal snapshot/restore and unavailable-snapshot error paths. Full local Python/Chromium/build execution is unavailable because no repository checkout is mounted. New exact-head Push/PR Quality are pending; no merge/deployment.
 - Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on unchanged main from 24-Nov-2026. Frozen historical inventory remains 166 gaps / 95 partial, unchanged.
+
+## 29 November 2026, 10:59 CET — REJECT SYMLINKED ANCESTORS IN ATOMIC REGISTRY WRITES
+
+- Starting dev 4200ab3d8174e7af12c5958b20cb90f6dbe55ffd, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 171 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (171 commits, 54 files), zero independent reviews.
+- Root contract, living plan, frozen inventory, Unified Master Implementation Plan, Quality workflow, current refs, PR/reviews and latest main/Pages evidence inspected.
+- Starting exact-head Push Quality #46246015702 and PR Quality #46246019274 both passed 218/218 with zero failures/skips on dev 4200ab3d8174e7af12c5958b20cb90f6dbe55ffd; the push checkout log confirms the exact SHA and the PR merge ref includes it.
+- Found that registry publication rejected symlinks only at the destination and immediate parent. A symlink in an earlier ancestor could redirect the write outside the intended directory.
+- Added component-wise absolute-path lstat() checking before staging and before publication. Added a unittest proving that a symlinked ancestor is refused even when the immediate parent is a real directory; no external file or staged temp is created. Existing atomic writer assertions remain.
+- Isolated Python checks passed for normal nested output, direct target symlink refusal and nested ancestor symlink refusal. Full repository unittest/build cannot run locally because the checkout is absent.
+- No application module or standalone index.html edit; the standalone bundle was unavailable and not required for this build-tool slice. Fresh exact-head Actions pending.
+- Branch protection read remains HTTP 403, rulesets empty, PR reviews zero; no merge. Main Quality and Pages remain successful on unchanged main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5 from 24-Nov-2026. Frozen inventory remains 166 gaps / 95 partial.
+

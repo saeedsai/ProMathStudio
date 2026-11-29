@@ -34,10 +34,24 @@ CATALOGS = {
     "ai": "toolboxes/AI_MACHINE_LEARNING_TOOLBOX_FEATURE_LIST.md",
 }
 
+def has_symlink_component(path: Path) -> bool:
+    """Return whether a path or any existing ancestor is a symbolic link."""
+    candidate = Path(os.path.abspath(path))
+    current = Path(candidate.anchor)
+    for part in candidate.parts[1:]:
+        current = current / part
+        try:
+            if stat.S_ISLNK(current.lstat().st_mode):
+                return True
+        except FileNotFoundError:
+            continue
+    return False
+
+
 def write_atomic(path: Path, content: str) -> bool:
     """Atomically publish generated text without clobbering concurrent edits."""
-    if path.is_symlink() or path.parent.is_symlink():
-        raise ValueError("Refusing to write symlinked toolbox registry")
+    if has_symlink_component(path):
+        raise ValueError("Refusing to write symlinked toolbox registry path")
     try:
         with path.open("r", encoding="utf-8", newline="") as current_file:
             original = current_file.read()
@@ -59,7 +73,7 @@ def write_atomic(path: Path, content: str) -> bool:
             output.flush()
             os.fsync(output.fileno())
         staged.chmod(mode)
-        if path.is_symlink() or path.parent.is_symlink():
+        if has_symlink_component(path):
             raise RuntimeError("Toolbox registry path changed during write; retry")
         try:
             with path.open("r", encoding="utf-8", newline="") as current_file:

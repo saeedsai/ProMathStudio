@@ -66,8 +66,16 @@ def main():
         assert parsed[0]['rows'][1][2] == '=SUM(A1:A2)'
         assert parsed[1]['rows'][0] == ["='Sales 2026'!C1", 'north & <south>']
         assert parsed[1]['rows'][1][0] == '001'
+        assert page.evaluate("() => MathStudio.xlsxImport.fromExcel('AF2')") == 'AF1'
+        assert page.evaluate("() => MathStudio.xlsxImport.fromExcel('AF2:AF1001')") == 'AF1:AF1000'
+        for reference in ('AG2', 'XFD2'):
+            error = page.evaluate("""reference => {
+                try { MathStudio.xlsxImport.fromExcel(reference); return 'accepted'; }
+                catch (error) { return error.message; }
+            }""", reference)
+            assert error == 'XLSX import: Formula references a column outside A1:AF6000.', error
         assert page.evaluate("""() => MathStudio.xlsxImport.fromExcel(
-            'IF(A2>0,"A2",SUM($B$3:B4))')""") == 'IF(A1>0,"A2",SUM($B$2:B3))'
+            'IF(A2>0,"AG2",SUM($B$3:B4))')""") == 'IF(A1>0,"AG2",SUM($B$2:B3))'
         compressed = repack(data, zipfile.ZIP_DEFLATED)
         assert page.evaluate("""async bytes => (await MathStudio.xlsxImport.parse(
             new Uint8Array(bytes))).length""", list(compressed)) == 2
@@ -97,6 +105,11 @@ def main():
         header_ref = repack(data, transform=lambda n, c: (
             c.replace(b'<f>A2*B2</f>', b'<f>A1*B2</f>')
             if n == 'xl/worksheets/sheet1.xml' else c))
+        out_of_grid_ref = repack(data, transform=lambda n, c: (
+            c.replace(b'<f>A2*B2</f>', b'<f>AG2*B2</f>')
+            if n == 'xl/worksheets/sheet1.xml' else c))
+        with zipfile.ZipFile(io.BytesIO(out_of_grid_ref)) as archive:
+            assert b'<f>AG2*B2</f>' in archive.read('xl/worksheets/sheet1.xml')
         bomb = bytearray(data)
         central = bomb.find(b'PK\x01\x02')
         assert central > 0
@@ -110,7 +123,7 @@ def main():
         local_compressed_size[local + 18] ^= 1
         local_uncompressed_size = bytearray(data)
         local_uncompressed_size[local + 22] ^= 1
-        bad = [corrupted, duplicate, external, header_ref, bytes(bomb),
+        bad = [corrupted, duplicate, external, header_ref, out_of_grid_ref, bytes(bomb),
                bytes(local_crc), bytes(local_compressed_size),
                bytes(local_uncompressed_size), bytes(bad_descriptor_crc),
                bytes(bad_descriptor_compressed), bytes(bad_descriptor_plain),

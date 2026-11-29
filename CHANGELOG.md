@@ -1,3 +1,10 @@
+## 2026-11-29 — Reject XLSX formula references outside the Data Tables grid
+
+- XLSX formula translation now rejects cell references beyond column AF, matching the supported 32-column A1:AF6000 Data Tables grid after Excel's header-row offset. Valid AF references remain supported; AG/XFD references are rejected before workbook replacement instead of importing formulas that later evaluate as #REF!.
+- Quoted text literals that resemble cell references remain unchanged.
+- Added direct browser boundary checks and an out-of-grid formula workbook regression that verifies the active workbook remains unchanged after rejection.
+- Synchronized `src/xlsx-import.js` with its single embedded standalone `index.html` module in one atomic dev commit. Exact-head Push/PR Quality is required; implemented on dev, not live on main.
+
 ## 2026-11-29 — Expose complete exact section properties in Truss FEM
 
 - Extended the Truss section-result integration metadata from signed-face values to 31 shortest-round-trip binary64 attributes: area, centroidal inertias, polar area moment/radius, centroidal radii, conservative section moduli, signed centroidal faces, and L-angle product/principal properties.

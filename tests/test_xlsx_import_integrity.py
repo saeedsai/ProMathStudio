@@ -31,6 +31,16 @@ class XlsxImportIntegrityTests(unittest.TestCase):
         self.assertIn("repack_streaming(data)", SMOKE)
         self.assertIn("python tests/smoke_xlsx_import.py", WORKFLOW)
 
+    def test_formula_references_are_bounded_to_supported_data_columns(self):
+        self.assertIn(
+            "if(colIndex(col)>=32)fail('Formula references a column outside A1:AF6000.');",
+            SOURCE,
+        )
+        self.assertIn("fromExcel('AF2')", SMOKE)
+        self.assertIn("fromExcel('AG2')", SMOKE)
+        self.assertIn("fromExcel('XFD2')", SMOKE)
+        self.assertIn("out_of_grid_ref", SMOKE)
+
     def test_standalone_import_module_matches_source(self):
         marker = '<script id="promath-xlsx-import">\n'
         start = HTML.index(marker) + len(marker)

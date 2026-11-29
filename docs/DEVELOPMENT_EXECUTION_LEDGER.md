@@ -1,3 +1,15 @@
+## 29 November 2026, 01:55 CET — REJECT XLSX FORMULAS OUTSIDE THE DATA TABLES GRID
+
+- Starting dev `28ad6123196626f136133c8bf48807d3217b7d2e`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare before this change: 155 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 155 commits / 49 files, zero independent reviews. Branches report unprotected; rulesets empty; branch-protection read 403.
+- Exact-head Push Quality #46204659918 and PR Quality #46204666175 both passed 218/218 on the identical starting SHA; zero failures/skips. Truss steps 212/214/215 passed. No active failing exact-head CI to repair; older failed runs are superseded.
+- Updated `src/xlsx-import.js`: after translating Excel row numbers (Excel row 2 → Data Tables row 1), formula column references must be within A:AF. AF remains supported; AG and XFD fail with a specific XLSX import error. Quoted formula string literals are not interpreted as cell references.
+- Added direct browser assertions for AF2, AF2:AF1001, AG2, XFD2 and an `"AG2"` string literal. Added a repacked XLSX fixture whose formula references AG2; it must be rejected before replacing workbook state. Added a static source/workflow regression.
+- Updated `index.html` in exact parity with the one embedded `promath-xlsx-import` module. Verified the previous embedded module matched the original source and the candidate embedded module matches the updated source exactly. One atomic Git tree/commit includes source, standalone bundle, both regressions, Data Tables documentation, this plan, this ledger and changelog.
+- Isolated V8 execution of the actual modified module passed the valid AF boundary/range, AG/XFD rejection and quoted-literal preservation. Full Python/Chromium, `scripts/build.py --check` and complete Quality remain pending fresh exact-head GitHub Actions because the local workspace has no checkout.
+- Main Quality #45360386408 and Pages deployment #45360367251 remain the latest verified successful production runs on main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` (24-Nov-2026). This candidate is not live. Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+---
+
 ## 29 November 2026, 00:54 CET — EXPAND EXACT TRUSS SECTION-PROPERTY METADATA
 
 - Starting dev `4b569fae8973a77f147364da7bc5546d99666d3a`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 154 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 154 commits and 49 changed files, zero independent reviews.

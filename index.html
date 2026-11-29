@@ -12436,6 +12436,7 @@ function fromExcel(formula){
    if(literal)return literal;
    const n=Number(row)-1;
    if(!Number.isSafeInteger(n)||n<1||n>1000)fail('Formula references a header or unsupported row.');
+   if(colIndex(col)>=32)fail('Formula references a column outside A1:AF6000.');
    return (sheet||'')+col+anchor+n;
   });
 }

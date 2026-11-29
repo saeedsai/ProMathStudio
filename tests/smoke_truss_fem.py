@@ -1393,14 +1393,25 @@ def main():
                     assert page.locator('#export-section-properties-csv').is_visible()
                 page.evaluate('window.__sectionCsvDownload = null')
                 page.locator('#export-section-properties-csv').click()
-                section_csv = page.evaluate("""async () => ({
-                    name: window.__sectionCsvDownload?.name,
-                    text: await window.__sectionCsvDownload?.blob.text()
-                })""")
+                # Blob.text() consumes a leading UTF-8 BOM while decoding. Inspect the downloaded
+                # bytes first, then decode only the CSV payload so the file-level BOM is tested.
+                section_csv = page.evaluate("""async () => {
+                    const download = window.__sectionCsvDownload;
+                    const bytes = new Uint8Array(await download.blob.arrayBuffer());
+                    const hasUtf8Bom = bytes.length >= 3 &&
+                        bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+                    return {
+                        name: download.name,
+                        utf8Bom: Array.from(bytes.subarray(0, 3)),
+                        text: new TextDecoder('utf-8').decode(bytes.subarray(hasUtf8Bom ? 3 : 0))
+                    };
+                }""")
                 assert section_csv['name'] == 'promath-truss-section-properties-' + shape + '.csv', section_csv
+                assert section_csv['utf8Bom'] == [0xef, 0xbb, 0xbf], section_csv
                 csv_text = section_csv['text']
-                assert csv_text.startswith('\ufeff"Property","Value","Unit"\r\n'), repr(csv_text[:80])
-                assert csv_text.endswith('\r\n') and csv_text.count('\ufeff') == 1
+                assert csv_text.startswith('"Property","Value","Unit"\r\n'), repr(csv_text[:80])
+                assert '\ufeff' not in csv_text, 'only the leading file BOM is permitted'
+                assert csv_text.endswith('\r\n')
                 assert '"Shape","' in csv_text and '"Area A","' in csv_text
                 assert '"Polar area moment Jp (not a torsional constant)"' in csv_text
                 assert '"Polar radius of gyration rp"' in csv_text

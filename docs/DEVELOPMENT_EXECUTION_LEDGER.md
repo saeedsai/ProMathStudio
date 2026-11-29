@@ -1,3 +1,13 @@
+## 30 November 2026, 00:54 CET — Fix Truss section CSV BOM assertion using raw Blob bytes
+
+- Starting dev `8be02ef7790372ff4cfdcb750e825f102d9fd63b`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = 195 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 195 commits / 56 changed files; zero independent reviews.
+- Exact-head Push Quality [#46321516229](https://github.com/saeedsai/ProMathStudio/actions/runs/46321516229) and PR Quality [#46321521814](https://github.com/saeedsai/ProMathStudio/actions/runs/46321521814) both failed at Truss browser step 215. The Node Truss suite passed 122/122. The PR job log pinpoints the false BOM expectation at `tests/smoke_truss_fem.py:1402`.
+- Diagnosis: `Blob.text()` consumes a leading UTF-8 BOM during decoding, so the test was asserting on the wrong representation. The production `downloadCsv()` already prepends U+FEFF to the Blob content; the raw file was not missing its BOM.
+- Fixed the browser regression to inspect `Blob.arrayBuffer()`, assert leading bytes `EF BB BF`, decode the remaining CSV body, verify no additional U+FEFF appears, and preserve the existing header/CRLF/content/all-shape/mobile/non-mutation assertions. No production behavior was changed and no assertion was weakened.
+- Isolated Node check passed: Blob raw prefix `[239,187,191]`; Blob.text() strips the leading U+FEFF; decoding after the verified prefix preserves CRLF and CSV content.
+- Four-file atomic commit updates the browser regression, hourly plan, execution ledger and changelog together. Full local Python/Chromium suite is unavailable because the execution workspace has no repository checkout; fresh exact-head Push/PR Quality is pending.
+- PR #191 remains blocked by zero independent reviews, empty rulesets and branch-protection read HTTP 403. No merge/direct main update. Latest main Quality #45360386408 and Pages #45360367251 succeeded on unchanged main on 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 23:56 CET — Correct section CSV BOM/CRLF regression literals
 
 - Follow-up review found the Python smoke assertions used two literal backslashes, so they would compare `\\r\\n` text rather than real CRLF. Corrected the regression to assert the actual UTF-8 BOM and CRLF output; production serialization was already correct.

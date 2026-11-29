@@ -1,3 +1,25 @@
+## Latest checkpoint — 30 November 2026, 00:54 CET — REPAIR EXACT-HEAD TRUSS CSV BOM REGRESSION
+
+- Starting refs verified: dev `8be02ef7790372ff4cfdcb750e825f102d9fd63b`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = 195 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting dev head (195 commits, 56 changed files); submitted independent reviews: 0.
+- Prioritize-and-diagnose result: exact-head Push Quality [#46321516229](https://github.com/saeedsai/ProMathStudio/actions/runs/46321516229) and PR Quality [#46321521814](https://github.com/saeedsai/ProMathStudio/actions/runs/46321521814) both failed at step 215, “2D truss FEM editable browser UI, visuals, exports and 390px responsive regression.” The Truss Node suite passed 122/122; earlier workflow steps passed. The PR job log identifies the failing assertion at `tests/smoke_truss_fem.py:1402`.
+- Root cause is in the browser regression, not the exporter: `Blob.text()` performs UTF-8 decoding and consumes a leading BOM. The production CSV download already prefixes the Blob with U+FEFF. The test incorrectly expected the decoded string to retain that BOM.
+- Corrected the browser regression to inspect `Blob.arrayBuffer()`, assert the actual leading UTF-8 bytes `EF BB BF`, decode the payload after the prefix, assert no second U+FEFF exists in the CSV body, and retain the header, CRLF, row-content, all-seven-shape, mobile and non-mutation checks. No production exporter behavior or assertions were weakened.
+- Isolated Node validation reproduced the browser decoding behavior: raw Blob bytes begin `[239,187,191]`, while `Blob.text()` returns decoded text without U+FEFF. The corrected raw-byte assertion model passed. No repository checkout is mounted, so local full Python/Chromium execution is not claimed.
+- This single atomic dev commit updates the registered browser regression, living plan, execution ledger and changelog. Root `index.html` and application source are unchanged; Truss Studio is a standalone page. Fresh exact-head Push/PR Quality is required.
+- PR #191 remains blocked: zero independent reviews; rulesets are empty; branch-protection read returns HTTP 403 to the connected integration. No merge or direct main update.
+- Latest main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages deployment [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251) both succeeded on unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` on 24-Nov-2026. Current dev changes are not live.
+- Frozen historical inventory remains **166 gaps / 95 partial**; no baseline counts changed.
+
+### NEXT FIVE — 30 November 2026
+
+1. **P0 — Release PR #191 only after every governance gate is verifiable.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full diff review; identical exact PR-head Push/PR Quality green; ordinary dev-to-main PR merge; successful main Quality, Pages deployment and hosted project save/import smoke.
+2. **P1 — Complete Data Tables XLSX ZIP integrity (bundle-dependent; deferred until standalone `index.html` is retrievable).** Acceptance: stored/DEFLATE and signed/unsigned data-descriptor round-trips; end-record and per-entry disk-start checks; CRC/local-header/data-descriptor matching; overlap, traversal, duplicate-entry and expanded-size attacks rejected before state mutation; invalid workbook relationships rejected; source/standalone parity.
+3. **P1 — Complete saved-project compatibility and rollback (bundle-dependent; deferred until standalone `index.html` is retrievable).** Acceptance: v1/v2 and legacy/partial round-trips; injected failures at each restore stage; exact in-memory and accessible-localStorage rollback; explicit incomplete reporting when snapshots are unavailable; desktop/390px tests and standalone/module parity.
+4. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties for all seven shapes; L-angle principal axes; thin-wall/cavity and sub-ULP arithmetic; mixed-scale reactions/energy; mechanism rejection; Euler readiness/CSV labels; 1280px/390px browser regressions. Section-property CSV must verify the raw UTF-8 BOM bytes, CRLF and non-mutating export.
+5. **P1 — Advance the interactive Matrix Workbench foundation (bundle-dependent; defer modular edits until standalone parity is verifiable).** Acceptance: editable rectangular grids; add/subtract/multiply/transpose; determinant/inverse/rank/RREF and Ax=b; dimension mismatch, singularity, empty and ill-conditioned cases; independent numerical references; accessible desktop/mobile browser regressions.
+
+---
+
 ## Latest checkpoint — 29 November 2026, 23:56 CET — EXPORT SEVEN-SHAPE SECTION PROPERTY REPORTS
 - Post-commit test review caught over-escaped BOM/CRLF literals in the new Python browser assertions. Corrected the assertions to compare actual U+FEFF and CRLF; production CSV serialization was already emitting real CRLF.
 

@@ -1,3 +1,9 @@
+## 2026-11-30 — Verify Truss section CSV BOM in raw Blob bytes
+
+- Corrected the registered browser regression to inspect the downloaded Blob's raw `EF BB BF` prefix before decoding CSV text. The browser's `Blob.text()` API consumes the leading UTF-8 BOM, so expecting U+FEFF in its decoded string was incorrect; the production exporter already emits the BOM.
+- Retained assertions for CRLF records, CSV content, all seven shapes, L-angle principal properties, mobile visibility, overflow handling and non-mutation. This repairs the observed step-215 failures in Push #46321516229 and PR #46321521814 without weakening product checks.
+- Isolated Node Blob-byte/decoder check passed. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-29 — Correct section-property CSV BOM/CRLF browser assertions
 
 - Corrected the new Truss section CSV regression to compare the actual UTF-8 BOM and CRLF record separators rather than literal backslash sequences. Production serialization was already emitting real CRLF; no assertions were removed.

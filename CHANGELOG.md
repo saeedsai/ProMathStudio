@@ -1,3 +1,9 @@
+## 2026-11-29 — Preserve signed zero in real complex multiplication
+
+- Fixed the shared calculator kernel so multiplying two real-valued complex numbers uses the direct real product and does not subtract signed-zero imaginary cross-terms. This prevents a real `-0` from becoming `+0`.
+- Added a direct custom-function evaluator regression plus existing Data Tables nested PRODUCT/sign-parity browser coverage for native and BigInt/DataView-free paths; added a structural guard.
+- Exact-head Push Quality #46239131686 and PR Quality #46239135282 exposed the defect at browser step 85; the corrected candidate requires fresh full exact-head certification. No merge or release.
+
 ## 2026-11-29 — Report unavailable project-storage snapshots
 
 ## 29 November 2026 — Preserve negative zero through custom Data Tables functions

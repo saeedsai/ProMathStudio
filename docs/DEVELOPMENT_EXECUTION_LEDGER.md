@@ -1,3 +1,14 @@
+## 29 November 2026, 08:53 CET — FIX SIGNED ZERO IN REAL COMPLEX MULTIPLICATION
+
+- Starting dev `9b9cef77031e7541be1fabbdf8391cf8b8845580`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 166 ahead / 0 behind; exactly dev/main. Root operating contract, plan, frozen inventory, unified roadmap, engineering architecture/catalog, Quality workflow, PR #191, reviews, current Actions and latest main/Pages evidence inspected.
+- Exact-head Push Quality #46239131686 and PR Quality #46239135282 both failed at browser step 85 after structural/unit step 7 and browser steps 1–84 passed. Both logs show all four negative-zero checks false; subsequent steps skipped.
+- Root cause: the shared complex multiply used `a.re*b.re-a.im*b.im` even for real operands. Unary negation produces imaginary `-0`; subtracting the `-0` imaginary cross-product from the real `-0` turns the result into `+0`. This was upstream of the custom-function result serializer.
+- Fixed the shared inline kernel in `index.html` with a real-real fast path that returns `C(a.re*b.re)` when both imaginary parts are zero. General complex multiplication remains unchanged.
+- Added a direct `customFunctions.evaluate('NEGZERO',[1])` signed-zero assertion to the registered browser smoke and a structural unittest for the kernel fast path. Existing direct formula, nested PRODUCT, odd/even parity and native/fallback checks remain unchanged.
+- Updated `docs/DATA_TABLES.md`, plan, ledger and changelog in the same atomic commit. The top-level shared math engine is inline-only; no modular mirror. Data Tables source/bundle parity is unaffected.
+- Isolated Node reproduction: old implementation returns +0; corrected real-real multiplication returns -0. Full local Python/Chromium/build unavailable because no checkout is mounted; fresh exact-head Push/PR Quality must certify the browser and structural tests.
+- No merge: PR #191 has zero independent reviews; rulesets empty; main protection read HTTP 403. Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. Frozen inventory remains **166 gaps / 95 partial**.
+
 ## 29 November 2026, 08:24 CET — PRESERVE NEGATIVE ZERO THROUGH CUSTOM DATA TABLES FUNCTIONS
 
 - Starting dev `5e4f1094c6cc368e2d2e5f64085e42900ee54340`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 165 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (165 commits, 52 files), zero independent reviews; both branches unprotected, rulesets empty, main protection read HTTP 403.

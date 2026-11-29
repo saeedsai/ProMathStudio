@@ -2286,7 +2286,11 @@ def _ms_system(job_text):
   const C=(re,im=0)=>({re:Number(re),im:Number(im)});
   const asC=x=>typeof x==='number'?C(x):x;
   const add=(a,b)=>C(a.re+b.re,a.im+b.im),neg=a=>C(-a.re,-a.im),sub=(a,b)=>add(a,neg(b));
-  const mul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+  const mul=(a,b)=>{
+    // Real operands must not subtract a zero imaginary cross-term: -0 - (-0) becomes +0.
+    if(a.im===0&&b.im===0)return C(a.re*b.re);
+    return C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+  };
   const div=(a,b)=>{const d=b.re*b.re+b.im*b.im; if(d===0)throw Error('Division by zero is undefined.');return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
   const abs=a=>Math.hypot(a.re,a.im);
   const ln=a=>{if(a.re===0&&a.im===0)throw Error('log(0) is undefined.');return C(Math.log(abs(a)),Math.atan2(a.im===0?0:a.im,a.re))};

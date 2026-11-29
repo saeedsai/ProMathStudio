@@ -130,6 +130,14 @@ class SpreadsheetNumericHardeningTests(unittest.TestCase):
         self.assertIn("window.BigInt = undefined;", smoke)
         self.assertIn("window.DataView = undefined;", smoke)
 
+    def test_real_complex_multiplication_preserves_negative_zero(self):
+        # The shared calculator kernel must not subtract signed-zero imaginary
+        # cross-terms when both operands are real.
+        self.assertIn("if(a.im===0&&b.im===0)return C(a.re*b.re);", HTML)
+        smoke = (ROOT / "tests/smoke_sheet_numeric_hardening.py").read_text(encoding="utf-8")
+        self.assertIn("customFunction:Object.is(MathStudio.customFunctions.evaluate('NEGZERO',[1]),-0)", smoke)
+        self.assertIn('"customFunction":True', smoke)
+
     def test_standalone_parity_and_browser_gate(self):
         start = HTML.index("/* ProMathStudio Data Tables workspace.")
         end = HTML.index("</script>", start)

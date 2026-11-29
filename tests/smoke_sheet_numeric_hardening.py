@@ -92,18 +92,20 @@ def main():
               nestedPositive:nested===0&&!Object.is(nested,-0)
             };
           };
+          const customFunction = Object.is(MathStudio.customFunctions.evaluate('NEGZERO',[1]),-0);
           const native = check();
           const bigInt = window.BigInt, dataView = window.DataView;
           try {
             window.BigInt = undefined;
             window.DataView = undefined;
-            return {native, fallback:check()};
+            return {customFunction,native, fallback:check()};
           } finally {
             window.BigInt = bigInt;
             window.DataView = dataView;
           }
         }""")
         expected_zero_signs = {
+            "customFunction":True,
             "native":{"direct":True,"product":True,"evenPositive":True,"nestedPositive":True},
             "fallback":{"direct":True,"product":True,"evenPositive":True,"nestedPositive":True}
         }

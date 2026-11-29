@@ -1,3 +1,16 @@
+## 29 November 2026, 03:03 CET — RESTORE ALL ACCESSIBLE LOCALSTORAGE KEYS ON PROJECT IMPORT ROLLBACK
+
+- Starting dev `9048e1310f60ecbb2349c9a533485ba00ef24f0b`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 157 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (157 commits, 49 files), zero independent reviews; rulesets empty; branches reported unprotected; branch-protection read HTTP 403.
+- Exact-head Push Quality #46210192981 and PR Quality #46210198760 both passed 218/218 on the identical starting SHA, with zero failed or skipped steps. XLSX steps 120–122 and Truss steps 212/214/215 passed. No active exact-head CI failure.
+- The project importer previously rolled back by reapplying exported in-memory workspace state only. It did not preserve unrelated/auxiliary localStorage keys that a restore hook could mutate before throwing.
+- Added a pre-import snapshot of every accessible localStorage key/value pair. On a restore exception, the importer now attempts in-memory rollback and then reconciles storage: removes keys created during the failed attempt and restores original values for changed/deleted keys. Both rollback stages are attempted even if the first fails; incomplete rollback reports all observed rollback errors. If localStorage is inaccessible, existing in-memory rollback remains available.
+- Extended `tests/smoke_project_atomic_import.py`: it serves the standalone app at a real HTTP origin, captures the complete storage key/value set, injects Data Tables and Curve Fit restore failures after changing an existing key and adding a transient key, and asserts both workspace export and storage snapshots exactly match the pre-import state. Existing malformed v1/v2, legacy default and successful round-trip assertions remain.
+- Updated `docs/PROJECT_FORMAT.md`, `docs/HOURLY_DEVELOPMENT_PLAN.md`, this ledger and `CHANGELOG.md` in the same atomic source/test/docs commit. The changed project-import bridge is inline in standalone `index.html`; no separate modular mirror exists.
+- Local checkout absent; full Python/Chromium/build tests cannot run locally. Fresh exact-head Push and PR Quality must certify the candidate. PR #191 remains blocked by zero independent approval and no verifiable main protection. No merge or bypass.
+- Latest main Quality #45360386408 and Pages deployment #45360367251 succeeded on main SHA `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` on 24-Nov-2026; dev change is not live. Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+---
+
 ## 29 November 2026, 01:55 CET — FIX XLSX FORMULA-BOUND STATIC REGRESSION ASSERTION
 
 - Starting dev `79c3ed7ceae7f0d1a1cf6d691b832ecb38ec0e95`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 156 ahead / 0 behind; exactly dev/main. PR #191 open and synchronized, zero independent reviews; branch protections absent/unverifiable and rulesets empty.

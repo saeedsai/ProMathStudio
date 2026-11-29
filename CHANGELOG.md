@@ -1,3 +1,10 @@
+## 2026-11-29 — Restore localStorage atomically when project import fails
+
+- Project import now snapshots all accessible origin-local storage key/value pairs before applying a project. If a workspace restore fails, it reapplies the previous in-memory project and restores changed/deleted keys while removing keys created during the failed attempt.
+- Both rollback stages are attempted independently; incomplete in-memory or storage rollback is reported rather than silently claiming success. Restricted storage contexts retain the existing in-memory rollback path.
+- Expanded the registered v1/v2 project-import browser regression with real-origin localStorage snapshots and injected Data Tables/Curve Fit restore failures that mutate, remove and add keys. The test verifies exact workspace and storage restoration.
+- Implemented on dev; fresh exact-head Push/PR Quality required. Not live on main.
+
 ## 2026-11-29 — Correct XLSX formula-bound static regression
 
 - Fixed the static contract test to match the registered browser fixture's loop over AG2/XFD2 and its dynamic `fromExcel(reference)` call.

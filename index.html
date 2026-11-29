@@ -3774,6 +3774,28 @@ self.onmessage=async ({data})=>{
     else {state.active='';state.origin='editor';ui.input.value='';renderPreview();rebuildSources();store();}
     engine.notebookBridge.setEditor(typeof solver.expression==='string'?solver.expression:'');
   }
+  // Snapshot every accessible origin-local key before a multi-workspace restore.
+  // Module exports cover project data; this also protects auxiliary and future keys.
+  function snapshotProjectStorage(){
+    try{
+      const storage=window.localStorage,entries=[];
+      for(let index=0;index<storage.length;index++){
+        const key=storage.key(index);
+        if(key!==null)entries.push([key,storage.getItem(key)]);
+      }
+      return {storage,entries};
+    }catch{return null;}
+  }
+  function restoreProjectStorage(snapshot){
+    if(!snapshot)return;
+    const {storage,entries}=snapshot,original=new Map(entries),currentKeys=[];
+    for(let index=0;index<storage.length;index++){
+      const key=storage.key(index);
+      if(key!==null)currentKeys.push(key);
+    }
+    for(const key of currentKeys)if(!original.has(key))storage.removeItem(key);
+    for(const [key,value] of entries)if(storage.getItem(key)!==value)storage.setItem(key,value);
+  }
   $('hub-project-file').addEventListener('change',async e=>{
     const file=e.target.files?.[0];if(!file)return;
     try {
@@ -3781,11 +3803,16 @@ self.onmessage=async ({data})=>{
       // Validate the complete import before touching notebook, tables or storage.
       const data=window.MathStudio.projectSchema.migrate(JSON.parse(await file.text()));
       if(!confirm('Import this project? Existing saved notebook entries and calculator history will be replaced.'))return;
-      const previous=projectData();
+      const previous=projectData(),storageSnapshot=snapshotProjectStorage();
       try {applyProject(data);}
       catch(error){
+        const rollbackErrors=[];
         try {applyProject(previous);}
-        catch(rollback){throw Error('Restore failed and rollback was incomplete: '+error.message+'; '+rollback.message);}
+        catch(rollback){rollbackErrors.push(rollback.message);}
+        try {restoreProjectStorage(storageSnapshot);}
+        catch(rollback){rollbackErrors.push('localStorage: '+rollback.message);}
+        if(rollbackErrors.length)
+          throw Error('Restore failed and rollback was incomplete: '+error.message+'; '+rollbackErrors.join('; '));
         throw error;
       }
       message('Project imported. Notebook, calculator and graph settings restored.');

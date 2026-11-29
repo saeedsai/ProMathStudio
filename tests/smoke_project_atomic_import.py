@@ -1,5 +1,5 @@
 """Cross-module atomic project import: malformed v1/v2 fixtures and injected apply
-failures preserve prior Matrix, Data Tables, notebook and custom-function state."""
+failures preserve workspace state and every accessible localStorage key/value."""
 import json
 import os
 from pathlib import Path
@@ -13,6 +13,17 @@ def snapshot(page):
     data = page.evaluate("MathStudio.bridge.export()")
     data.pop("date", None)
     return data
+
+
+def storage_snapshot(page):
+    return page.evaluate("""() => {
+      const entries = [];
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key !== null) entries.push([key, localStorage.getItem(key)]);
+      }
+      return entries.sort((left, right) => left[0].localeCompare(right[0]));
+    }""")
 
 
 def upload(page, data, expect_failure):
@@ -34,7 +45,10 @@ def main():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("dialog", lambda dialog: dialog.accept())
-        page.set_content((ROOT / "index.html").read_text(encoding="utf-8"), wait_until="load")
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        page.route("http://promath.test/**", lambda route: route.fulfill(
+            status=200, content_type="text/html", body=html))
+        page.goto("http://promath.test/", wait_until="load")
 
         # Prior state: non-default Matrix draft, Data table and custom function.
         page.evaluate("""() => {
@@ -55,7 +69,10 @@ def main():
           document.querySelector('#cas-assume-real').checked = true;
           document.querySelector('#cas-assume-integer').checked = true;
         }""")
+        page.evaluate("localStorage.setItem('promath-project-rollback-probe', 'before')")
         prior = snapshot(page)
+        prior_storage = storage_snapshot(page)
+        assert ["promath-project-rollback-probe", "before"] in prior_storage
         assert prior["matrix"]["a"] == ["4", "1", "2", "3"], prior["matrix"]
         assert prior["customFunctions"][0]["name"] == "prior"
 
@@ -95,12 +112,15 @@ def main():
               const api = MathStudio[target], original = api.restoreState;
               api.restoreState = function(state) {
                 api.restoreState = original;
+                localStorage.setItem('promath-project-rollback-probe', 'mutated:' + target);
+                localStorage.setItem('promath-project-rollback-transient', target);
                 throw Error('injected ' + target + ' failure');
               };
             }""", target)
             text = upload(page, good, True)
             assert "injected " + target + " failure" in text, text
             assert snapshot(page) == prior, target
+            assert storage_snapshot(page) == prior_storage, (target, storage_snapshot(page), prior_storage)
 
         # v1 legacy project without matrix and customFunctions keys imports cleanly:
         # Matrix drafts are left as-is and functions are cleared, as before.
@@ -139,7 +159,7 @@ def main():
         assert snapshot(page) == imported
         assert not errors, errors
         browser.close()
-    print("PASS atomic v1/v2 project import: malformed fixtures, injected rollback and round trip")
+    print("PASS atomic v1/v2 project import: workspace and localStorage rollback, malformed fixtures and round trip")
 
 
 if __name__ == "__main__":

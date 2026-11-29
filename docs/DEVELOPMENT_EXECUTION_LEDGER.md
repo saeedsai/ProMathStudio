@@ -1,3 +1,13 @@
+## 29 November 2026 — SIGNED-ZERO KERNEL FIX; EXACT-HEAD QA PENDING
+
+- Current dev `c4f1c63f00cbe8af10a6ec4c8eee4bf56c40aaa2`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 168 ahead / 0 behind; exactly dev/main. PR #191 sole open PR, open/mergeable/synchronized (168 commits, 52 files), zero submitted reviews. Rulesets empty; main protection read HTTP 403.
+- Exact prior Push #46239131686 and PR #46239135282 failed at browser step 85 because shared complex multiplication lost real negative zero when subtracting signed-zero imaginary cross-products.
+- Commit 2ad357b fixes real-real multiplication in inline `index.html`; browser smoke adds a direct custom evaluator check plus the existing Data Tables nested PRODUCT/sign-parity cases for native and fallback paths.
+- Candidate 2ad357b then failed structural step 7 only because the new static unittest expected `customFunction:Object.is` rather than the browser smoke's `const customFunction = Object.is`. Commit c4f1c63 corrects that source-fragment expectation; no production or browser behavior assertion changed.
+- Isolated Node signed-zero, ordinary real-product and non-real complex-product checks passed. No local checkout, so no local full Python/Chromium/build claim.
+- Current exact-head Push #46241487187 and PR #46241491107 both target `c4f1c63f00cbe8af10a6ec4c8eee4bf56c40aaa2`; step 7 passed in both. Latest progress: 18/217 Push steps and 17/217 PR steps completed; zero failures/skips observed; full certification pending.
+- Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. No merge/deployment. Frozen inventory remains **166 gaps / 95 partial**.
+
 ## 29 November 2026 — ALIGN SIGNED-ZERO STRUCTURAL ASSERTION
 
 - Candidate dev `2ad357b42c47b32b0f712c411f516ae1d04e6710`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 167 ahead / 0 behind. Exact-head Push #46241208982 and PR #46241212796 failed at structural step 7 (623 tests, one failure, one optional skip).

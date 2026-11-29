@@ -1,3 +1,10 @@
+## 2026-11-29 — Signed-zero kernel fix and exact-head QA checkpoint
+
+- Corrected the shared complex arithmetic kernel's real-real multiplication path so signed-zero imaginary cross-terms cannot turn a real -0 into +0.
+- Added a direct custom-function evaluator browser assertion alongside direct/nested Data Tables PRODUCT sign-parity coverage on native and BigInt/DataView-free paths.
+- Follow-up commit corrected a static unittest source-fragment spelling only; browser behavior assertions remain intact.
+- Isolated Node checks passed for signed zero, ordinary real products and non-real complex multiplication. Exact-head Push #46241487187 and PR #46241491107 are running on the current dev SHA; structural step 7 passed in both, full Quality remains pending. No merge or release.
+
 ## 2026-11-29 — Align signed-zero structural regression
 
 - Corrected the new static test to match the browser smoke's actual const customFunction = Object.is(...) declaration. The previous structural assertion used an incorrect object-property spelling.

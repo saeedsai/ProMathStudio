@@ -1,3 +1,9 @@
+## 2026-11-29 — Remove duplicated XLSX import module tail
+
+- Removed a stale duplicate suffix after the complete XLSX importer IIFE. The duplicate made inline script 31 syntactically invalid even though modular/standalone parity passed.
+- Rebuilt the standalone `promath-xlsx-import` block from the corrected modular source and added a regression requiring one terminal module closure.
+- Preserved the case-insensitive and absolute Excel-column formula translation, all XLSX integrity/transaction assertions, and the existing Quality workflow gates. Fresh exact-head Push/PR Quality is required.
+
 ## 2026-11-29 — Correct XLSX import candidate after structural CI
 
 - Fixed the candidate's unterminated absolute-column return expression using a character-code check and explicit marker restoration.

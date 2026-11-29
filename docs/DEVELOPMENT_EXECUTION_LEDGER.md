@@ -1,3 +1,14 @@
+## 29 November 2026, 16:26 CET — Remove duplicated XLSX import tail after exact-head CI failure
+
+- Starting dev `2396b3c67f65f137c1dabc66af6cba0d3cb27e3d`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.
+- Exact-head Push #46278091248 and PR #46278096417 both failed at structural step 7: 630 tests, one failure, one optional skip. The sole failure was Node parsing of inline script 31 (`promath-xlsx-import`), where a stale duplicate suffix began `)?'` after a complete IIFE closure. Browser suites were skipped.
+- Confirmed the source and bundle parity test passed only because both copies contained the same malformed duplicate tail. The corrected first module prefix matched the last passing `d1b88387` source plus only the intended XLSX case-insensitive/absolute-column canonicalization.
+- Truncated `src/xlsx-import.js` at its first complete module closure; regenerated the embedded standalone module from that source. Added a direct structural test requiring one terminal closure. Existing XLSX formula, ZIP integrity and transaction tests were retained.
+- Inspected `docs/DATA_TABLES.md`: one canonical title; no rewrite needed. Updated this ledger, the living plan and changelog atomically with source/test/bundle.
+- Local checkout is absent; no full local unittest/Chromium/build command claimed. New exact-head Push/PR Quality required.
+- No merge. Branch-protection read remains HTTP 403, rulesets empty, independent reviews 0. Main SHA remains `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; frozen inventory remains 166 gaps / 95 partial.
+
+
 ## 29 November 2026, 16:00 CET — Correct first XLSX candidate structural failures
 
 - Exact-head Push Quality #46277531228 and PR Quality #46277536965 both failed at step 7. The push run reported two failures and one skipped test out of 630: malformed inline XLSX-import JavaScript and a duplicated Data Tables guide title. Browser suites did not run.

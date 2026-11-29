@@ -45,6 +45,10 @@ class XlsxImportIntegrityTests(unittest.TestCase):
         self.assertIn("MathStudio.xlsxImport.fromExcel(reference)", token_smoke)
         self.assertIn("out_of_grid_ref", SMOKE)
 
+    def test_source_has_one_terminal_module_closure(self):
+        self.assertTrue(SOURCE.rstrip().endswith("})();"))
+        self.assertEqual(SOURCE.count("\n})();"), 1)
+
     def test_standalone_import_module_matches_source(self):
         marker = '<script id="promath-xlsx-import">\n'
         start = HTML.index(marker) + len(marker)

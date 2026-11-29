@@ -10,7 +10,10 @@ for manual review. The audit and catalog status must remain separate.
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -30,6 +33,47 @@ CATALOGS = {
     "structures": "toolboxes/STRUCTURAL_ENGINEERING_TOOLBOX_FEATURE_LIST.md",
     "ai": "toolboxes/AI_MACHINE_LEARNING_TOOLBOX_FEATURE_LIST.md",
 }
+
+def write_atomic(path: Path, content: str) -> bool:
+    """Atomically publish generated text without clobbering concurrent edits."""
+    if path.is_symlink() or path.parent.is_symlink():
+        raise ValueError("Refusing to write symlinked toolbox registry")
+    try:
+        with path.open("r", encoding="utf-8", newline="") as current_file:
+            original = current_file.read()
+            mode = stat.S_IMODE(os.fstat(current_file.fileno()).st_mode)
+    except FileNotFoundError:
+        original = None
+        mode = 0o644
+    if original == content:
+        return False
+    staged = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\\n",
+            prefix=f".{path.name}-", suffix=".tmp",
+            dir=path.parent, delete=False,
+        ) as output:
+            staged = Path(output.name)
+            output.write(content)
+            output.flush()
+            os.fsync(output.fileno())
+        staged.chmod(mode)
+        if path.is_symlink() or path.parent.is_symlink():
+            raise RuntimeError("Toolbox registry path changed during write; retry")
+        try:
+            with path.open("r", encoding="utf-8", newline="") as current_file:
+                current = current_file.read()
+        except FileNotFoundError:
+            current = None
+        if current != original:
+            raise RuntimeError("Toolbox registry changed during write; retry")
+        os.replace(staged, path)
+        return True
+    finally:
+        if staged is not None:
+            staged.unlink(missing_ok=True)
+
 
 
 def normalized_title(value):
@@ -169,7 +213,7 @@ def main():
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != encoded:
             parser.error("Toolbox registry is stale; run python scripts/build_toolbox_registry.py")
     else:
-        OUTPUT.write_text(encoded, encoding="utf-8")
+        write_atomic(OUTPUT, encoded)
     print(f"Registry {'verified' if args.check else 'generated'}: "
           f"{registry['entryCount']} planning entries; "
           f"{registry['candidateAliasGroupCount']} possible title-alias groups")

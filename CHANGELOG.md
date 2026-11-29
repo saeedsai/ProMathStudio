@@ -1,3 +1,10 @@
+## 2026-11-29 — Atomically publish the planning-only toolbox registry
+
+- Replaced direct registry truncation/write with same-directory staging, flush/fsync, preserved file mode, concurrent-edit detection and atomic replacement.
+- Refuse symlinked target/parent paths; identical generated content leaves the existing file and timestamp untouched.
+- Added automated coverage for successful replacement, mode/no-op behavior, failed replacement cleanup, concurrent edits and symlink refusal.
+- This is a standalone build-tool change; the oversized standalone HTML bundle and all application modules were left unchanged. Starting exact-head Push/PR Quality passed 218/218; new candidate CI is required.
+
 ## 2026-11-29 — Signed-zero kernel fix and exact-head QA checkpoint
 
 - Corrected the shared complex arithmetic kernel's real-real multiplication path so signed-zero imaginary cross-terms cannot turn a real -0 into +0.

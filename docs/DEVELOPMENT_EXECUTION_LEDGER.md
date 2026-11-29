@@ -1,3 +1,13 @@
+## 29 November 2026, 09:57 CET — ATOMIC TOOLBOX REGISTRY PUBLICATION
+
+- Starting dev `5c730ede3db1d2aabb8f9720a98e5190f44a3652`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 open/mergeable/synchronized (169 commits, 52 files), zero reviews; exactly dev/main, both unprotected; rulesets empty and branch-protection read unavailable (403).
+- Starting exact-head Push #46241706999 and PR #46241711638 both succeeded on `5c730ede3db1d2aabb8f9720a98e5190f44a3652`, 218/218 steps, zero failures/skips.
+- Because the 1,325,406-byte standalone `index.html` could not be retrieved, followed the repository fallback and left all application modules/bundle untouched.
+- Changed `scripts/build_toolbox_registry.py` to atomically stage/fsync/preserve-mode/compare-and-replace the generated planning registry, refusing symlink targets and concurrent edits; identical output is a no-op.
+- Added `tests/test_build_toolbox_registry_atomic_write.py` with replacement, no-op, failed-replace cleanup, concurrent-edit, symlink and generator-wiring assertions. Isolated Python behavioral harness: 4/4 passed. Full repository commands are not locally available because no checkout is mounted.
+- New exact-head Push/PR Quality must certify the committed unittest; no merge or Pages deployment. Latest main Quality #45360386408 and Pages #45360367251 remain successful on `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` from 24-Nov-2026.
+- Historical inventory remains **166 gaps / 95 partial**. NEXT FIVE refreshed in the living plan.
+
 ## 29 November 2026 — SIGNED-ZERO KERNEL FIX; EXACT-HEAD QA PENDING
 
 - Current dev `c4f1c63f00cbe8af10a6ec4c8eee4bf56c40aaa2`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 168 ahead / 0 behind; exactly dev/main. PR #191 sole open PR, open/mergeable/synchronized (168 commits, 52 files), zero submitted reviews. Rulesets empty; main protection read HTTP 403.

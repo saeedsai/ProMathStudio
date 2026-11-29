@@ -22,7 +22,8 @@ def main():
           const validFunctions = [
             {name:'TWICE',params:['x'],expression:'2*x',type:'formula'},
             {name:'IDENTITY',params:['x'],expression:'x',type:'formula'},
-            {name:'BROKEN',params:['x'],expression:'x/0',type:'formula'}
+            {name:'BROKEN',params:['x'],expression:'x/0',type:'formula'},
+            {name:'NEGZERO',params:['x'],expression:'-x*0',type:'formula'}
           ];
           MathStudio.customFunctions.restore(validFunctions);
           const beforeRestore = JSON.stringify(MathStudio.customFunctions.list());
@@ -74,6 +75,39 @@ def main():
         assert formula('MEDIAN(1,3)') == 2
         assert formula('IF(1,COUNT(2,3),BROKEN(1))') == 2
         assert formula('SUM(TWICE(2),SUM(1,2))') == 7
+
+        # Custom formula results must retain negative zero when nested in aggregates.
+        # Check both the native exact-product path and the BigInt/DataView-free fallback.
+        negative_zero = page.evaluate("""() => {
+          const f = expression => MathStudio.dataTables.formula(expression, 'Data1');
+          const check = () => {
+            const direct = f('NEGZERO(1)');
+            const product = f('PRODUCT(NEGZERO(1),2)');
+            const even = f('PRODUCT(NEGZERO(1),-2)');
+            const nested = f('PRODUCT(PRODUCT(NEGZERO(1),2),-3)');
+            return {
+              direct:Object.is(direct,-0),
+              product:Object.is(product,-0),
+              evenPositive:even===0&&!Object.is(even,-0),
+              nestedPositive:nested===0&&!Object.is(nested,-0)
+            };
+          };
+          const native = check();
+          const bigInt = window.BigInt, dataView = window.DataView;
+          try {
+            window.BigInt = undefined;
+            window.DataView = undefined;
+            return {native, fallback:check()};
+          } finally {
+            window.BigInt = bigInt;
+            window.DataView = dataView;
+          }
+        }""")
+        expected_zero_signs = {
+            "native":{"direct":True,"product":True,"evenPositive":True,"nestedPositive":True},
+            "fallback":{"direct":True,"product":True,"evenPositive":True,"nestedPositive":True}
+        }
+        assert negative_zero == expected_zero_signs, negative_zero
         # Numeric arguments must not be stringified into unsupported 1e+308 notation.
         assert formula('IDENTITY(1e308)') == 1e308
         assert abs(formula('TWICE(1e-100)') - 2e-100) < 1e-110

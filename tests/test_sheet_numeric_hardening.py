@@ -117,6 +117,19 @@ class SpreadsheetNumericHardeningTests(unittest.TestCase):
         self.assertIn("return numeric(parseRaw(fn.expression),env).re", HTML)
         self.assertNotIn("const expression=name+'('+args.map(v=>String(v))", HTML)
 
+    def test_custom_function_results_preserve_negative_zero_in_nested_aggregates(self):
+        self.assertIn("return Object.is(result,-0)?'-0':String(result);", SOURCE)
+        smoke = (ROOT / "tests/smoke_sheet_numeric_hardening.py").read_text(encoding="utf-8")
+        self.assertIn("name:'NEGZERO'", smoke)
+        for expression in (
+            "NEGZERO(1)", "PRODUCT(NEGZERO(1),2)",
+            "PRODUCT(NEGZERO(1),-2)", "PRODUCT(PRODUCT(NEGZERO(1),2),-3)"
+        ):
+            self.assertIn(expression, smoke)
+        self.assertIn("fallback:check()", smoke)
+        self.assertIn("window.BigInt = undefined;", smoke)
+        self.assertIn("window.DataView = undefined;", smoke)
+
     def test_standalone_parity_and_browser_gate(self):
         start = HTML.index("/* ProMathStudio Data Tables workspace.")
         end = HTML.index("</script>", start)

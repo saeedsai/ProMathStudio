@@ -1,5 +1,11 @@
 ## 2026-11-29 — Report unavailable project-storage snapshots
 
+## 29 November 2026 — Preserve negative zero through custom Data Tables functions
+
+- Custom formula results now retain IEEE-754 `-0` when composed into nested aggregates, preserving PRODUCT sign parity.
+- Added browser regressions for direct, nested and odd/even negative-factor cases on both native and BigInt/DataView-free PRODUCT paths; synchronized standalone and modular Data Tables source.
+
+
 - Preserve localStorage enumeration/access errors when the pre-import snapshot cannot be captured; if a later workspace restore fails, report that persistent rollback is incomplete instead of silently treating the missing snapshot as success.
 - Added a real-origin browser regression for a one-shot storage enumeration SecurityError followed by an injected Data Tables restore failure, including in-memory rollback and visible incomplete-persistence diagnostics.
 - Updated the project-format contract. Exact-head Push/PR Quality for this candidate is pending; this dev-only change is not released.

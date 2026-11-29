@@ -1,3 +1,13 @@
+## 29 November 2026, 08:24 CET — PRESERVE NEGATIVE ZERO THROUGH CUSTOM DATA TABLES FUNCTIONS
+
+- Starting dev `5e4f1094c6cc368e2d2e5f64085e42900ee54340`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 165 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (165 commits, 52 files), zero independent reviews; both branches unprotected, rulesets empty, main protection read HTTP 403.
+- Starting-head Push Quality #46234619146 and PR Quality #46234623277 both passed 218/218 with zero failures/skips. These do not certify the new candidate.
+- Found that Data Tables custom-function composition used `String(result)`, which converts a valid `-0` return to `0` before an outer aggregate can preserve PRODUCT sign parity.
+- Updated `src/data-tables.js` to serialize negative zero explicitly and synchronized the exact embedded module in `index.html`. Added `NEGZERO(x)=-x*0` browser coverage for direct, nested and even/odd sign parity with both native BigInt/DataView and fallback PRODUCT paths; added the corresponding structural unittest.
+- Updated `docs/DATA_TABLES.md`, plan, ledger and changelog atomically with source/tests. Quality workflow already registers unittest discovery and `smoke_sheet_numeric_hardening.py`.
+- Isolated V8 serialization/sign-parity checks passed; pre-edit and post-edit source/standalone parity verified. Local checkout absent (`git rev-parse --show-toplevel`); full local Python/Chromium/build not claimed. New exact-head Actions pending.
+- Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` (24-Nov-2026). No merge/deployment. Frozen inventory remains **166 gaps / 95 partial**.
+
 ## 29 November 2026 — SCIENTIFIC-NOTATION PARSER FIX FOR RK45 EXACT-HEAD FAILURE
 
 - Starting dev `48940ba5f3758f39c0347d561443a7420d8477a4`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 161 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (161 commits, 51 files); zero independent reviews; branches unprotected; main protection read HTTP 403.

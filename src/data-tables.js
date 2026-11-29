@@ -871,7 +871,7 @@
         catch(error){throw Error(error?.message?.startsWith('#')?error.message:'#VALUE');}
         if(!Number.isFinite(result))throw Error('#VALUE');
         changed=true;
-        return String(result);
+        return Object.is(result,-0)?'-0':String(result);
       });
       aggregatePattern.lastIndex=0;
       if(aggregatePattern.test(expr)){

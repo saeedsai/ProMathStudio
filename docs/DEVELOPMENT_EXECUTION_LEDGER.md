@@ -1,3 +1,14 @@
+## 29 November 2026, 18:02 CET — Surface collapsed Truss self-weight density status
+
+- Starting dev 2ad26ec9002c3cb89174f5a32024efa1fc828151, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 184 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 184 commits / 55 files, zero independent reviews.
+- Exact-head Push #46285211432 and PR #46285216567 both failed at browser step 215. The 122-test Node Truss suite passed. Both failures were at tests/smoke_truss_fem.py:45.
+- Diagnosed test visibility misuse: #self-weight-summary lives inside a collapsed details element; Playwright inner_text() returns empty rendered text. The production partial subtotal was not defective. No assertions were weakened.
+- Added visible live summary status for complete density, missing-density count, and unavailable model. Updated browser regression to use text_content() for collapsed body, assert it stays closed, and verify initial 3-missing, complete and edited 1-missing states at 1280px/390px.
+- Updated Truss Studio HTML/UI, registered browser smoke, Structural Truss contract, plan, ledger and changelog in one atomic dev commit. Root index.html is not the bundle for this separate Truss Studio page.
+- No local checkout; no local Playwright claim. Fresh exact-head Push/PR Quality pending.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest verified success on unchanged main from 24-Nov-2026. No merge/deployment.
+- Release remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection GET HTTP 403. Frozen inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 16:26 CET — Remove duplicated XLSX import tail after exact-head CI failure
 
 - Starting dev `2396b3c67f65f137c1dabc66af6cba0d3cb27e3d`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.

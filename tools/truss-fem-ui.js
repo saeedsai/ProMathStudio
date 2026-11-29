@@ -504,6 +504,10 @@
       const selfWeightSummary=selfWeight.totalWeightN!==null
         ? `Complete member self-weight estimate ${fmt(selfWeight.totalWeightN/1000,5)} kN`
         : `Known member self-weight subtotal ${fmt(selfWeight.knownWeightN/1000,5)} kN; total unavailable because ${selfWeight.unknownDensityMemberCount} ${selfWeight.unknownDensityMemberCount===1?'member is':'members are'} missing density`;
+      const missingDensity=selfWeight.unknownDensityMemberCount;
+      $('self-weight-status').textContent=missingDensity===0
+        ? 'Density complete'
+        : `${missingDensity} ${missingDensity===1?'member':'members'} missing density`;
       $('self-weight-summary').textContent=selfWeightSummary+` (g = ${selfWeight.gravity} m/s²). Uniform weight is lumped to the two endpoints as vertical downward loads. Preview only; it is not included in applied joint loads or analysis.`;
       addResultRows('self-weight-members',selfWeight.memberWeights,member=>[
         member.memberId,member.weightN===null?'—':fmt(member.weightN/1000,5)]);
@@ -519,6 +523,7 @@
     } catch(error) {
       $('preview-summary').textContent='Preview unavailable: '+error.message;
       $('self-weight-summary').textContent='Self-weight preview unavailable: '+error.message;
+      $('self-weight-status').textContent='Unavailable';
       $('self-weight-members').replaceChildren();$('self-weight-loads').replaceChildren();
       $('member-material-count').textContent='Unavailable';
       const empty=el('tr',null);empty.append(el('td','Correct model inputs to see member metrics.',{colspan:14,class:'empty'}));$('member-metrics').replaceChildren(empty);

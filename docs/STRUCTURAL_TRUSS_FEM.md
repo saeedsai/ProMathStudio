@@ -1,3 +1,9 @@
+## Collapsed self-weight disclosure status
+
+The pre-solve self-weight disclosure keeps its detailed known-subtotal explanation inside the collapsible body, but the visible summary also reports the current density state. It shows **Density complete** when every member has known density, an explicit singular/plural missing-density count for partial models, and **Unavailable** when the current model cannot be previewed. This lets users recognize an incomplete estimate without opening the panel. The status is recomputed with every model edit and never treats missing density as zero.
+
+Registered Chromium coverage verifies the collapsed panel remains closed while its hidden explanation is read through DOM text content, and checks the visible status for the initial three-missing-density example, a complete model, and a one-member-missing partial model at desktop and 390px mobile widths.
+
 ## Self-weight equivalent-load CSV export
 
 The pre-solve **Export equivalent Fy loads CSV** action writes one row per joint with `Joint ID`, `Equivalent Fy (kN)`, `Preview status` and `Members missing density`. The values use kN to match the editable joint Fy inputs and shortest-round-trip binary64 text; negative zero is retained. The export recomputes from the current editable model when clicked, uses one UTF-8 BOM and CRLF records, and does not apply loads or mutate the model. If one or more member densities are unknown, every row is marked `partial-known-subtotal` and includes the missing-member count; only known-density member contributions are included. Invalid model inputs (including negative density) refuse the download rather than exporting stale or misleading loads.

@@ -41,8 +41,11 @@ def main():
             assert 'Analysis complete' in page.locator('#status').inner_text(), page.locator('#status').inner_text()
             initial_preview = page.locator('#preview-summary').inner_text()
             assert 'mass estimate unavailable · 3 members missing density' in initial_preview, initial_preview
-            initial_self_weight = page.locator('#self-weight-summary').inner_text()
+            # The detail body is intentionally collapsed; text_content reads its value without opening it.
+            initial_self_weight = page.locator('#self-weight-summary').text_content()
+            assert not page.locator('#self-weight-details').evaluate('(details) => details.open')
             assert 'total unavailable because 3 members are missing density' in initial_self_weight, initial_self_weight
+            assert page.locator('#self-weight-status').inner_text() == '3 members missing density'
             assert 'Preview only' in initial_self_weight and 'not included in applied joint loads' in initial_self_weight
             assert page.locator('#self-weight-members tr').count() == 3
             assert page.locator('#self-weight-loads tr').count() == 3
@@ -60,6 +63,7 @@ def main():
                 const reference=ProMathTrussFEM.inspectJSON(JSON.stringify(expected));
                 return {
                     summary:document.querySelector('#self-weight-summary').textContent,
+                    densityStatus:document.querySelector('#self-weight-status').textContent,
                     members:[...document.querySelectorAll('#self-weight-members tr')].map(row=>
                         [...row.cells].map(cell=>cell.textContent.trim())),
                     nodes:[...document.querySelectorAll('#self-weight-loads tr')].map(row=>
@@ -69,6 +73,7 @@ def main():
                 };
             }""")
             assert 'Complete member self-weight estimate' in self_weight_data['summary'], self_weight_data
+            assert self_weight_data['densityStatus'] == 'Density complete', self_weight_data
             assert 'Preview only' in self_weight_data['summary'], self_weight_data
             assert len(self_weight_data['members']) == 3 and all(row[1] != '—' for row in self_weight_data['members']), self_weight_data
             assert len(self_weight_data['nodes']) == 3, self_weight_data
@@ -1682,6 +1687,7 @@ def main():
 
             density_input = page.locator('#members tr').first.locator('input[data-field="density"]')
             density_input.fill('')
+            assert page.locator('#self-weight-status').inner_text() == '1 member missing density'
             page.evaluate("window.__exports=[]")
             page.get_by_role('button', name='Export equivalent Fy loads CSV').click()
             partial_text = page.evaluate("async () => await window.__exports.at(-1).blob.text()")

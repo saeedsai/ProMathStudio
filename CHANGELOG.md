@@ -1,3 +1,9 @@
+## 2026-11-29 — Surface self-weight density completeness while collapsed
+
+- Added a live density-status label to the visible Truss self-weight disclosure summary: complete, explicit missing-member count, or unavailable.
+- The detailed known-subtotal explanation remains inside the disclosure body; missing density is never interpreted as zero and the preview remains separate from applied loads.
+- Corrected the browser regression to inspect collapsed body text with DOM text content rather than rendered inner_text(), and added desktop/mobile checks for initial partial, complete and edited partial states.
+
 ## 2026-11-29 — Emit actual CRLF records in Truss self-weight CSV
 
 - Corrected the exporter’s row separator escaping so the generated CSV contains real CRLF records rather than literal backslash-r/backslash-n text.

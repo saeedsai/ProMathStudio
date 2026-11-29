@@ -33,12 +33,17 @@ class XlsxImportIntegrityTests(unittest.TestCase):
 
     def test_formula_references_are_bounded_to_supported_data_columns(self):
         self.assertIn(
-            "if(colIndex(col)>=32)fail('Formula references a column outside A1:AF6000.');",
+            "const column=col.replace(/^\\$/,'').toUpperCase();",
             SOURCE,
         )
+        self.assertIn("colIndex(column)", SOURCE)
         self.assertIn("fromExcel('AF2')", SMOKE)
         self.assertIn("for reference in ('AG2', 'XFD2'):", SMOKE)
-        self.assertIn("MathStudio.xlsxImport.fromExcel(reference)", SMOKE)
+        token_smoke = (ROOT / "tests/smoke_xlsx_formula_tokens.py").read_text(encoding="utf-8")
+        self.assertIn("'a2': 'A1'", token_smoke)
+        self.assertIn("'$b$3': '$B$2'", token_smoke)
+        self.assertIn("for reference in ('$ag2', '$XFD2'):", token_smoke)
+        self.assertIn("MathStudio.xlsxImport.fromExcel(reference)", token_smoke)
         self.assertIn("out_of_grid_ref", SMOKE)
 
     def test_standalone_import_module_matches_source(self):

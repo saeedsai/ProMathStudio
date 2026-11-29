@@ -1,3 +1,28 @@
+## Latest checkpoint — 29 November 2026, 15:59 CET — NORMALIZE CASE-INSENSITIVE XLSX FORMULA COLUMNS
+
+- Starting refs verified from GitHub: dev `d1b88387e7dd7e58fca4df5e783879fb1b9143cc`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 is open, mergeable and synchronized at the starting dev head (177 commits, 54 files), with zero submitted independent reviews. The repository has exactly two branches: dev and main.
+- Inspected root AGENTS.md, the living plan, frozen 26-Oct inventory, current XLSX importer/source tests, standalone bundle, PR/reviews, branch rules and current Actions/Pages evidence.
+- Starting exact-head Push Quality [#46266785541](https://github.com/saeedsai/ProMathStudio/actions/runs/46266785541) and PR Quality [#46266790748](https://github.com/saeedsai/ProMathStudio/actions/runs/46266790748) both passed all 218 steps on `d1b88387e7dd7e58fca4df5e783879fb1b9143cc`, with zero failures and zero skipped steps.
+- Reproduced an XLSX formula import defect: the Excel-token regex accepts case-insensitive column letters and absolute references, but the importer passed the raw token (including optional leading `$`) into a case-sensitive column-index calculation. Lowercase references such as `a2` were mis-indexed; absolute references such as `$AG2` could bypass the 32-column boundary because the dollar sign produced a negative index.
+- Fixed `fromExcel()` to remove the leading absolute-column marker for bounds checking, uppercase the column letters, enforce the existing A1:AF limit, then emit the canonical uppercase column while preserving both absolute column and row anchors. Sheet qualifiers and quoted string literals remain unchanged.
+- Added browser regressions for `a2`, `$b$3`, `Revenue!c4`, `'O''Brien'!$d$5`, mixed-case ranges, and lowercase references inside a quoted string. Added explicit rejection of `$ag2` and `$XFD2`.
+- Extended the structural integrity test to require the canonicalization guard and the new browser cases. Updated XLSX documentation. Retrieved the 1.33 MB standalone bundle through its Git blob and synchronized the embedded `promath-xlsx-import` module byte-for-byte with `src/xlsx-import.js`; no other embedded module was changed.
+- Isolated V8 execution of the production translation logic passed the new positive, quoted-sheet, string-literal, absolute-anchor and out-of-grid cases. Full Playwright and Python unittest suites are delegated to fresh exact-head GitHub Actions; no local repository checkout is mounted.
+- Latest production evidence remains Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages deployment [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251), both successful on unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` on 24-Nov-2026. Current dev changes are not deployed.
+- PR #191 is not merge-ready under the repository contract: independent reviews remain absent, both branches report unprotected, rulesets are empty, and branch-protection access remains unavailable to the integration (HTTP 403). No merge or direct main update. Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Release PR #191 only after all governance gates are verifiable.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push, force push and deletion; inspect complete diff; exact PR-head Push/PR Quality green; ordinary dev-to-main PR merge; main Quality, Pages deployment and hosted project save/import smoke verified.
+2. **P1 — Finish Data Tables XLSX integrity and formula boundaries.** Acceptance: this commit's lowercase/absolute-reference cases pass exact-head Chromium and structural tests; AF/AG/XFD and absolute-column boundary rejection; ZIP CRC/local-header/data-descriptor corruption rejection with workbook preservation; stored/DEFLATE round-trip; source/standalone parity.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 and legacy/partial round-trips; injected failure at each restore stage; exact in-memory and accessible-localStorage rollback; explicit incomplete reporting when snapshots are unavailable; desktop/390px tests and source/bundle parity.
+4. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties for all seven shapes; L-angle principal axes; thin-wall/cavity transitions; sub-ULP arithmetic; mixed-scale reactions/energy; mechanism rejection; Euler readiness/CSV labels; 1280px/390px regressions.
+5. **P0 — Advance the interactive Matrix Workbench foundation.** Acceptance: editable rectangular array grids; add/subtract/multiply/transpose; determinant/inverse/rank/RREF and Ax=b; dimension mismatch, singularity, empty and ill-conditioned cases; independent numerical references; accessible desktop/mobile browser regressions.
+
+Historical baseline remains frozen at 166 gaps / 95 partial; no counts were reduced.
+
+---
+
 ## Latest checkpoint — 29 November 2026, 13:55 CET — PRESERVE NEGATIVE ZERO IN TRUSS PREVIEW FORCE RESULTANTS
 
 - Starting refs verified from GitHub: dev `72d3052011f88691f1bda8c1a28b8d9a309f62e8`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 176 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head; submitted independent reviews: 0.

@@ -1,3 +1,10 @@
+## 2026-11-29 — Normalize case-insensitive XLSX formula references
+
+- XLSX formula import now accepts lowercase/mixed-case Excel column letters and canonicalizes them to uppercase.
+- Absolute column and row anchors are retained; absolute column references are checked against the same A1:AF grid limit, closing a bounds-check bypass such as `$AG2`.
+- Added browser regressions for lowercase, absolute, qualified and quoted-sheet references, mixed-case ranges, string-literal preservation and absolute out-of-grid rejection.
+- Extended structural XLSX import integrity checks and synchronized the embedded standalone `index.html` module with `src/xlsx-import.js`. Full exact-head Quality is required before release.
+
 ## 2026-11-29 — Preserve negative zero in Truss preview force resultants
 
 - Fixed the standalone Truss FEM compensated sum so a nonempty list consisting entirely of IEEE-754 negative zeros retains `-0` in the JSON preview’s applied-force resultants.

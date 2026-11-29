@@ -1,3 +1,14 @@
+## 29 November 2026, 15:59 CET — Normalize case-insensitive XLSX formula columns
+
+- Starting dev `d1b88387e7dd7e58fca4df5e783879fb1b9143cc`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 open/mergeable/synchronized (177 commits, 54 files), zero independent reviews; exactly dev/main.
+- Starting exact-head Push Quality #46266785541 and PR Quality #46266790748 both passed 218/218, zero failures/skips.
+- Fixed XLSX import translation: strip optional absolute-column `$` for bounds checks, uppercase case-insensitive Excel column letters, enforce A1:AF, and preserve absolute column/row markers in canonical output.
+- Added browser coverage for lowercase, absolute, qualified, quoted-sheet, mixed-range and string-literal references; added rejection of absolute out-of-grid `$ag2` and `$XFD2`. Extended the structural integrity test.
+- Retrieved the 1.33 MB `index.html` blob and synchronized only the embedded XLSX-import module with `src/xlsx-import.js`; source/bundle parity checked before commit.
+- Updated Data Tables documentation, this plan, execution ledger and changelog. Frozen 26-Oct inventory remains 166 gaps / 95 partial.
+- Isolated V8 tests of the production translation logic passed. No local checkout, so no local Playwright/unittest command claimed; exact-head Push/PR Quality must certify the commit.
+- No release: PR #191 still has zero independent reviews; both branches unprotected and rulesets empty; branch-protection read unavailable (403). Main Quality #45360386408 and Pages #45360367251 remain the latest verified success on main from 24-Nov-2026.
+
 ## 29 November 2026, 13:55 CET — Preserve negative zero in Truss preview force resultants
 
 - Starting dev `72d3052011f88691f1bda8c1a28b8d9a309f62e8`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 176 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.

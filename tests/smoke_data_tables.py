@@ -16,9 +16,9 @@ def main():
   assert page.evaluate('MathStudio.dataTables.calculate()[0][2]')==6
   assert page.evaluate('MathStudio.dataTables.formula("SUM(A1:A3)+IF(A1>2,5,0)","Data1")')==11
   product_state = {"version":1,"selected":"product","tables":[
-   {"id":"product","name":"Product","columns":["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O"],"rows":[
-    ["2","3","-4","","notes","=PRODUCT(A1:E1)","=PRODUCT(2,3,4)","=PRODUCT(SUM(A1:B1),2)","=PRODUCT(1e308,1e308,1e-308,1e-308)","=PRODUCT(1e308,1e308)","=PRODUCT(0,1e308,1e308)","","=PRODUCT(1e-200,1e-200,1e200)","=PRODUCT(-1e-308,1e-308)","=PRODUCT(3,5e-324,0.5)"],
-    ["","=PRODUCT(A3:A3)","=PRODUCT(-0,2)","=PRODUCT(1e-308,1e-308)","","","","","","","","=PRODUCT(PRODUCT(-0,2),3)","","",""]
+   {"id":"product","name":"Product","columns":["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V"],"rows":[
+    ["2","3","-4","","notes","=PRODUCT(A1:E1)","=PRODUCT(2,3,4)","=PRODUCT(SUM(A1:B1),2)","=PRODUCT(1e308,1e308,1e-308,1e-308)","=PRODUCT(1e308,1e308)","=PRODUCT(0,1e308,1e308)","","=PRODUCT(1e-200,1e-200,1e200)","=PRODUCT(-1e-308,1e-308)","=PRODUCT(3,5e-324,0.5)","=PRODUCT(0.5,5e-324)","=PRODUCT(-0.5,5e-324)","=PRODUCT(1.5,5e-324)","=PRODUCT(2.5,5e-324)","=PRODUCT(3.5,5e-324)","=PRODUCT(1.5,5e-324,1.0000000000000002,0.9999999999999998)","=PRODUCT(1.5,5e-324,1.0000000000000002,1.0000000000000002)"],
+    ["","=PRODUCT(A3:A3)","=PRODUCT(-0,2)","=PRODUCT(1e-308,1e-308)","","","","","","","","=PRODUCT(PRODUCT(-0,2),3)","","","","","","","","","",""]
    ]}
   ]}
   page.evaluate("(state) => MathStudio.dataTables.restoreState(state)", product_state)
@@ -30,6 +30,11 @@ def main():
   assert product_values[12] == 1e-200
   assert page.evaluate("Object.is(MathStudio.dataTables.calculate()[0][13],-0)") is True
   assert product_values[14] == 1e-323
+  assert product_values[15] == 0
+  assert page.evaluate("Object.is(MathStudio.dataTables.calculate()[0][15],-0)") is False
+  assert page.evaluate("Object.is(MathStudio.dataTables.calculate()[0][16],-0)") is True
+  # Exact half-way products round to even subnormals; the next fixture is just below 1.5 units.
+  assert product_values[17:22] == [1e-323,1e-323,2e-323,5e-324,1e-323]
   fallback_product_values = page.evaluate("""() => {
    const originalBigInt=window.BigInt, originalDataView=window.DataView;
    try {
@@ -38,6 +43,8 @@ def main():
     return {
      row:values[0],
      negativeUnderflow:Object.is(values[0][13],-0),
+     positiveHalfZero:Object.is(values[0][15],0)&&!Object.is(values[0][15],-0),
+     negativeHalfZero:Object.is(values[0][16],-0),
      nestedNegativeZero:Object.is(values[1][11],-0)
     };
    } finally {
@@ -49,6 +56,10 @@ def main():
   assert fallback_product_values['row'][10] == 0
   assert fallback_product_values['row'][12] == 1e-200
   assert fallback_product_values['row'][14] == 1e-323
+  assert fallback_product_values['row'][15] == 0
+  assert fallback_product_values['row'][17:22] == [1e-323,1e-323,2e-323,5e-324,1e-323]
+  assert fallback_product_values['positiveHalfZero'] is True
+  assert fallback_product_values['negativeHalfZero'] is True
   assert fallback_product_values['negativeUnderflow'] is True
   assert fallback_product_values['nestedNegativeZero'] is True
   assert page.evaluate("MathStudio.dataTables.calculate()[1][3]") == 0

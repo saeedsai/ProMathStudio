@@ -1,3 +1,10 @@
+## 2026-11-29 — Preserve low PRODUCT residual at subnormal half-way rounding
+
+- Fixed a compatibility-fallback rounding defect where adding a tiny low product residual to a 0.5 fractional high part erased the residual and promoted a value just below a subnormal tie.
+- The fallback now compares the half-way delta before adding the retained low residual, preserving round-to-nearest ties-to-even and signed-zero behavior.
+- Expanded the Data Tables browser regression across positive/negative half-min-subnormal, 1.5/2.5/3.5 ties, and values just below/above a tie; verifies both exact BigInt/DataView and compatibility fallback.
+- Updated the modular Data Tables source and standalone index.html in exact parity. Full exact-head Quality is pending.
+
 ## 2026-11-29 — Correct registry CLI test argv patch
 
 - Exact-head CI showed the new test tried to access sys on the dynamically imported builder module, which does not import it.

@@ -1,3 +1,14 @@
+## 29 November 2026, 13:03 CET — Preserve the PRODUCT low residual at subnormal half-way points
+
+- Starting dev 918524d623aa4fb8657b2441b4c54d07744bc6e2; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 175 ahead / 0 behind. Exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.
+- Starting exact-head Push Quality #46256032857 and PR Quality #46256037438 both passed 218/218 with zero failures/skips.
+- Reproduced a compatibility-fallback rounding defect: the exact product Number.MIN_VALUE × 1.5 × (1 + 2^-52) × (1 - 2^-52) is just below 1.5 minimum-subnormal units. BigInt returns one minimum subnormal; the fallback rounded its tiny low residual away when adding it to 0.5 and returned two.
+- Changed the fallback to compare the half-way delta before adding the low residual. Exact ties remain ties-to-even; just-below/above cases now select the correct neighboring subnormal.
+- Added browser coverage for positive/negative half-min-subnormal signed zero, 1.5/2.5/3.5 exact ties, and just-below/above 1.5 ties. Assertions run through both BigInt/DataView and the no-BigInt/no-DataView compatibility path.
+- Updated src/data-tables.js and the standalone index.html embedded module from the same snapshot; source/bundle parity verified. Updated Data Tables documentation, living plan, ledger and changelog.
+- Isolated V8 validation: seven explicit cases passed; 50,000 deterministic subnormal products matched the exact BigInt result. Local full Playwright is unavailable because no repository checkout exists in the execution workspace. Fresh exact-head Push/PR Quality pending.
+- Main Quality #45360386408 and Pages deployment #45360367251 remain the latest successful production evidence on unchanged main from 24-Nov-2026. Branch protection read is HTTP 403; rulesets empty; both branches unprotected. No merge/deployment. Frozen inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 12:10 CET — USE TEST MODULE ARGV FOR REGISTRY CLI FIXTURE
 
 - Exact-head Push Quality #46255856382 failed at structural step 7 after the context-manager syntax fix. The new test raised two subtest errors because it referenced BUILDER_MODULE.sys; the dynamically imported builder does not import sys. The test module already imports sys.

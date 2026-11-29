@@ -4873,10 +4873,11 @@ self.onmessage=async ({data})=>{
     const scaledHigh=hi*Math.pow(2,shift);
     const scaledLow=lo*Math.pow(2,shift);
     let whole=Math.floor(scaledHigh);
-    let fraction=(scaledHigh-whole)+scaledLow;
-    if(fraction<0){whole--;fraction+=1;}
-    else if(fraction>=1){whole++;fraction-=1;}
-    if(fraction>0.5||(fraction===0.5&&whole%2===1))whole++;
+    const fractionalHigh=scaledHigh-whole;
+    // Compare against the halfway point before adding the low product residual.
+    // Adding that residual to 0.5 can round it away and turn a near-tie into a tie.
+    const halfDelta=(fractionalHigh-0.5)+scaledLow;
+    if(halfDelta>0||(halfDelta===0&&whole%2===1))whole++;
     return sign*(whole*Number.MIN_VALUE);
   }
   // Prefer exact integer-significand accumulation and one rounding when BigInt/DataView exist.

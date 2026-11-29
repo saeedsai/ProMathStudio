@@ -1,3 +1,27 @@
+## Latest checkpoint — 29 November 2026, 13:03 CET — PRESERVE LOW PRODUCT RESIDUAL AT SUBNORMAL HALF-WAY POINTS
+
+- Starting refs: dev 918524d623aa4fb8657b2441b4c54d07744bc6e2; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 175 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting dev head; independent submitted reviews: 0.
+- Root AGENTS.md, the living plan, frozen 26-Oct inventory, Unified Master Implementation Plan, Engineering Architecture plan, current PR/review state and latest exact-head CI/Pages evidence were inspected before editing.
+- Starting exact-head Push Quality #46256032857 and PR Quality #46256037438 both passed all 218 steps on 918524d623aa4fb8657b2441b4c54d07744bc6e2, with zero failures and zero skipped steps.
+- Reproduced a real compatibility-fallback defect in stableProductScaled(): PRODUCT(5e-324,1.5,1.0000000000000002,0.9999999999999998) is exactly just below 1.5 minimum-subnormal units. The BigInt path correctly returns Number.MIN_VALUE, but the fallback first added its tiny negative low residual to 0.5; binary64 rounded that sum back to 0.5 and incorrectly promoted the result to two minimum subnormals.
+- Corrected the fallback to subtract the half-way point from the high fractional component before adding the retained low residual. This preserves the residual's sign near a tie and still rounds exact ties to even.
+- Expanded the registered Chromium Data Tables regression to cover positive/negative half-min-subnormal signed zero; exact 1.5, 2.5 and 3.5-min-subnormal ties; and just-below/just-above 1.5 tie cases. Both the native BigInt/DataView path and the compatibility fallback are asserted.
+- Updated src/data-tables.js and the embedded mathstudio-data-tables script in index.html from the same source snapshot. Source/bundle parity was checked before preparing the commit. Updated docs/DATA_TABLES.md, this plan, execution ledger and changelog.
+- Isolated V8 validation: seven explicit subnormal cases passed; a deterministic 50,000-case subnormal-product comparison between the exact BigInt path and compatibility fallback found no mismatch after the correction. Full local Playwright/repository execution is unavailable because this execution workspace has no Git checkout; exact-head GitHub Actions will provide the full browser suite.
+- New exact-head Push/PR Quality is required for the new commit. No merge or deployment attempted.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Certify Data Tables PRODUCT subnormal rounding.** Acceptance: exact positive/negative half-min-subnormal produces signed zero; 1.5/2.5/3.5 ties round to 2/2/4 units; just-below and just-above 1.5 ties round to 1/2 units; BigInt/DataView and compatibility fallback agree; source and standalone bundle parity passes; both exact-head Quality workflows complete all 218 steps with zero failures/skips.
+2. **P0 — Release PR #191 only after every governance gate is real.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push, force push and deletion; complete diff inspection; exact-head checks green; ordinary dev-to-main PR merge; successful main Quality, Pages deployment and hosted project save/import smoke.
+3. **P1 — Finish Data Tables formula and XLSX boundaries.** Acceptance: stable scientific-notation sorting, transactional reference rewrites, AF/AG/XFD formula boundaries, ZIP CRC/local-header/data-descriptor rejection with workbook preservation, and large-range aggregate tests.
+4. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 round-trips, legacy/partial states, injected restore-stage failures, exact in-memory/localStorage rollback, explicit incomplete reporting when snapshots are unavailable, desktop/390px tests and source/bundle parity.
+5. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties, L-angle principal axes, thin-wall/cavity transitions, sub-ULP arithmetic, mixed-scale reactions/energy, mechanisms, Euler readiness/CSV and 1280px/390px regressions.
+
+Historical inventory remains frozen at 166 gaps / 95 partial; no baseline counts were changed.
+
+---
+
 ## Latest checkpoint — 29 November 2026, 12:10 CET — USE TEST MODULE ARGV FOR REGISTRY CLI FIXTURE
 
 - Candidate dev f20deb5c347fdfe9958b8c9e3294d8b854cf6f0c; main remains 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 174 ahead / 0 behind. PR #191 open/mergeable/synchronized (174 commits, 54 files), zero independent reviews; exactly dev/main, both unprotected; rulesets empty.

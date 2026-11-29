@@ -1,3 +1,9 @@
+## 2026-11-29 — Correct XLSX import candidate after structural CI
+
+- Fixed the candidate's unterminated absolute-column return expression using a character-code check and explicit marker restoration.
+- Restored the Data Tables guide to one canonical copy and updated structural regressions.
+- Rebuilt the embedded standalone XLSX-import module from the corrected modular source. Full exact-head Quality and browser checks remain required.
+
 ## 2026-11-29 — Normalize case-insensitive XLSX formula references
 
 - XLSX formula import now accepts lowercase/mixed-case Excel column letters and canonicalizes them to uppercase.

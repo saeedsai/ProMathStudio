@@ -1,3 +1,12 @@
+## 29 November 2026, 16:00 CET — Correct first XLSX candidate structural failures
+
+- Exact-head Push Quality #46277531228 and PR Quality #46277536965 both failed at step 7. The push run reported two failures and one skipped test out of 630: malformed inline XLSX-import JavaScript and a duplicated Data Tables guide title. Browser suites did not run.
+- Replaced the malformed absolute-column return expression with a character-code check and String.fromCharCode(36), preserving the marker while canonicalizing the column and enforcing A1:AF.
+- Restored docs/DATA_TABLES.md from the verified parent and reapplied one documentation sentence; the guide has one title. Updated structural assertions accordingly.
+- Rebuilt the embedded XLSX import module from the corrected modular source. Existing browser regression cases remain; exact-head Chromium checks are pending.
+- One bounded local clone failed with DNS resolution for github.com; no repeated network attempt. Continue through the connected GitHub integration.
+- No merge. PR #191 remains open, no independent reviews, branch protection unverifiable; main and Pages remain on their last verified 24-Nov success. Frozen inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 15:59 CET — Normalize case-insensitive XLSX formula columns
 
 - Starting dev `d1b88387e7dd7e58fca4df5e783879fb1b9143cc`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 open/mergeable/synchronized (177 commits, 54 files), zero independent reviews; exactly dev/main.

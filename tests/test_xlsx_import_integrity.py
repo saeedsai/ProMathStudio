@@ -32,10 +32,9 @@ class XlsxImportIntegrityTests(unittest.TestCase):
         self.assertIn("python tests/smoke_xlsx_import.py", WORKFLOW)
 
     def test_formula_references_are_bounded_to_supported_data_columns(self):
-        self.assertIn(
-            "const column=col.replace(/^\\$/,'').toUpperCase();",
-            SOURCE,
-        )
+        self.assertIn("const absoluteColumn=col.charCodeAt(0)===36;", SOURCE)
+        self.assertIn("(absoluteColumn?col.slice(1):col).toUpperCase()", SOURCE)
+        self.assertIn("String.fromCharCode(36)", SOURCE)
         self.assertIn("colIndex(column)", SOURCE)
         self.assertIn("fromExcel('AF2')", SMOKE)
         self.assertIn("for reference in ('AG2', 'XFD2'):", SMOKE)

@@ -119,10 +119,10 @@ function fromExcel(formula){
    if(literal)return literal;
    const n=Number(row)-1;
    if(!Number.isSafeInteger(n)||n<1||n>1000)fail('Formula references a header or unsupported row.');
-   // Excel column references are case-insensitive; strip the absolute marker for bounds checks.
-   const column=col.replace(/^\$/,'').toUpperCase();
+   const absoluteColumn=col.charCodeAt(0)===36;
+   const column=(absoluteColumn?col.slice(1):col).toUpperCase();
    if(colIndex(column)>=32)fail('Formula references a column outside A1:AF6000.');
-   return (sheet||'')+(col.startsWith('
+   return (sheet||'')+(absoluteColumn?String.fromCharCode(36):'')+column+anchor+n;
   });
 }
 function colIndex(letters){let n=0;for(const ch of letters)n=n*26+ch.charCodeAt(0)-64;return n-1;}

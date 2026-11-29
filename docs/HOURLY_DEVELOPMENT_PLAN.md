@@ -1,4 +1,27 @@
-## Latest checkpoint — 29 November 2026, 15:59 CET — NORMALIZE CASE-INSENSITIVE XLSX FORMULA COLUMNS
+## Latest correction — 29 November 2026, 16:00 CET — FIX FIRST XLSX CANDIDATE STRUCTURAL FAILURES
+
+- Starting correction ref: dev 9c97c1e27a3bc894611bee17ad4000cfa8a05f6f; main remains 0d8ac89f7c9177806a266e56b27980c83d2c3ff5. PR #191 remains open and mergeable. Exactly dev/main.
+- Exact-head Push Quality [#46277531228](https://github.com/saeedsai/ProMathStudio/actions/runs/46277531228) and PR Quality [#46277536965](https://github.com/saeedsai/ProMathStudio/actions/runs/46277536965) both failed at step 7. Push step 7 ran 630 tests and reported two failures plus one skipped test; browser installation and browser suites were skipped.
+- Root causes were in the first candidate, not the pre-existing baseline: its return expression ended in an unterminated string in both modular and embedded XLSX-import source, and the Data Tables guide was duplicated by the documentation update. CI also showed the new XLSX structural/parity checks themselves passing.
+- Corrected the conversion logic without a dollar-string literal: detect the absolute-column marker by character code 36, strip it for uppercase column normalization and bounds checking, then restore it with String.fromCharCode(36). Rebuilt the Data Tables guide from the verified parent version and reapplied only the single case-insensitive/absolute-reference note, preserving its one-title contract.
+- Kept the browser regressions for lowercase references, absolute column/row anchors, qualified and apostrophe-quoted sheets, string-literal preservation, and absolute out-of-grid rejection. Updated the structural assertion to require the corrected character-code path.
+- Re-synchronized the embedded promath-xlsx-import script with the modular source. Full browser checks remain pending until the corrected exact-head workflows finish.
+- One bounded local Git clone attempt failed because github.com could not resolve; no retry was made. Connected GitHub operations remain the repository path.
+- No merge or main change. PR #191 still lacks independent reviews and enforceable branch protection is unverified. Latest main Quality and Pages evidence remains successful on 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Certify corrected XLSX import candidate.** Acceptance: structural unittest passes, Data Tables guide has exactly one title, every inline script parses, browser formula-token cases pass, absolute out-of-grid references are refused, source/standalone parity passes, and both exact-head Quality workflows finish green with no unexpected skips.
+2. **P0 — Release PR #191 only after all governance gates are verifiable.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push, force push and deletion; inspect complete diff; exact PR-head Push/PR Quality green; ordinary dev-to-main PR merge; main Quality, Pages deployment and hosted project save/import smoke verified.
+3. **P1 — Finish Data Tables XLSX integrity and formula boundaries.** Acceptance: ZIP CRC/local-header/data-descriptor corruption rejection with workbook preservation; stored/DEFLATE round-trip; formula boundary and transaction tests; source/standalone parity.
+4. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 and legacy/partial round-trips; injected failure at each restore stage; exact in-memory and accessible-localStorage rollback; explicit incomplete reporting when snapshots are unavailable; desktop/390px tests and source/bundle parity.
+5. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties for all seven shapes; L-angle principal axes; thin-wall/cavity transitions; sub-ULP arithmetic; mixed-scale reactions/energy; mechanism rejection; Euler readiness/CSV labels; 1280px/390px regressions.
+
+Historical baseline remains frozen at 166 gaps / 95 partial; no counts were reduced.
+
+---
+
+## Superseded candidate — 29 November 2026, 15:59 CET — XLSX formula column normalization
 
 - Starting refs verified from GitHub: dev `d1b88387e7dd7e58fca4df5e783879fb1b9143cc`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 is open, mergeable and synchronized at the starting dev head (177 commits, 54 files), with zero submitted independent reviews. The repository has exactly two branches: dev and main.
 - Inspected root AGENTS.md, the living plan, frozen 26-Oct inventory, current XLSX importer/source tests, standalone bundle, PR/reviews, branch rules and current Actions/Pages evidence.

@@ -31,6 +31,12 @@ class XlsxImportIntegrityTests(unittest.TestCase):
         self.assertIn("repack_streaming(data)", SMOKE)
         self.assertIn("python tests/smoke_xlsx_import.py", WORKFLOW)
 
+    def test_central_directory_entries_must_be_on_disk_zero(self):
+        self.assertIn("disk=u16(view,p+34)", SOURCE)
+        self.assertIn("if(disk!==0)fail('Multi-disk ZIP entries are unsupported.')", SOURCE)
+        self.assertIn("multi_disk_entry[central_entry + 34:central_entry + 36]", SMOKE)
+        self.assertIn("bytes(multi_disk_entry)", SMOKE)
+
     def test_formula_references_are_bounded_to_supported_data_columns(self):
         self.assertIn("const absoluteColumn=col.charCodeAt(0)===36;", SOURCE)
         self.assertIn("(absoluteColumn?col.slice(1):col).toUpperCase()", SOURCE)

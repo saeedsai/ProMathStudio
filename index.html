@@ -12408,8 +12408,9 @@ async function unzip(input){
  for(let i=0;i<count;i++){
   if(p+46>end||u32(view,p)!==0x02014b50)fail('Malformed ZIP central directory.');
   const flags=u16(view,p+8),method=u16(view,p+10),crc=u32(view,p+16),compressed=u32(view,p+20),plain=u32(view,p+24);
-  const nl=u16(view,p+28),extra=u16(view,p+30),comment=u16(view,p+32),local=u32(view,p+42);
+  const nl=u16(view,p+28),extra=u16(view,p+30),comment=u16(view,p+32),disk=u16(view,p+34),local=u32(view,p+42);
   if(p+46+nl+extra+comment>end||!nl)fail('Malformed ZIP directory entry.');
+  if(disk!==0)fail('Multi-disk ZIP entries are unsupported.');
   if((flags&1)||(flags&~0x0808)||![0,8].includes(method))fail('Encrypted or unsupported ZIP compression.');
   if(compressed>MAX_FILE||plain>MAX_PART||compressed===0xffffffff||plain===0xffffffff)fail('ZIP part size limit exceeded.');
   total+=plain;if(total>MAX_TOTAL)fail('Total decompressed workbook exceeds 12 MB.');

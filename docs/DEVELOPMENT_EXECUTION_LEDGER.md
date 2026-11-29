@@ -1,3 +1,13 @@
+## 29 November 2026, 18:57 CET — Reject nonzero disk-start metadata in XLSX central-directory entries
+
+- Starting dev `459f2935da3e5aeb90a2234464a28dc646688e33`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 185 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 185 commits / 55 files, zero independent reviews.
+- Both exact-head Push Quality #46288591776 and PR Quality #46288596537 passed 218/218 with zero failures/skips. The latest Truss self-weight browser regressions are therefore certified on the starting head.
+- Found that XLSX ZIP end-of-central-directory multi-disk fields were checked but each central-directory entry's disk-number-start field (+34) was ignored. Added explicit rejection of nonzero values before decompression.
+- Added a malicious ZIP fixture mutating a valid entry's disk-start field to 1, asserting import rejection and exact preservation of the prior workbook. Added a structural regression, synchronized the embedded standalone importer with the modular source, and documented the single-disk rule.
+- Isolated Python fixture check confirmed a normal ZIP entry starts on disk 0 and the mutation changes only the central entry's disk-start field to 1. No local checkout is mounted; full unittest/Chromium execution remains pending on new exact-head Actions.
+- Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. PR #191 remains open; zero independent reviews, both branches unprotected, rulesets empty, branch-protection GET 403. The integration exposes no branch-protection write action; no merge/direct main update.
+- Frozen historical inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 18:02 CET — Surface collapsed Truss self-weight density status
 
 - Starting dev 2ad26ec9002c3cb89174f5a32024efa1fc828151, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 184 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 184 commits / 55 files, zero independent reviews.

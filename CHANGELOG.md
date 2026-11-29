@@ -1,3 +1,9 @@
+## 2026-11-29 — Reject nonzero ZIP central-directory disk starts
+
+- The offline XLSX importer now rejects a central-directory entry whose disk-number-start field is nonzero, consistently enforcing the single-disk archive policy already applied to the end record.
+- Added a malicious-archive browser regression that mutates the central-directory disk-start field and verifies rejection without changing the existing workbook; added structural coverage and kept standalone/source importer parity.
+- The prior exact-head Push and PR Quality workflows passed 218/218. Full validation of this new candidate is pending fresh exact-head Actions.
+
 ## 2026-11-29 — Surface self-weight density completeness while collapsed
 
 - Added a live density-status label to the visible Truss self-weight disclosure summary: complete, explicit missing-member count, or unavailable.

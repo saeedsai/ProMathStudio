@@ -114,6 +114,10 @@ def main():
         central = bomb.find(b'PK\x01\x02')
         assert central > 0
         bomb[central+24:central+28] = (6000000).to_bytes(4, 'little')
+        multi_disk_entry = bytearray(data)
+        central_entry = multi_disk_entry.find(b'PK\\x01\\x02')
+        assert central_entry >= 0
+        multi_disk_entry[central_entry + 34:central_entry + 36] = (1).to_bytes(2, 'little')
         # Without ZIP data-descriptor flag bit 3, local metadata must match the central directory.
         local = data.find(bytes((0x50, 0x4b, 0x03, 0x04)))
         assert local >= 0
@@ -124,6 +128,7 @@ def main():
         local_uncompressed_size = bytearray(data)
         local_uncompressed_size[local + 22] ^= 1
         bad = [corrupted, duplicate, external, header_ref, out_of_grid_ref, bytes(bomb),
+               bytes(multi_disk_entry),
                bytes(local_crc), bytes(local_compressed_size),
                bytes(local_uncompressed_size), bytes(bad_descriptor_crc),
                bytes(bad_descriptor_compressed), bytes(bad_descriptor_plain),

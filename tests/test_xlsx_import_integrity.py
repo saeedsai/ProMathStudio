@@ -37,8 +37,8 @@ class XlsxImportIntegrityTests(unittest.TestCase):
             SOURCE,
         )
         self.assertIn("fromExcel('AF2')", SMOKE)
-        self.assertIn("fromExcel('AG2')", SMOKE)
-        self.assertIn("fromExcel('XFD2')", SMOKE)
+        self.assertIn("for reference in ('AG2', 'XFD2'):", SMOKE)
+        self.assertIn("MathStudio.xlsxImport.fromExcel(reference)", SMOKE)
         self.assertIn("out_of_grid_ref", SMOKE)
 
     def test_standalone_import_module_matches_source(self):

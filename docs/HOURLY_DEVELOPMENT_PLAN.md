@@ -1,3 +1,21 @@
+## Follow-up checkpoint — 29 November 2026, 01:55 CET — REPAIR XLSX REGRESSION ASSERTION
+
+- Starting dev `79c3ed7ceae7f0d1a1cf6d691b832ecb38ec0e95`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; dev was 156 ahead / 0 behind. The branch list still contains exactly dev and main; both are reported unprotected. PR #191 is open, synchronized and mergeable; independent reviews remain zero.
+- Fresh exact-head Push Quality [#46209998672](https://github.com/saeedsai/ProMathStudio/actions/runs/46209998672) and PR Quality [#46210000521](https://github.com/saeedsai/ProMathStudio/actions/runs/46210000521) both failed at step 7, “Structural tests and embedded Python compile check”. The job log reports 618 tests, one failure and one skip. The sole failure is the new static test expecting literal `fromExcel('AG2')`; the browser fixture correctly loops over `('AG2', 'XFD2')` and calls `fromExcel(reference)`. The source/bundle parity test passed. Browser steps 8–217, including XLSX and Truss browser checks, were skipped because step 7 failed.
+- Corrected only the static assertion to match the actual loop and dynamic call. This does not weaken the regression: the browser test still exercises both AG2 and XFD2 rejection, valid AF boundaries, quoted-literal preservation, and an out-of-grid workbook that must leave the existing workbook state unchanged. No production source changed in this follow-up.
+- The previous commit `79c3ed7ceae7f0d1a1cf6d691b832ecb38ec0e95` already contains the production guard, source/bundle synchronization, browser regression, Data Tables documentation, and first checkpoint. This follow-up is one atomic four-file test/plan/ledger/changelog commit on existing dev. Fresh exact-head Push and PR Quality must certify the corrected candidate.
+- Historical inventory remains frozen at **166 gaps / 95 partial**.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Certify and release PR #191 only after every governance gate is real.** Acceptance: Push and PR Quality green on the identical latest dev SHA, 218/218 with zero failures/skips; independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full PR diff inspection; ordinary PR merge; successful main Quality, Pages deployment and hosted save/import smoke. Current blockers: zero independent approvals and no verifiable main protection; do not merge.
+2. **P1 — Finish Data Tables numeric/XLSX integrity.** Acceptance: exact-head browser verification of AF/AG/XFD formula-reference boundaries and transactional workbook preservation; BigInt/DataView-disabled PRODUCT single-rounding; compensated SUM/AVERAGE cancellation and subnormal residuals; 132,000-cell MIN/MAX; ZIP CRC/local-header/data-descriptor corruption rejection.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 workspace round-trips, absent/null/empty/partial solver state, valid assumptions/selectors, failure injection after each restore stage, full in-memory/localStorage rollback, desktop/390px tests and exact source/bundle parity.
+4. **P1 — Finish the seven-shape Truss FEM reference/UI matrix.** Acceptance: independent Decimal area, centroid, Ixx/Iyy, Jp, rp, signed Sx/Sy and rx/ry references for all seven shapes; L-angle principal r1/r2, signed c1/c2 and S1/S2; thin-wall/cavity transitions; sub-ULP arithmetic; mixed-scale reactions/energy; mechanisms; Euler readiness/CSV labels; 1280px/390px regressions.
+5. **P1 — Harden adaptive RK45 difficult-workload boundaries.** Acceptance: recoverable/unrecoverable overflow retries; forward/backward ULP monotonicity; subnormal intervals/underflow; attempt exhaustion; endpoint snapping; accepted/rejected-step diagnostics; stale table/graph export invalidation and desktop/390px recovery.
+
+---
+
 ## Checkpoint — 29 November 2026, 01:55 CET
 
 - Starting refs verified directly from GitHub: dev `28ad6123196626f136133c8bf48807d3217b7d2e`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; dev is 155 ahead / 0 behind. The branch list contains exactly `dev` and `main`, both currently reported unprotected. PR #191 is open, mergeable and synchronized at the starting head (155 commits, 49 changed files); submitted independent reviews: 0. Repository rulesets are empty; main branch-protection read returns HTTP 403 to the integration.

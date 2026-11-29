@@ -1,3 +1,9 @@
+## 2026-11-29 — Correct XLSX formula-bound static regression
+
+- Fixed the static contract test to match the registered browser fixture's loop over AG2/XFD2 and its dynamic `fromExcel(reference)` call.
+- Kept the direct browser rejection checks, valid AF boundary, quoted-literal case and transactional out-of-grid workbook regression intact. No production code or test behavior was weakened.
+- Fresh exact-head Push/PR Quality is required; this correction is on dev and not live on main.
+
 ## 2026-11-29 — Reject XLSX formula references outside the Data Tables grid
 
 - XLSX formula translation now rejects cell references beyond column AF, matching the supported 32-column A1:AF6000 Data Tables grid after Excel's header-row offset. Valid AF references remain supported; AG/XFD references are rejected before workbook replacement instead of importing formulas that later evaluate as #REF!.

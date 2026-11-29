@@ -1,3 +1,14 @@
+## 29 November 2026, 01:55 CET — FIX XLSX FORMULA-BOUND STATIC REGRESSION ASSERTION
+
+- Starting dev `79c3ed7ceae7f0d1a1cf6d691b832ecb38ec0e95`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 156 ahead / 0 behind; exactly dev/main. PR #191 open and synchronized, zero independent reviews; branch protections absent/unverifiable and rulesets empty.
+- Exact-head Push #46209998672 and PR #46210000521 both failed at step 7. The log shows 618 tests, one failure and one skip. The sole failure was a static assertion looking for `fromExcel('AG2')`, while the registered browser regression intentionally iterates over `('AG2', 'XFD2')` and invokes `fromExcel(reference)`. The standalone source/bundle parity test passed; all browser steps were skipped after the structural gate failed.
+- Corrected the static test to assert the loop values and the dynamic `fromExcel(reference)` call. The actual browser assertions for both out-of-grid references, the valid AF boundary, quoted literal and workbook rollback remain unchanged. No production source or numerical assertions were weakened.
+- Updated the living plan, execution ledger and changelog in the same atomic four-file Git tree/commit as the test correction. The XLSX production fix and synchronized `index.html` remain in parent `79c3ed7ceae7f0d1a1cf6d691b832ecb38ec0e95`.
+- Fresh exact-head Push/PR Quality is pending for the corrected candidate. No local checkout is available; GitHub Actions remains the full Python/Chromium/build certification path. No merge or main update.
+- Historical inventory remains **166 gaps / 95 partial**, unchanged.
+
+---
+
 ## 29 November 2026, 01:55 CET — REJECT XLSX FORMULAS OUTSIDE THE DATA TABLES GRID
 
 - Starting dev `28ad6123196626f136133c8bf48807d3217b7d2e`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare before this change: 155 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 155 commits / 49 files, zero independent reviews. Branches report unprotected; rulesets empty; branch-protection read 403.

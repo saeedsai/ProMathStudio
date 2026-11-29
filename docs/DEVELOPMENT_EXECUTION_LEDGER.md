@@ -1,3 +1,12 @@
+## 29 November 2026 — SCIENTIFIC-NOTATION PARSER FIX FOR RK45 EXACT-HEAD FAILURE
+
+- Starting dev `48940ba5f3758f39c0347d561443a7420d8477a4`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 161 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (161 commits, 51 files); zero independent reviews; branches unprotected; main protection read HTTP 403.
+- Exact-head Push #46219152868 and PR #46219156788 both failed on `48940ba5f3758f39c0347d561443a7420d8477a4` at browser step 126. Step 7, project rollback 105 and XLSX 120–122 passed; subsequent checks were skipped.
+- Inspected both job logs and reproduced the root cause from the actual tokenizer: `1e-12` was split into number 1, Euler symbol e, minus and number 12, evaluating as (e-12), not (10^{-12}). The RK45 solver then encountered its legitimate state bound. The remaining-span step-growth clamp is retained; isolated constant-derivative solver tests pass.
+- Updated standalone `index.html` tokenizer for signed/unsigned scientific exponents; added Node tokenizer tests and browser numeric/overflow + forward/backward RK45 wide-span assertions. Bare `2e` remains implicit multiplication; non-finite exponent overflow is rejected.
+- Updated numerical guide, plan, ledger and changelog atomically with source/tests. Isolated V8 checks are recorded in the run report; no local repository checkout, so no full Python/Chromium/build claim. Fresh exact-head Actions pending.
+- Latest main Quality #45360386408 and Pages #45360367251 succeeded on `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` (24-Nov-2026); no newer main deployment. Live Pages fetch unavailable; dev work not live. Historical inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026 — CURRENT RK45 EXACT-HEAD CHECKPOINT
 
 - Starting dev `114fb7c3a1d96fe0e18aa50fd6698dd7b7c7a5b5`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 160 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (160 commits, 51 files); zero independent reviews; branch-protection read HTTP 403.

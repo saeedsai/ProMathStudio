@@ -1,3 +1,9 @@
+## 2026-11-29 — Scientific-notation literals and RK45 workload recovery
+
+- Fixed the shared standalone expression tokenizer so `1e-12`, `1.25E+3` and `.5e2` are parsed as numeric literals rather than being split around Euler's constant. Bare `2e` retains implicit multiplication; overflowing exponent literals remain rejected.
+- Added a Node tokenizer regression and expanded the Chromium RK45 workload smoke with numeric-value, overflow, forward/backward 2e12 interval, export and responsive assertions.
+- Diagnosed exact-head Push/PR failure #46219152868/#46219156788: step 126 was exercising the parser gap, not exposing a new RK45 solver defect. Fresh exact-head certification is pending; no main merge or Pages deployment.
+
 ## 2026-11-29 — RK45 exact-head follow-up status
 
 - Recorded the first candidate's test-message mismatch and the test-only correction in `114fb7c3`; numerical and browser assertions were preserved.

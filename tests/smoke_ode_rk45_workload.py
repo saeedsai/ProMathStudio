@@ -36,6 +36,23 @@ def main():
         assert page.locator("#ode-to-table").is_enabled()
         assert page.locator("#ode-to-graph").is_enabled()
 
+        # Scientific notation is a numeric literal, while a bare e remains Euler's constant.
+        scientific = page.evaluate("""() => ({
+            tiny: MathStudio.advanced.numeric('1e-12').re,
+            positive: MathStudio.advanced.numeric('1.25E+3').re,
+            leading: MathStudio.advanced.numeric('.5e2').re,
+            eulerProduct: MathStudio.advanced.numeric('2e').re
+        })""")
+        assert scientific["tiny"] == 1e-12, scientific
+        assert scientific["positive"] == 1250, scientific
+        assert scientific["leading"] == 50, scientific
+        assert abs(scientific["eulerProduct"] - 2 * math.e) < 1e-12, scientific
+        overflow_rejected = page.evaluate("""() => {
+            try { MathStudio.advanced.numeric('1e9999'); return false; }
+            catch (error) { return /numeric limits/i.test(error.message); }
+        }""")
+        assert overflow_rejected
+
         # The individually bounded endpoints permit a 2e12-wide interval.
         # Adaptive growth must clamp to the remaining span, not reject a valid
         # trial step merely because the un-clamped grown step exceeds 1e12.

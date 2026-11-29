@@ -16,6 +16,27 @@ class RK45WorkloadTests(unittest.TestCase):
         self.assertEqual(source, embedded)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required")
+    def test_scientific_notation_tokens_and_euler_implicit_product(self):
+        js = r"""
+const fs=require('fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const start=html.indexOf('  function tokenize(source){');
+const end=html.indexOf('  class MathParser',start);
+assert(start>=0 && end>start);
+const tokenize=new Function(html.slice(start,end)+';return tokenize;')();
+const values=expression=>tokenize(expression).slice(0,-1).map(t=>[t.type,t.value]);
+assert.deepEqual(values('1e-12'),[['number','1e-12']]);
+assert.deepEqual(values('1.25E+3'),[['number','1.25E+3']]);
+assert.deepEqual(values('.5e2'),[['number','.5e2']]);
+assert.deepEqual(values('2e'),[['number','2'],['word','e']]);
+console.log('PASS scientific-notation tokenization and Euler implicit multiplication');
+"""
+        result = subprocess.run(["node", "-e", js], cwd=ROOT,
+                                capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS scientific-notation tokenization", result.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js required")
     def test_forward_backward_rejections_and_recovery(self):
         js = r"""
 const fs=require('fs'),assert=require('assert');

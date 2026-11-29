@@ -2,6 +2,12 @@
 
 This release extends the existing symbolic solver; **numerical algorithms approximate solutions under explicitly supplied conditions**. They do not prove that all solutions have been found and are not universal PDE solvers.
 
+## Scientific-notation literals in mathematical expressions
+
+The shared offline expression parser accepts decimal literals in scientific notation, including `1e-12`, `1.25E+3` and `.5e2`. The exponent marker is consumed only when at least one exponent digit follows, so a bare `2e` continues to mean twice Euler's constant through implicit multiplication. Exponents that overflow binary64 are rejected by the existing finite-result guard. This matters for small ODE derivatives: without exponent-aware tokenization, `1e-12` was read as `1*e-12`, not as a small positive derivative.
+
+The parser regression is covered by `tests/test_ode_rk45_workload.py`; the real-browser evaluation and wide-interval RK45 integration are covered by `tests/smoke_ode_rk45_workload.py`.
+
 ## Nonlinear real roots
 
 Open **Symbolic Solver → Numerical methods / PDE**. Select **Real nonlinear roots** and enter an equation such as `sin(x)-x/2=0`, variable `x`, and an interval such as `-4` to `4`. The solver combines bracketed bisection with local Newton searches to catch some even-multiplicity roots. It returns real solutions found in the interval, not arbitrary complex roots or certified enumeration. The method can miss roots near poles, oscillatory behavior or beyond its sampling resolution.

@@ -319,3 +319,16 @@
 - Isolated path-containment harness: 4/4 cases passed. Full local repository tests/browser suite unavailable because no checkout is mounted. Fresh exact-head Push/PR Quality is required for this candidate.
 - PR #191 remains open; independent reviews 0, rulesets empty, branch-protection read HTTP 403. No merge/direct main update. Main Quality and Pages last succeeded on unchanged main 0d8ac89f on 24-Nov-2026.
 
+
+
+## 29 November 2026, 23:00 CET — CLOSE TOOLBOX FILE SYMLINK-SWAP RACE
+
+- Starting dev `268c58c4b91d712624e61fc05c9b31afe091fe0e`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 191 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (191 commits, 56 changed files), zero independent reviews.
+- Inspected root AGENTS, current plan, frozen 26-Oct inventory, unified roadmap, current branch refs, PR/reviews, exact-head Actions and latest main/Pages evidence. Bounded local checkout probe confirmed `/workspace/ProMathStudio` is absent; switched to GitHub integration without repeated DNS retries.
+- Current exact-head Push Quality #46309957089 and PR Quality #46309960810 both passed all 218 steps on `268c58c4b91d712624e61fc05c9b31afe091fe0e`, with zero failures and zero skipped steps.
+- Hardened `scripts/build_toolbox_registry.py::read_regular_text` for platforms without `O_NOFOLLOW`: after opening, re-check all path components for symlinks and compare final-path `lstat` device/inode to the opened descriptor before reading. This closes final-file and ancestor-directory symlink swap races that descriptor regular-file validation alone does not close.
+- Added two tests in `tests/test_build_toolbox_registry_atomic_write.py`, simulating `O_NOFOLLOW=0` and swapping the final file or ancestor directory to an external symlink during `os.open`. Both require rejection and preserve external content.
+- Isolated Python harness passed regular CRLF preservation, FIFO rejection, direct-file swap and ancestor-directory swap. Full repository suite is pending fresh exact-head Actions; no local unittest/browser pass is claimed.
+- Five-file atomic dev commit includes source, tests, living plan, ledger and changelog. No app bundle edit is required.
+- PR #191 remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. No merge/direct main update.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest successful production evidence on unchanged main from 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial, unchanged.

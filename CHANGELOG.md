@@ -1,3 +1,9 @@
+## 2026-11-29 — Reject toolbox catalog symlink-swap races on platforms without O_NOFOLLOW
+
+- The shared regular-file reader now re-checks every path component after opening and compares a no-follow final-path `lstat` with the opened descriptor before reading. This closes final-file and ancestor-directory symlink replacement races when `O_NOFOLLOW` is unavailable.
+- Added direct-file and ancestor-directory race regressions that simulate the missing flag and verify external content is not read. Existing FIFO, path-containment, symlink, atomic-write and mode-preservation checks remain.
+- Isolated Python harness passed the race, regular-CRLF and FIFO cases. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-29 — Reject non-regular toolbox catalog and registry files
 
 - Added a shared nonblocking, no-follow regular-file reader for catalog parsing, atomic registry comparisons and `--check`; FIFO, directory and other non-regular inputs are refused rather than blocking the build.

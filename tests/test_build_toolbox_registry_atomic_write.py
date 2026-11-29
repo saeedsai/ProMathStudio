@@ -187,6 +187,63 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
             self.assertIn("non-regular toolbox registry path", parser_error.call_args.args[1])
             self.assertTrue(stat.S_ISFIFO(target.lstat().st_mode))
 
+    @unittest.skipUnless(hasattr(os, "symlink"), "symlink creation is unavailable")
+    def test_read_rejects_file_symlink_swap_when_nofollow_is_unavailable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            target = root / "catalog.md"
+            external = root / "outside.md"
+            target.write_text("inside\\n", encoding="utf-8")
+            external.write_text("external\\n", encoding="utf-8")
+            real_open = BUILDER_MODULE.os.open
+
+            def swap_before_open(candidate, flags, *args, **kwargs):
+                if Path(candidate) == target:
+                    target.unlink()
+                    target.symlink_to(external)
+                return real_open(candidate, flags, *args, **kwargs)
+
+            with patch.object(BUILDER_MODULE.os, "O_NOFOLLOW", 0, create=True):
+                with patch.object(BUILDER_MODULE.os, "open", side_effect=swap_before_open):
+                    with self.assertRaisesRegex(
+                        ValueError, "Refusing to read symlinked toolbox catalog path"
+                    ):
+                        BUILDER_MODULE.read_regular_text(target, purpose="toolbox catalog")
+
+            self.assertTrue(target.is_symlink())
+            self.assertEqual(external.read_text(encoding="utf-8"), "external\\n")
+
+    @unittest.skipUnless(hasattr(os, "symlink"), "symlink creation is unavailable")
+    def test_read_rejects_ancestor_symlink_swap_when_nofollow_is_unavailable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            alias = root / "alias"
+            alias.mkdir()
+            target = alias / "catalog.md"
+            target.write_text("inside\\n", encoding="utf-8")
+            external_dir = root / "outside"
+            external_dir.mkdir()
+            external = external_dir / "catalog.md"
+            external.write_text("external\\n", encoding="utf-8")
+            real_open = BUILDER_MODULE.os.open
+
+            def swap_before_open(candidate, flags, *args, **kwargs):
+                if Path(candidate) == target:
+                    target.unlink()
+                    alias.rmdir()
+                    alias.symlink_to(external_dir, target_is_directory=True)
+                return real_open(candidate, flags, *args, **kwargs)
+
+            with patch.object(BUILDER_MODULE.os, "O_NOFOLLOW", 0, create=True):
+                with patch.object(BUILDER_MODULE.os, "open", side_effect=swap_before_open):
+                    with self.assertRaisesRegex(
+                        ValueError, "Refusing to read symlinked toolbox catalog path"
+                    ):
+                        BUILDER_MODULE.read_regular_text(target, purpose="toolbox catalog")
+
+            self.assertTrue(alias.is_symlink())
+            self.assertEqual(external.read_text(encoding="utf-8"), "external\\n")
+
     def test_generator_uses_atomic_writer_instead_of_direct_write(self):
         source = BUILDER.read_text(encoding="utf-8")
         self.assertIn("write_atomic(OUTPUT, encoded)", source)

@@ -49,7 +49,7 @@ def has_symlink_component(path: Path) -> bool:
 
 
 def read_regular_text(path: Path, *, purpose: str, newline=None):
-    """Read only regular files, without blocking on FIFOs or following final symlinks."""
+    """Read regular files without blocking on FIFOs or racing symlink components."""
     flags = (
         os.O_RDONLY
         | getattr(os, "O_NONBLOCK", 0)
@@ -61,6 +61,21 @@ def read_regular_text(path: Path, *, purpose: str, newline=None):
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
             raise ValueError(f"Refusing to read non-regular {purpose} path")
+        # O_NOFOLLOW is unavailable on some platforms. Re-check every path
+        # component after open, then prove the final path still names this FD.
+        if has_symlink_component(path):
+            raise ValueError(f"Refusing to read symlinked {purpose} path")
+        try:
+            path_info = os.lstat(path)
+        except FileNotFoundError as exc:
+            raise ValueError(
+                f"Refusing to read {purpose} path changed while opening"
+            ) from exc
+        if (
+            not stat.S_ISREG(path_info.st_mode)
+            or (path_info.st_dev, path_info.st_ino) != (info.st_dev, info.st_ino)
+        ):
+            raise ValueError(f"Refusing to read {purpose} path changed while opening")
         stream = os.fdopen(fd, "r", encoding="utf-8", newline=newline)
         fd = None
         with stream:

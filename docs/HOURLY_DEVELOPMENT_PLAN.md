@@ -1,3 +1,26 @@
+## Latest checkpoint — 29 November 2026, 23:00 CET — CLOSE TOOLBOX FILE SYMLINK-SWAP RACE
+
+- Starting refs verified before editing: dev `268c58c4b91d712624e61fc05c9b31afe091fe0e`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare reports 191 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at dev (191 commits, 56 changed files); submitted independent reviews: 0.
+- Exact-head Push Quality [#46309957089](https://github.com/saeedsai/ProMathStudio/actions/runs/46309957089) and PR Quality [#46309960810](https://github.com/saeedsai/ProMathStudio/actions/runs/46309960810) both completed successfully on `268c58c4b91d712624e61fc05c9b31afe091fe0e`; each ran all 218 steps with zero failures and zero skipped steps. This certifies the prior FIFO, docs-root containment and symlink protections.
+- A bounded portability review found that `read_regular_text()` relies on `O_NOFOLLOW` where available. On platforms without that flag, an attacker could replace the final catalog/registry file or an ancestor directory with a symlink between earlier path checks and `os.open()`; descriptor-level `fstat` alone would accept the external regular-file target.
+- Hardened the shared reader to re-check every path component after opening and compare a no-follow `lstat` of the final path against the opened descriptor's device/inode before reading. This rejects direct and ancestor symlink swaps, disappearance and replacement races while retaining nonblocking FIFO rejection, newline behavior and file-mode reporting.
+- Added two automated regressions that simulate `O_NOFOLLOW=0` and swap either the final file or its parent directory to a symlink inside the `os.open` boundary. Both require rejection and verify external bytes remain unchanged.
+- Isolated Python harness passed regular CRLF preservation, FIFO rejection, direct-file symlink swap rejection and ancestor-directory symlink swap rejection. Full repository unittest/browser suite cannot run locally because `/workspace/ProMathStudio` is absent; fresh exact-head GitHub Actions will provide full validation.
+- This is a standalone Python build-tool fix. No modular app source, standalone `index.html`, generated registry or historical inventory was changed.
+- PR #191 remains blocked: zero independent reviews, both branches report unprotected, rulesets are empty, and branch-protection read returns HTTP 403 to the connected integration. No merge or direct main update.
+- Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages deployment [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251) remain the latest successful production evidence, on unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` from 24-Nov-2026. Current dev work is not live.
+- Frozen historical inventory remains **166 gaps / 95 partial**; no baseline counts changed.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Release PR #191 only after every governance gate is verifiable.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full diff review; identical exact PR-head Push/PR Quality green; ordinary dev-to-main PR merge; successful main Quality, Pages deployment and hosted project save/import smoke.
+2. **P1 — Complete Data Tables XLSX integrity.** Acceptance: stored/DEFLATE and signed/unsigned data-descriptor round-trips; end-record and per-entry disk-start checks; CRC/local-header/data-descriptor matching; overlap, traversal, duplicate-entry and expanded-size attacks rejected before state mutation; invalid workbook relationships rejected; source/standalone parity.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 and legacy/partial round-trips; injected failures at each restore stage; exact in-memory and accessible-localStorage rollback; explicit incomplete reporting when snapshots are unavailable; desktop/390px tests and standalone/module parity.
+4. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties for all seven shapes; L-angle principal axes; thin-wall/cavity and sub-ULP arithmetic; mixed-scale reactions/energy; mechanism rejection; Euler readiness/CSV labels; 1280px/390px regressions.
+5. **P1 — Advance the interactive Matrix Workbench foundation.** Acceptance: editable rectangular grids; add/subtract/multiply/transpose; determinant/inverse/rank/RREF and Ax=b; dimension mismatch, singularity, empty and ill-conditioned cases; independent numerical references; accessible desktop/mobile browser regressions.
+
+---
+
 ## Latest checkpoint — 29 November 2026, 21:59 CET — REJECT NON-REGULAR TOOLBOX FILE INPUTS
 
 - Starting refs verified before editing: dev `11861c15069fafa4345b53b86897694af0bc17f7`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev = 190 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head (190 commits, 56 changed files); submitted independent reviews: 0.

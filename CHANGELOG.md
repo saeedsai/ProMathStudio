@@ -7,7 +7,7 @@
 
 - Added a geometry-only section report export for all seven supported shapes, including area, centroid, centroidal/polar properties, signed face moduli and distances, radii, and L-angle principal properties.
 - Preserved shortest-round-trip numeric text, explicit unavailable values, one UTF-8 BOM and CRLF records. The report labels Jp as a polar area moment rather than a torsional constant and does not modify member inputs or applied loads.
-- Added a registered Chromium regression for all seven shapes, L-angle principal output, mobile visibility, Jp overflow with finite rp and member non-mutation. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+- Added a registered Chromium regression for all seven shapes, L-angle principal output, mobile visibility, Jp overflow with finite rp and member non-mutation. Isolated V8 execution passed the actual kernel and extracted production export path for all seven shapes, BOM/CRLF and overflow behavior; full browser QA remains pending exact-head Push/PR Quality. No merge or deployment.
 
 ## 2026-11-29 — Reject toolbox catalog symlink-swap races on platforms without O_NOFOLLOW
 

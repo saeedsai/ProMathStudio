@@ -10,7 +10,8 @@
 - Added a geometry-only section-property CSV export to the standalone Truss Studio helper. It uses the same canonical section input path as the apply action, reports all seven shapes and all common properties, adds L-angle principal values, explicitly marks unavailable metrics, and documents that Jp is not a torsional constant.
 - Added registered Chromium coverage for all seven shapes, L-angle principal rows, mobile visibility, one-BOM/CRLF/shortest-round-trip output, the overflowing-Jp/finite-rp boundary, and non-mutation of member inputs.
 - Updated the Structural Truss contract, living plan and changelog. No root bundle edit is required because Truss Studio is an adjacent standalone page.
-- Local checkout is absent; full Python/Playwright/Node suite is not claimed. New exact-head Push/PR Quality is required.
+- Post-commit isolated validation passed: the complete Truss UI source syntax-compiled in V8; the actual FEM kernel executed; the extracted production `readSectionProperties` and `exportSectionPropertiesCsv` functions ran for all seven shapes. The harness verified filenames, one UTF-8 BOM, CRLF records, Jp caveat, L-angle principal rows, and the large-circle case where Jp is unavailable while rp remains finite. Full Playwright remains pending exact-head Actions because no local checkout is mounted.
+- Exact-head Push #46321370320 and PR #46321376216 were both at 7/217 successful steps, zero failures/skips, on `2e4a697825d17bce537b5d770c87cbd012041f1a`; new final-head Actions are required after this documentation checkpoint.
 - PR #191 remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. No merge/direct main update. Main Quality and Pages last succeeded on unchanged main on 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
 
 ## 29 November 2026, 21:59 CET — Reject non-regular toolbox file inputs

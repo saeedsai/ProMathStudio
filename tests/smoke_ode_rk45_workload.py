@@ -96,6 +96,7 @@ def main():
         assert "Adaptive Dormand–Prince" in recovery_output, recovery_output
         assert "Repeated RK45" not in recovery_output, recovery_output
         assert page.locator("#ode-to-table").is_enabled()
+        assert page.locator("#ode-to-graph").is_enabled()
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.locator("#ode-output").is_visible()
         assert not errors, errors

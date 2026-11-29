@@ -33,3 +33,10 @@
 - Reset recovery inputs to `t0=0`, `t1=1`, `y0=0`, assert the successful RK45 method and both export buttons enabled, and add a focused unittest to prevent the browser fixture from reusing the wide interval. No production solver behavior or CI gate changed.
 - Current checkpoint commits the smoke, direct unittest, living plan, ledger and changelog together in one Git tree/commit on existing dev. Full local Python/Chromium/build tests are unavailable because the checkout is absent; fresh exact-head Actions must certify the browser run.
 - Main Quality #45360386408 and Pages #45360367251 remain the latest successful production evidence on unchanged main from 24-Nov-2026. No main merge or deployment. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+
+## 29 November 2026 — ALIGN RK45 RECOVERY BROWSER ASSERTIONS
+
+- Exact-head Push #46227583741 and PR #46227588814 both failed at structural/unit step 7. The focused unittest expected both table and graph exports to be asserted by the registered smoke; the smoke only asserted table export. Both logs show this was the sole test failure (621 tests, one optional skip).
+- Added the missing Graphs export assertion to the successful bounded recovery path. The earlier fix resets the wide interval to [0,1], y0=0 before solving dy/dt=1, and explicitly checks the successful RK45 method. No production solver behavior or CI gates changed.
+- This assertion-alignment follow-up is committed atomically with the updated plan, ledger and changelog on dev. Fresh exact-head Push/PR Quality required; no main merge/deployment. Historical inventory remains 166 gaps / 95 partial.

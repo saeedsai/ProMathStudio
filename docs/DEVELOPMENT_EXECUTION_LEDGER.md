@@ -1,3 +1,12 @@
+## 29 November 2026, 12:02 CET — REFUSE SYMLINKED REGISTRY READS IN CHECK MODE
+
+- Starting dev `36004e8392f4efe21decceaf5abaed282147f011`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 172 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (172 commits, 54 files), zero independent reviews.
+- Starting exact-head Push Quality #46251105151 and PR Quality #46251109285 both passed all 218 steps, zero failures and zero skips. Fresh exact-head checks are required for this change.
+- Found that registry `--check` followed a symlinked output path because it performed `exists()` and `read_text()` without applying the existing symlink-component guard.
+- Added the guard before check-mode reads and a unittest covering both direct target and ancestor symlinks. External fixtures contain exactly the expected registry bytes, so the test proves the old code would have accepted them; the corrected code must reject without changing external files.
+- This build-tool-only fix does not require the application bundle. No local repository checkout is mounted; isolated validation and fresh exact-head GitHub Actions are required.
+- Main Quality #45360390636 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. No merge/deployment. Release remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 29 November 2026 — CORRECT ATOMIC REGISTRY NEWLINE MODE
 
 - Candidate dev `d2abd46f95f4e861cd9c3bcb1da87dd8a91494a1`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 open/mergeable (170 commits, 54 files), zero reviews; exactly dev/main, both unprotected; rulesets empty and protection read unavailable (403).

@@ -1,5 +1,6 @@
 """Atomic publication tests for the planning-only toolbox registry builder."""
 import importlib.util
+import json
 import os
 import stat
 import sys
@@ -107,6 +108,45 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
 
             self.assertFalse((nested / "registry.json").exists())
             self.assertEqual(list(nested.glob(".registry.json-*.tmp")), [])
+
+    def test_check_refuses_symlinked_registry_target_and_ancestor(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            registry = {"schemaVersion": 1, "status": "catalog-import-planning-only"}
+            encoded = json.dumps(registry, indent=2, ensure_ascii=False) + "\n"
+
+            direct_external = root / "direct-external.json"
+            direct_external.write_text(encoded, encoding="utf-8")
+            direct_link = root / "direct-registry.json"
+            direct_link.symlink_to(direct_external)
+
+            nested = root / "external" / "nested"
+            nested.mkdir(parents=True)
+            ancestor_external = nested / "registry.json"
+            ancestor_external.write_text(encoded, encoding="utf-8")
+            alias = root / "alias"
+            alias.symlink_to(nested.parent, target_is_directory=True)
+            ancestor_link = alias / "nested" / "registry.json"
+
+            for target in (direct_link, ancestor_link):
+                with self.subTest(target=target):
+                    with patch.object(BUILDER_MODULE, "OUTPUT", target), \\
+                         patch.object(BUILDER_MODULE, "build", return_value=registry), \\
+                         patch.object(BUILDER_MODULE.sys, "argv", [str(BUILDER), "--check"]), \\
+                         patch.object(
+                             BUILDER_MODULE.argparse.ArgumentParser, "error",
+                             autospec=True, side_effect=SystemExit(2),
+                         ) as parser_error:
+                        with self.assertRaises(SystemExit) as caught:
+                            BUILDER_MODULE.main()
+
+                    self.assertEqual(caught.exception.code, 2)
+                    self.assertIn(
+                        "Refusing to read symlinked toolbox registry path",
+                        parser_error.call_args.args[1],
+                    )
+                    self.assertEqual(direct_external.read_text(encoding="utf-8"), encoded)
+                    self.assertEqual(ancestor_external.read_text(encoding="utf-8"), encoded)
 
     def test_generator_uses_atomic_writer_instead_of_direct_write(self):
         source = BUILDER.read_text(encoding="utf-8")

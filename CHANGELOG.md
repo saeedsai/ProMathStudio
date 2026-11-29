@@ -1,3 +1,9 @@
+## 2026-11-29 — Refuse symlinked registry reads in check mode
+
+- Hardened `scripts/build_toolbox_registry.py --check` to reject symlinked target and ancestor paths before reading the generated registry.
+- Added direct-target and ancestor-symlink regressions whose external files contain the exact expected registry bytes, ensuring check mode cannot silently validate an unrelated file.
+- Existing atomic writer tests and all CI gates remain intact; this standalone build-tool change does not modify the application bundle.
+
 ## 2026-11-29 — Reject symlinked ancestor paths in atomic registry writes
 
 - Hardened the planning-only toolbox registry writer to detect symlinks in every existing component of the destination path, not only the final target and immediate parent.

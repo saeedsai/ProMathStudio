@@ -224,6 +224,8 @@ def main():
         return
     encoded = json.dumps(registry, indent=2, ensure_ascii=False) + "\n"
     if args.check:
+        if has_symlink_component(OUTPUT):
+            parser.error("Refusing to read symlinked toolbox registry path")
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != encoded:
             parser.error("Toolbox registry is stale; run python scripts/build_toolbox_registry.py")
     else:

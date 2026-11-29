@@ -1215,7 +1215,39 @@ def main():
 
             # Every supported section publishes shortest-round-trip signed-face values;
             # unsupported principal-axis fields stay absent rather than becoming zero.
-            section_metric_attributes = [["data-section-extreme-fiber-distance-about-x-positive-mm","extremeFiberDistanceAboutXPositive"],["data-section-extreme-fiber-distance-about-x-negative-mm","extremeFiberDistanceAboutXNegative"],["data-section-extreme-fiber-distance-about-y-positive-mm","extremeFiberDistanceAboutYPositive"],["data-section-extreme-fiber-distance-about-y-negative-mm","extremeFiberDistanceAboutYNegative"],["data-section-modulus-x-positive-mm3","sectionModulusXPositive"],["data-section-modulus-x-negative-mm3","sectionModulusXNegative"],["data-section-modulus-y-positive-mm3","sectionModulusYPositive"],["data-section-modulus-y-negative-mm3","sectionModulusYNegative"],["data-section-principal-extreme-fiber-distance-major-positive-mm","principalExtremeFiberDistanceMajorPositive"],["data-section-principal-extreme-fiber-distance-major-negative-mm","principalExtremeFiberDistanceMajorNegative"],["data-section-principal-extreme-fiber-distance-minor-positive-mm","principalExtremeFiberDistanceMinorPositive"],["data-section-principal-extreme-fiber-distance-minor-negative-mm","principalExtremeFiberDistanceMinorNegative"],["data-section-principal-section-modulus-major-positive-mm3","principalSectionModulusMajorPositive"],["data-section-principal-section-modulus-major-negative-mm3","principalSectionModulusMajorNegative"],["data-section-principal-section-modulus-minor-positive-mm3","principalSectionModulusMinorPositive"],["data-section-principal-section-modulus-minor-negative-mm3","principalSectionModulusMinorNegative"]]
+            section_metric_attributes = [
+                ("data-section-area-mm2", "area"),
+                ("data-section-second-moment-x-mm4", "secondMoment"),
+                ("data-section-second-moment-y-mm4", "secondMomentPerpendicular"),
+                ("data-section-polar-second-moment-mm4", "polarSecondMoment"),
+                ("data-section-polar-radius-of-gyration-mm", "polarRadiusOfGyration"),
+                ("data-section-radius-of-gyration-x-mm", "radiusOfGyrationX"),
+                ("data-section-radius-of-gyration-y-mm", "radiusOfGyrationY"),
+                ("data-section-modulus-x-mm3", "sectionModulusX"),
+                ("data-section-modulus-y-mm3", "sectionModulusY"),
+                ("data-section-extreme-fiber-distance-about-x-positive-mm", "extremeFiberDistanceAboutXPositive"),
+                ("data-section-extreme-fiber-distance-about-x-negative-mm", "extremeFiberDistanceAboutXNegative"),
+                ("data-section-extreme-fiber-distance-about-y-positive-mm", "extremeFiberDistanceAboutYPositive"),
+                ("data-section-extreme-fiber-distance-about-y-negative-mm", "extremeFiberDistanceAboutYNegative"),
+                ("data-section-modulus-x-positive-mm3", "sectionModulusXPositive"),
+                ("data-section-modulus-x-negative-mm3", "sectionModulusXNegative"),
+                ("data-section-modulus-y-positive-mm3", "sectionModulusYPositive"),
+                ("data-section-modulus-y-negative-mm3", "sectionModulusYNegative"),
+                ("data-section-product-of-inertia-xy-mm4", "productOfInertia"),
+                ("data-section-principal-moment-major-mm4", "principalMomentMajor"),
+                ("data-section-principal-moment-minor-mm4", "principalMomentMinor"),
+                ("data-section-principal-axis-angle-degrees", "principalAxisAngleDegrees"),
+                ("data-section-principal-radius-of-gyration-major-mm", "principalRadiusOfGyrationMajor"),
+                ("data-section-principal-radius-of-gyration-minor-mm", "principalRadiusOfGyrationMinor"),
+                ("data-section-principal-extreme-fiber-distance-major-positive-mm", "principalExtremeFiberDistanceMajorPositive"),
+                ("data-section-principal-extreme-fiber-distance-major-negative-mm", "principalExtremeFiberDistanceMajorNegative"),
+                ("data-section-principal-extreme-fiber-distance-minor-positive-mm", "principalExtremeFiberDistanceMinorPositive"),
+                ("data-section-principal-extreme-fiber-distance-minor-negative-mm", "principalExtremeFiberDistanceMinorNegative"),
+                ("data-section-principal-section-modulus-major-positive-mm3", "principalSectionModulusMajorPositive"),
+                ("data-section-principal-section-modulus-major-negative-mm3", "principalSectionModulusMajorNegative"),
+                ("data-section-principal-section-modulus-minor-positive-mm3", "principalSectionModulusMinorPositive"),
+                ("data-section-principal-section-modulus-minor-negative-mm3", "principalSectionModulusMinorNegative"),
+            ]
             def assert_section_result_metadata(shape, dimensions):
                 metadata = page.evaluate("""({shape, dimensions, fields}) => {
                     const properties = ProMathTrussFEM.sectionProperties(shape, dimensions);
@@ -1270,6 +1302,19 @@ def main():
                 restore_section_member('AB', before_metadata)
                 for attribute, _ in section_metric_attributes:
                     assert page.locator('#section-result').get_attribute(attribute) is None, (shape, attribute)
+
+            # Jp can overflow while the centroidal inertias and polar radius remain representable.
+            page.locator('#section-shape').select_option('solid-circle')
+            page.locator('#section-diameter').fill('2.45e77')
+            page.locator('#section-member').select_option('AB')
+            before_polar_overflow = section_member_snapshot()
+            page.locator('#section-properties-apply').click()
+            assert_section_result_metadata('solid-circle', {'diameter': 2.45e77})
+            assert page.locator('#section-result').get_attribute('data-section-polar-second-moment-mm4') is None
+            assert page.locator('#section-result').get_attribute('data-section-polar-radius-of-gyration-mm') is not None
+            restore_section_member('AB', before_polar_overflow)
+            for attribute, _ in section_metric_attributes:
+                assert page.locator('#section-result').get_attribute(attribute) is None, (attribute, 'overflow result must clear')
 
             # Solid-circle preview and application must use the circular I=pi*D^4/64 path.
             page.locator('#section-shape').select_option('solid-circle')

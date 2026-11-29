@@ -1,3 +1,10 @@
+## 2026-11-29 — Expose complete exact section properties in Truss FEM
+
+- Extended the Truss section-result integration metadata from signed-face values to 31 shortest-round-trip binary64 attributes: area, centroidal inertias, polar area moment/radius, centroidal radii, conservative section moduli, signed centroidal faces, and L-angle product/principal properties.
+- Unavailable/non-finite optional values remain absent. In particular, an overflowing Jp does not hide a still-finite polar radius; Jp remains explicitly an area polar moment, not a torsional constant.
+- Added a seven-shape registered Chromium comparison against the section helper, a Jp-overflow/rp-finite boundary case, and full metadata invalidation assertions. No FEM calculations or visible rounding changed.
+- Implemented on dev; fresh exact-head Push/PR Quality required. Not live on main.
+
 ## 2026-11-28 — Publish exact signed section-face metadata for all seven Truss shapes
 
 - Successful section applications now expose shortest-round-trip binary64 data attributes for four signed centroidal extreme-fibre distances and four signed face moduli; L-angles also expose four principal-axis distances and four principal moduli. Optional values are absent, and all metadata clears when results become stale.

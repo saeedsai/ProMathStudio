@@ -1,3 +1,17 @@
+## 29 November 2026, 00:54 CET — EXPAND EXACT TRUSS SECTION-PROPERTY METADATA
+
+- Starting dev `4b569fae8973a77f147364da7bc5546d99666d3a`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 154 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 154 commits and 49 changed files, zero independent reviews.
+- Exact-head Push Quality #46199770166 and PR Quality #46199774743 both passed 218/218 on the identical starting SHA, with zero failures/skips. Truss steps 212, 214 and 215 all passed. These certify the starting head only; the new commit requires fresh exact-head checks.
+- No active CI failure remained. Promotion is blocked by zero independent reviews and unverifiable main protection (rulesets endpoint empty; branch-protection GET 403). No merge attempted.
+- Root index.html returned an empty body in both UTF-8 and base64 fetch modes. No source/bundle mismatch was introduced; the selected Truss UI and browser smoke are adjacent-tool files. Local checkout absent (`git rev-parse --show-toplevel`: not a git repository).
+- Expanded the existing section-result metadata map from 16 to 31 fields: area, Ixx/Iyy, Jp/rp, rx/ry, conservative Sx/Sy, the existing signed centroidal faces, and L-angle Ixy, principal moments/angle/radii and signed principal faces. All values use shortest-round-trip binary64 strings; null/non-finite optional fields are removed by the shared setter and existing invalidation path.
+- Extended `tests/smoke_truss_fem.py` so the registered Chromium test compares every field with `sectionProperties()` for all seven shapes and verifies an overflowing Jp is omitted while a finite rp is retained. It also checks the entire expanded attribute set is cleared after member restoration.
+- Updated the Structural Truss contract, hourly plan, execution ledger and changelog in the same six-file Git tree/commit as source and regression. Historical 26-Oct inventory remains 166 gaps / 95 partial, unchanged.
+- Isolated V8 checks loaded the actual FEM kernel, verified all seven standard shape Jp/rp results against the established references, and reproduced the 2.45e77 mm case (Jp null, rp finite). The modified UI source syntax-compiled; all 31 attribute/property pairs matched the Chromium fixture. Full local Python/Node/Chromium/build checks unavailable without a checkout; exact-head Actions are pending.
+- Main Quality #45360386408 and Pages deployment #45360367251 remain the latest verified successful production runs on main SHA `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` (24-Nov-2026). No newer main deployment was found in the main-branch Actions query; this dev change is not live.
+
+---
+
 ## 28 November 2026, 23:59 CET — PUBLISH EXACT SIGNED SECTION-FACE METADATA FOR ALL SEVEN SHAPES
 
 - Starting dev 185e5ed5773d96cd0e670b0eef0a6f630f031dc0, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; compare: 153 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable at starting head, 153 commits / 49 files, zero independent reviews; rulesets empty, branches unprotected, branch-protection read 403.

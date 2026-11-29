@@ -21,9 +21,40 @@
   };
   // Preserve the exact binary64 diagnostic value, including negative zero, for browser integrations.
   const roundTripNumber = value => Object.is(value,-0) ? '-0' : String(value);
-  // Publish exact, machine-readable signed section faces alongside the rounded UI summary.
-  const SECTION_RESULT_METRIC_ATTRIBUTES = Object.freeze([["data-section-extreme-fiber-distance-about-x-positive-mm","extremeFiberDistanceAboutXPositive"],["data-section-extreme-fiber-distance-about-x-negative-mm","extremeFiberDistanceAboutXNegative"],["data-section-extreme-fiber-distance-about-y-positive-mm","extremeFiberDistanceAboutYPositive"],["data-section-extreme-fiber-distance-about-y-negative-mm","extremeFiberDistanceAboutYNegative"],["data-section-modulus-x-positive-mm3","sectionModulusXPositive"],["data-section-modulus-x-negative-mm3","sectionModulusXNegative"],["data-section-modulus-y-positive-mm3","sectionModulusYPositive"],["data-section-modulus-y-negative-mm3","sectionModulusYNegative"],["data-section-principal-extreme-fiber-distance-major-positive-mm","principalExtremeFiberDistanceMajorPositive"],["data-section-principal-extreme-fiber-distance-major-negative-mm","principalExtremeFiberDistanceMajorNegative"],["data-section-principal-extreme-fiber-distance-minor-positive-mm","principalExtremeFiberDistanceMinorPositive"],["data-section-principal-extreme-fiber-distance-minor-negative-mm","principalExtremeFiberDistanceMinorNegative"],["data-section-principal-section-modulus-major-positive-mm3","principalSectionModulusMajorPositive"],["data-section-principal-section-modulus-major-negative-mm3","principalSectionModulusMajorNegative"],["data-section-principal-section-modulus-minor-positive-mm3","principalSectionModulusMinorPositive"],["data-section-principal-section-modulus-minor-negative-mm3","principalSectionModulusMinorNegative"]].map(([attribute, property]) =>
-    Object.freeze([attribute, property])));
+  // Publish exact, machine-readable section properties alongside the rounded UI summary.
+  const SECTION_RESULT_METRIC_ATTRIBUTES = Object.freeze([
+    ["data-section-area-mm2", "area"],
+    ["data-section-second-moment-x-mm4", "secondMoment"],
+    ["data-section-second-moment-y-mm4", "secondMomentPerpendicular"],
+    ["data-section-polar-second-moment-mm4", "polarSecondMoment"],
+    ["data-section-polar-radius-of-gyration-mm", "polarRadiusOfGyration"],
+    ["data-section-radius-of-gyration-x-mm", "radiusOfGyrationX"],
+    ["data-section-radius-of-gyration-y-mm", "radiusOfGyrationY"],
+    ["data-section-modulus-x-mm3", "sectionModulusX"],
+    ["data-section-modulus-y-mm3", "sectionModulusY"],
+    ["data-section-extreme-fiber-distance-about-x-positive-mm", "extremeFiberDistanceAboutXPositive"],
+    ["data-section-extreme-fiber-distance-about-x-negative-mm", "extremeFiberDistanceAboutXNegative"],
+    ["data-section-extreme-fiber-distance-about-y-positive-mm", "extremeFiberDistanceAboutYPositive"],
+    ["data-section-extreme-fiber-distance-about-y-negative-mm", "extremeFiberDistanceAboutYNegative"],
+    ["data-section-modulus-x-positive-mm3", "sectionModulusXPositive"],
+    ["data-section-modulus-x-negative-mm3", "sectionModulusXNegative"],
+    ["data-section-modulus-y-positive-mm3", "sectionModulusYPositive"],
+    ["data-section-modulus-y-negative-mm3", "sectionModulusYNegative"],
+    ["data-section-product-of-inertia-xy-mm4", "productOfInertia"],
+    ["data-section-principal-moment-major-mm4", "principalMomentMajor"],
+    ["data-section-principal-moment-minor-mm4", "principalMomentMinor"],
+    ["data-section-principal-axis-angle-degrees", "principalAxisAngleDegrees"],
+    ["data-section-principal-radius-of-gyration-major-mm", "principalRadiusOfGyrationMajor"],
+    ["data-section-principal-radius-of-gyration-minor-mm", "principalRadiusOfGyrationMinor"],
+    ["data-section-principal-extreme-fiber-distance-major-positive-mm", "principalExtremeFiberDistanceMajorPositive"],
+    ["data-section-principal-extreme-fiber-distance-major-negative-mm", "principalExtremeFiberDistanceMajorNegative"],
+    ["data-section-principal-extreme-fiber-distance-minor-positive-mm", "principalExtremeFiberDistanceMinorPositive"],
+    ["data-section-principal-extreme-fiber-distance-minor-negative-mm", "principalExtremeFiberDistanceMinorNegative"],
+    ["data-section-principal-section-modulus-major-positive-mm3", "principalSectionModulusMajorPositive"],
+    ["data-section-principal-section-modulus-major-negative-mm3", "principalSectionModulusMajorNegative"],
+    ["data-section-principal-section-modulus-minor-positive-mm3", "principalSectionModulusMinorPositive"],
+    ["data-section-principal-section-modulus-minor-negative-mm3", "principalSectionModulusMinorNegative"],
+  ].map(([attribute, property]) => Object.freeze([attribute, property])));
   const fmtAngle = x => Number(x).toFixed(3);
   // Keep whole-number section properties readable; retain compact precision for fractional values.
   const fmtSectionMoment = value => Number.isSafeInteger(value) ? String(value) : fmt(value,4);

@@ -74,7 +74,7 @@ console.log('PASS RK45 forward/backward maximum-span step-growth clamp');
 """
         completed=subprocess.run(['node','-e',script],cwd=ROOT,capture_output=True,text=True,timeout=25)
         self.assertEqual(completed.returncode,0,completed.stdout+completed.stderr)
-        self.assertIn('PASS RK45 maximum-span',completed.stdout)
+        self.assertIn('PASS RK45 forward/backward maximum-span',completed.stdout)
 
 
 if __name__=='__main__':

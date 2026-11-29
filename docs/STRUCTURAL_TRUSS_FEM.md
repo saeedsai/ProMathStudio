@@ -1,3 +1,7 @@
+## Self-weight equivalent-load CSV export
+
+The pre-solve **Export equivalent Fy loads CSV** action writes one row per joint with `Joint ID`, `Equivalent Fy (kN)`, `Preview status` and `Members missing density`. The values use kN to match the editable joint Fy inputs and shortest-round-trip binary64 text; negative zero is retained. The export recomputes from the current editable model when clicked, uses one UTF-8 BOM and CRLF records, and does not apply loads or mutate the model. If one or more member densities are unknown, every row is marked `partial-known-subtotal` and includes the missing-member count; only known-density member contributions are included. Invalid model inputs (including negative density) refuse the download rather than exporting stale or misleading loads.
+
 ## Signed-zero applied-force resultants
 
 The JSON preview preserves IEEE-754 negative zero when every nodal force term on an axis is negative zero. A nonempty sum of only `-0` therefore remains `-0`; an empty sum remains `+0`, and a mixture of `+0` and `-0` follows round-to-nearest and produces `+0`. This is representation fidelity for API consumers and shortest-round-trip diagnostics, not a physical distinction between zero loads. Nonzero summation, cancellation, overflow checks and binary64 precision are unchanged.

@@ -618,6 +618,25 @@
     }
   }
   function materialCsv(){try{downloadCsv('promath-truss-material-schedule.csv',fem.exportMaterialCSV(readModel()),'text/csv;charset=utf-8');status('Validated member material schedule exported.');}catch(error){status('Material schedule export failed: '+error.message,true);}}
+  function selfWeightCsv(){
+    try{
+      const selfWeight=fem.inspectJSON(JSON.stringify(readModel())).selfWeight;
+      const complete=selfWeight.totalWeightN!==null;
+      const previewStatus=complete?'complete':'partial-known-subtotal';
+      const rows=[['Joint ID','Equivalent Fy (kN)','Preview status','Members missing density'],
+        ...selfWeight.nodalLoads.map(node=>[
+          node.nodeId,node.fyN/1000,previewStatus,selfWeight.unknownDensityMemberCount
+        ])];
+      const content=rows.map(row=>row.map(value=>'"'+csvCell(value).replace(/"/g,'""')+'"').join(',')).join('\\r\\n')+'\\r\\n';
+      downloadCsv('promath-truss-self-weight-loads.csv',content,'text/csv;charset=utf-8');
+      const missing=selfWeight.unknownDensityMemberCount;
+      status(complete
+        ? 'Complete self-weight equivalent Fy loads exported in kN.'
+        : 'Partial self-weight loads exported; '+missing+' '+(missing===1?'member':'members')+' missing density, so rows contain known contributions only.');
+    }catch(error){
+      status('Self-weight CSV export failed: '+error.message,true);
+    }
+  }
   $('section-shape').addEventListener('change',updateSectionShape);
   ['section-width','section-height','section-inner-width','section-inner-height','section-web-thickness','section-flange-thickness','section-angle-thickness','section-diameter','section-inner-diameter'].forEach(id=>$(id).addEventListener('input',updateSectionSketch));
   $('section-member').addEventListener('change',clearSectionResult);
@@ -672,7 +691,7 @@
       status('Import failed: '+err.message,true);
     }
   });
-  $('export-csv').addEventListener('click',csv);$('export-material-csv').addEventListener('click',materialCsv);
+  $('export-csv').addEventListener('click',csv);$('export-material-csv').addEventListener('click',materialCsv);$('export-self-weight-csv').addEventListener('click',selfWeightCsv);
   $('export-svg').addEventListener('click',()=>{if(!latest){status('Analyze before exporting SVG.',true);return;}const svg=$('plot').cloneNode(true);svg.setAttribute('xmlns',SVG);svg.setAttribute('width','1240');svg.setAttribute('height','760');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('role','img');svg.setAttribute('aria-labelledby','truss-export-title truss-export-description');svg.removeAttribute('aria-label');const title=svgNode('title',{id:'truss-export-title'},'ProMathStudio truss deformation analysis');const description=svgNode('desc',{id:'truss-export-description'},'The original truss members are shown as dotted lines. The solved deformation is colored by tension or compression and amplified for visibility.');svg.insertBefore(title,svg.firstChild);svg.insertBefore(description,title.nextSibling);const background=svgNode('rect',{x:0,y:0,width:620,height:380,fill:'#09152a'});svg.insertBefore(background,description.nextSibling);download('promath-truss-deformation.svg',new XMLSerializer().serializeToString(svg),'image/svg+xml;charset=utf-8');});
   updateSectionShape();
   renderModel(fem.getExample('triangle'));analyze();

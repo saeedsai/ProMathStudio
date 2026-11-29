@@ -1632,6 +1632,81 @@ def main():
             assert page.locator('#members tr').first.locator('input[data-field="I"]').input_value() == '1000000'
             assert page.locator('#members tr').first.locator('input[data-field="K"]').input_value() == '1'
             assert page.locator('#disp-card').inner_text() == displacement_before_rejection
+
+            # Export the current pre-solve equivalent nodal self-weight loads in editable Fy units (kN).
+            if not page.locator('#self-weight-details').evaluate('(details) => details.open'):
+                page.locator('#self-weight-details > summary').click()
+            page.evaluate("window.__exports=[]")
+            page.get_by_role('button', name='Export equivalent Fy loads CSV').click()
+            complete_self_weight = page.evaluate("""async () => {
+                const item=window.__exports.at(-1);
+                const bytes=new Uint8Array(await item.blob.arrayBuffer());
+                const readRows=id=>[...document.querySelectorAll('#'+id+' tr')].map(tr=>{
+                    const row={};
+                    tr.querySelectorAll('input').forEach(input=>{
+                        row[input.dataset.field]=input.type==='checkbox'?input.checked:input.value;
+                    });
+                    return row;
+                });
+                const reference=ProMathTrussFEM.inspectJSON(JSON.stringify({
+                    nodes:readRows('nodes'),members:readRows('members')
+                })).selfWeight;
+                let bomCount=0;
+                for(let i=0;i<=bytes.length-3;i++) {
+                    if(bytes[i]===239&&bytes[i+1]===187&&bytes[i+2]===191) bomCount++;
+                }
+                return {name:item.name,type:item.blob.type,text:await item.blob.text(),
+                    prefix:Array.from(bytes.slice(0,3)),bomCount,
+                    expected:reference.nodalLoads.map(node=>({id:node.nodeId,fyKn:node.fyN/1000})),
+                    complete:reference.totalWeightN!==null,missing:reference.unknownDensityMemberCount};
+            }""")
+            assert complete_self_weight['name'] == 'promath-truss-self-weight-loads.csv'
+            assert complete_self_weight['type'] == 'text/csv;charset=utf-8'
+            assert complete_self_weight['prefix'] == [239, 187, 191]
+            assert complete_self_weight['bomCount'] == 1
+            assert complete_self_weight['text'].endswith('\\r\\n')
+            complete_rows = list(csv.reader(io.StringIO(
+                complete_self_weight['text'].lstrip(chr(0xfeff)), newline='')))
+            assert complete_rows[0] == [
+                'Joint ID','Equivalent Fy (kN)','Preview status','Members missing density'
+            ], complete_rows
+            assert [row[0] for row in complete_rows[1:]] == ['A','B'], complete_rows
+            assert [float(row[1]) for row in complete_rows[1:]] == [
+                item['fyKn'] for item in complete_self_weight['expected']
+            ], complete_rows
+            assert all(row[2:] == ['complete','0'] for row in complete_rows[1:]), complete_rows
+            assert complete_self_weight['complete'] and complete_self_weight['missing'] == 0
+
+            density_input = page.locator('#members tr').first.locator('input[data-field="density"]')
+            density_input.fill('')
+            page.evaluate("window.__exports=[]")
+            page.get_by_role('button', name='Export equivalent Fy loads CSV').click()
+            partial_text = page.evaluate("async () => await window.__exports.at(-1).blob.text()")
+            partial_rows = list(csv.reader(io.StringIO(partial_text.lstrip(chr(0xfeff)), newline='')))
+            assert all(row[2:] == ['partial-known-subtotal','1'] for row in partial_rows[1:]), partial_rows
+            assert page.locator('#status').inner_text() == (
+                'Partial self-weight loads exported; 1 member missing density, so rows contain known contributions only.'
+            )
+
+            # Explicit zero density is complete known data and keeps the downward signed-zero CSV representation.
+            density_input.fill('0')
+            page.evaluate("window.__exports=[]")
+            page.get_by_role('button', name='Export equivalent Fy loads CSV').click()
+            zero_text = page.evaluate("async () => await window.__exports.at(-1).blob.text()")
+            zero_rows = list(csv.reader(io.StringIO(zero_text.lstrip(chr(0xfeff)), newline='')))
+            assert all(row[1:] == ['-0','complete','0'] for row in zero_rows[1:]), zero_rows
+
+            density_input.fill('-1')
+            page.evaluate("window.__exports=[]")
+            page.get_by_role('button', name='Export equivalent Fy loads CSV').click()
+            assert page.evaluate('window.__exports.length') == 0
+            assert page.locator('#status').inner_text() == (
+                'Self-weight CSV export failed: Member AB: density must be non-negative.'
+            )
+            density_input.fill('7850')
+            page.get_by_role('button', name='Analyze truss').click()
+            assert 'Analysis complete' in page.locator('#status').inner_text()
+
             page.evaluate("window.__exports=[]")
             # Reset captured downloads before the CSV and SVG export assertions.
             page.evaluate('window.__exports=[]')

@@ -1,3 +1,10 @@
+## Unreleased — Truss self-weight equivalent-load CSV export
+
+- Added an accessible pre-solve export for equivalent joint Fy loads, in kN to match editable inputs.
+- Each joint row carries complete/partial-known-subtotal status and the number of members missing density; invalid models refuse the download and explicit zero density remains complete known data.
+- Reuses finite shortest-round-trip CSV numbers, preserves signed zero and the existing single UTF-8 BOM/CRLF serialization; export recomputes from current inputs and never applies loads or mutates the model.
+- Added registered Chromium regressions for complete, partial, zero and invalid density cases, exact preview-value parity, joint ordering and CSV serialization at desktop/mobile widths.
+
 ## Unreleased — Truss FEM lumped self-weight preview
 
 - Added a pre-solve member self-weight estimate using density, axial volume and standard gravity (9.80665 m/s²), with per-member weights and equivalent downward endpoint loads.

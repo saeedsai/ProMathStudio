@@ -208,3 +208,16 @@
 - Updated Structural Truss contract, living plan, ledger and changelog in the same source/test commit. Root index.html was not changed because this is the separate Truss Studio page.
 - Local checkout unavailable. Focused V8 checks and exact-head GitHub Actions results are reported in the run checkpoint; full local repository suite is not claimed.
 - Historical frozen baseline remains 166 gaps / 95 partial.
+
+
+## 29 November 2026, 17:29 CET — EXPORT TRUSS SELF-WEIGHT EQUIVALENT JOINT LOADS
+
+- Starting dev `023a580582e477d93f5443a06f6d37fc6c634198`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 181 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (181 commits, 55 changed files), zero independent reviews.
+- Inspected AGENTS.md, living plan, frozen inventory, current Truss source/UI/tests/docs, exact refs, PR/reviews, Quality workflow and main/Pages evidence.
+- Starting-head Push Quality #46283883898 and PR Quality #46283890675 were still running at inspection (steps 108/217 and 132/217 respectively), with no failures or skips observed in completed steps. New source/test commit requires fresh exact-head runs.
+- Added an accessible Truss Studio action to export equivalent self-weight joint Fy loads as CSV in kN. It recomputes from current editable model inputs, exports one row per joint, includes complete/partial-known-subtotal status and missing-density count, preserves shortest-round-trip numbers and negative zero, and uses the existing single-BOM/CRLF serializer. Invalid density rejects the download; no model load or solver state is mutated.
+- Added registered Chromium regression coverage for complete density, missing density, explicit zero density, negative-density refusal, joint order, exact preview/API value parity, BOM/CRLF and signed-zero rows at both existing desktop/mobile viewports.
+- Updated Structural Truss documentation, living plan/NEXT FIVE, execution ledger and changelog in the same atomic commit. Truss Studio is a separate standalone page, so root index.html synchronization is not applicable.
+- Local checkout probe: `git -C /workspace/ProMathStudio rev-parse --show-toplevel` failed because the path does not exist. No local browser/unit test is claimed; fresh exact-head GitHub Actions are authoritative.
+- Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. PR #191 remains blocked by no independent reviews, unprotected branches, empty rulesets and inaccessible branch-protection read. No merge or deployment.
+- Historical inventory remains 166 gaps / 95 partial, unchanged.

@@ -1,3 +1,13 @@
+## 29 November 2026, 18:59 CET — Correct the XLSX multi-disk adversarial fixture
+
+- Starting dev `c630e76b8eb860ad5068dabc1bb10e141b8850eb`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 186 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.
+- Post-commit review caught an over-escaped Python byte literal: the fixture searched for literal backslash characters instead of ZIP central-directory signature bytes. Corrected it to `b'PK\\x01\\x02'` and added structural coverage for the exact signature search.
+- Production source still rejects nonzero central-directory disk-start metadata; the previous commit keeps source and standalone bundle synchronized. The follow-up is a regression-fixture correction and does not change production behavior.
+- First candidate Push #46293325052 and PR #46293329729 were at browser dependency installation with no failures/skips observed; fresh exact-head runs are required after this correction.
+- A local zipfile fixture check confirmed the disk-start mutation. No local repository checkout/Playwright suite is available.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest successful evidence on main from 24-Nov-2026. PR #191 still has no independent reviews and branch protection is not verifiable; no merge.
+- Frozen historical inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 18:57 CET — Reject nonzero disk-start metadata in XLSX central-directory entries
 
 - Starting dev `459f2935da3e5aeb90a2234464a28dc646688e33`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 185 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 185 commits / 55 files, zero independent reviews.

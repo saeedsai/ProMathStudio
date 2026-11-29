@@ -115,7 +115,7 @@ def main():
         assert central > 0
         bomb[central+24:central+28] = (6000000).to_bytes(4, 'little')
         multi_disk_entry = bytearray(data)
-        central_entry = multi_disk_entry.find(b'PK\\x01\\x02')
+        central_entry = multi_disk_entry.find(b'PK\x01\x02')
         assert central_entry >= 0
         multi_disk_entry[central_entry + 34:central_entry + 36] = (1).to_bytes(2, 'little')
         # Without ZIP data-descriptor flag bit 3, local metadata must match the central directory.

@@ -1,3 +1,9 @@
+## 2026-11-29 — Correct XLSX multi-disk regression fixture
+
+- Corrected the adversarial ZIP fixture to search for the actual central-directory signature bytes rather than a literal backslash sequence.
+- Added structural coverage for the exact signature search; the production disk-start guard and standalone/source parity are unchanged.
+- New exact-head Push/PR Quality is required to certify the corrected browser fixture.
+
 ## 2026-11-29 — Reject nonzero ZIP central-directory disk starts
 
 - The offline XLSX importer now rejects a central-directory entry whose disk-number-start field is nonzero, consistently enforcing the single-disk archive policy already applied to the end record.

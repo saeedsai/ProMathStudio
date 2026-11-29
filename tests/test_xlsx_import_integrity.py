@@ -35,6 +35,7 @@ class XlsxImportIntegrityTests(unittest.TestCase):
         self.assertIn("disk=u16(view,p+34)", SOURCE)
         self.assertIn("if(disk!==0)fail('Multi-disk ZIP entries are unsupported.')", SOURCE)
         self.assertIn("multi_disk_entry[central_entry + 34:central_entry + 36]", SMOKE)
+        self.assertIn("multi_disk_entry.find(b'PK\\\\x01\\\\x02')", SMOKE)
         self.assertIn("bytes(multi_disk_entry)", SMOKE)
 
     def test_formula_references_are_bounded_to_supported_data_columns(self):

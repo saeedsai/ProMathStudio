@@ -1,3 +1,23 @@
+## Latest checkpoint — 29 November 2026, 18:59 CET — CORRECT XLSX MULTI-DISK FIXTURE SIGNATURE
+
+## Latest checkpoint — 29 November 2026, 18:59 CET — CORRECT XLSX MULTI-DISK FIXTURE SIGNATURE
+
+- Starting dev `c630e76b8eb860ad5068dabc1bb10e141b8850eb`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 186 ahead / 0 behind; exactly dev/main. PR #191 remains open, mergeable and synchronized; zero independent reviews.
+- Post-commit inspection found the new adversarial fixture searched for the literal characters `PK\\x01\\x02` instead of the ZIP central-directory signature bytes. Corrected the Python bytes literal to `b'PK\\x01\\x02'` and added a structural assertion that the fixture searches for the actual signature. The production per-entry disk-start rejection is unchanged.
+- The first candidate Push #46293325052 and PR #46293329729 were still installing browser dependencies (7 completed steps, no failures/skips observed) when this fixture issue was caught; those runs are superseded by the corrected test commit. Fresh exact-head Actions are required.
+- This is a bounded regression-fixture correction, not a relaxation of the test. The Python ZIP mutation setup was independently exercised with zipfile: the central-directory entry's disk-start field changed from 0 to 1 at offset +34.
+- No local repository checkout is mounted; full Python unittest and Playwright runs remain delegated to exact-head Quality. The standalone importer/source parity from the preceding commit is preserved.
+- Latest main Quality #45360386408 and Pages deployment #45360367251 succeeded on unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` on 24-Nov-2026. PR #191 still has zero independent reviews; branches are unprotected, rulesets empty, and branch-protection GET returns 403. No merge or direct main update.
+- Historical inventory remains frozen at **166 gaps / 95 partial**.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Release PR #191 only after every governance gate is verifiable.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full diff review; identical exact PR-head Push/PR Quality green; ordinary dev-to-main PR merge; successful main Quality, Pages deployment and hosted project save/import smoke. Until review/protection are satisfied, continue dev work and do not merge.
+2. **P1 — Complete Data Tables XLSX ZIP integrity.** Acceptance: stored/DEFLATE and signed/unsigned data-descriptor round-trips; end-record and per-entry disk-start checks; CRC/local-header/data-descriptor matching; overlap, path traversal, duplicate-entry and expanded-size attacks rejected before state mutation; invalid workbook relationships rejected; source/standalone parity; all 218 Quality steps green on the exact candidate.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 and legacy/partial round-trips; injected failure at each restore stage; exact in-memory and accessible-localStorage rollback; explicit incomplete reporting when snapshots are unavailable; desktop/390px tests and standalone/module parity.
+4. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties for all seven shapes; L-angle principal axes; thin-wall/cavity and sub-ULP arithmetic; mixed-scale reactions/energy; mechanism rejection; Euler readiness/CSV labels; 1280px/390px regressions. Self-weight status/export remains explicit and non-mutating.
+5. **P1 — Advance the interactive Matrix Workbench foundation.** Acceptance: editable rectangular grids; add/subtract/multiply/transpose; determinant/inverse/rank/RREF and Ax=b; dimension mismatch, singularity, empty and ill-conditioned cases; independent numerical references; accessible desktop/mobile browser regressions.
+
 ## Latest checkpoint — 29 November 2026, 18:57 CET — REJECT NONZERO ZIP ENTRY DISK STARTS
 
 ## Latest checkpoint — 29 November 2026, 18:57 CET — REJECT NONZERO ZIP ENTRY DISK STARTS

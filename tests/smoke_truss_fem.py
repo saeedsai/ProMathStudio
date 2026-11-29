@@ -117,6 +117,27 @@ def main():
             assert abs(results[0] - 10000) < 1e-6 and abs(results[1] - 10000) < 1e-6
             assert results[2] > 0 and results[3] < 1e-10 and results[4] < 1e-10
 
+            signed_zero_preview = page.evaluate("""() => {
+                const model = JSON.parse(JSON.stringify(ProMathTrussFEM.examples.bar));
+                model.nodes.forEach(node => { node.fx=0; node.fy=0; });
+                const negativeZeroJson = JSON.stringify(model).replace(/"(?:fx|fy)":0/g,
+                    token => token.replace(':0', ':-0'));
+                const negative = ProMathTrussFEM.inspectJSON(negativeZeroJson);
+                const mixed = ProMathTrussFEM.inspectJSON(
+                    negativeZeroJson.replace('"fx":-0', '"fx":0'));
+                return {
+                    negativeX: Object.is(negative.appliedForce.x, -0),
+                    negativeY: Object.is(negative.appliedForce.y, -0),
+                    mixedXPositive: Object.is(mixed.appliedForce.x, 0) &&
+                        !Object.is(mixed.appliedForce.x, -0),
+                    mixedYNegative: Object.is(mixed.appliedForce.y, -0)
+                };
+            }""")
+            assert signed_zero_preview == {
+                'negativeX': True, 'negativeY': True,
+                'mixedXPositive': True, 'mixedYNegative': True
+            }, signed_zero_preview
+
             # Aggregate preview totals must retain small same-sign member contributions.
             aggregate_totals = page.evaluate("""() => {
                 const nodes = [

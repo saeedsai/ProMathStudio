@@ -1,3 +1,15 @@
+## 29 November 2026, 13:55 CET — Preserve negative zero in Truss preview force resultants
+
+- Starting dev `72d3052011f88691f1bda8c1a28b8d9a309f62e8`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 176 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.
+- Starting exact-head Push Quality #46261481145 and PR Quality #46261486635 both passed 218/218 with zero failures/skips.
+- Reproduced `finiteSignedSum([-0, -0])` returning +0 because the compensated same-sign path initializes its accumulator at +0. This caused `inspectJSON().appliedForce` to lose the negative-zero sign when every nodal force term on an axis was -0.
+- Added an early return only for a nonempty list whose every term is `Object.is(value, -0)`. Empty and mixed-sign-zero sums still return +0; ordinary nonzero accumulation is unchanged.
+- Added Node and registered Chromium tests for both all-negative-zero force axes and mixed +0/-0 axes. Browser test runs at 1280px and 390px.
+- Updated standalone `tools/truss-fem.js`, `tests/test_truss_fem.js`, `tests/smoke_truss_fem.py`, Structural Truss documentation, plan, ledger and changelog in one atomic commit. The adjacent Truss script does not require root index.html bundle synchronization.
+- Isolated Node harness reproduced old +0 and new -0 behavior; mixed signs, empty terms and ordinary negative sums passed. Full local repo/Playwright checks unavailable because no checkout is mounted. New exact-head Push/PR Quality required.
+- Lowercase Excel formula references are a separate identified XLSX issue, but `index.html` fetch returned empty content at 1.3 MB; no modular-only edit was made. Carry to a future bundle-accessible run.
+- No merge/deployment: PR #191 has zero independent reviews; branch protection read returns 403, rulesets empty, both branches unprotected. Main Quality #45360386408 and Pages #45360367251 remain the latest verified success on unchanged main from 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 13:03 CET — Preserve the PRODUCT low residual at subnormal half-way points
 
 - Starting dev 918524d623aa4fb8657b2441b4c54d07744bc6e2; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 175 ahead / 0 behind. Exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.

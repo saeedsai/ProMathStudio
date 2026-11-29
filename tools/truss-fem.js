@@ -109,6 +109,8 @@
   // whose normalized quotient underflows in a separately compensated residual.
   function finiteSignedSum(values, name) {
     const terms = Array.from(values, value => finite(value, name));
+    // Under round-to-nearest, a nonempty sum of only negative zeros remains -0.
+    if (terms.length && terms.every(value => Object.is(value, -0))) return -0;
     const hasPositive=terms.some(value=>value>0),hasNegative=terms.some(value=>value<0);
     if (!(hasPositive&&hasNegative)) {
       // Same-sign terms cannot cancel an overflowing partial sum. Compensate in

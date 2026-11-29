@@ -1,3 +1,9 @@
+## Signed-zero applied-force resultants
+
+The JSON preview preserves IEEE-754 negative zero when every nodal force term on an axis is negative zero. A nonempty sum of only `-0` therefore remains `-0`; an empty sum remains `+0`, and a mixture of `+0` and `-0` follows round-to-nearest and produces `+0`. This is representation fidelity for API consumers and shortest-round-trip diagnostics, not a physical distinction between zero loads. Nonzero summation, cancellation, overflow checks and binary64 precision are unchanged.
+
+Node and registered Chromium regressions construct valid JSON with numeric negative-zero literals, verify both force axes, and verify mixed zero signs at desktop and 390px mobile widths.
+
 ## Exact section-result metadata
 
 After a successful section application, the `#section-result` element publishes shortest-round-trip binary64 data attributes for the common section properties: `area`, centroidal `Ixx/Iyy`, polar area moment `Jp` when representable, polar radius `rp`, centroidal radii `rx/ry`, conservative `Sx/Sy`, and the four signed extreme-fibre distances and four signed face moduli. The names encode units (`mm`, `mm²`, `mm³`, `mm⁴`) and axes explicitly. For L-angles, the same result additionally publishes `Ixy`, major/minor principal moments `I1/I2`, the principal-axis angle in degrees counter-clockwise from +x, principal radii, and the positive/negative principal extreme-fibre distances and section moduli. Existing rounded display text is unchanged.

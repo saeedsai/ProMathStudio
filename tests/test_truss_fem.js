@@ -669,6 +669,18 @@ test('inspectJSON computes immutable applied-force resultant in SI',()=>{
  const unloaded=JSON.parse(JSON.stringify(fem.examples.bar));
  unloaded.nodes.forEach(n=>{n.fx=0;n.fy=0;});unloaded.nodes[1].fixY=false;
  assert.deepEqual(fem.inspectJSON(JSON.stringify(unloaded)).appliedForce,{x:0,y:0});
+  // JSON numeric -0 is preserved by parsing; all-negative-zero resultants must
+  // retain the sign, while mixing +0 and -0 follows round-to-nearest and yields +0.
+  const negativeZeros=clone(fem.examples.bar);
+  negativeZeros.nodes.forEach(node=>{node.fx=0;node.fy=0;});
+  const negativeZeroJSON=JSON.stringify(negativeZeros).replace(/"(?:fx|fy)":0/g,
+    token=>token.replace(':0',':-0'));
+  const negativeZeroPreview=fem.inspectJSON(negativeZeroJSON);
+  assert.ok(Object.is(negativeZeroPreview.appliedForce.x,-0));
+  assert.ok(Object.is(negativeZeroPreview.appliedForce.y,-0));
+  const mixedZeroPreview=fem.inspectJSON(negativeZeroJSON.replace('"fx":-0','"fx":0'));
+  assert.ok(Object.is(mixedZeroPreview.appliedForce.x,0));
+  assert.ok(Object.is(mixedZeroPreview.appliedForce.y,-0));
  assert.throws(()=>fem.inspectJSON('{bad'),/Invalid truss JSON/);
  close(fem.solveDocument(fem.examples.bar).displacements[1].x,1e-5,1e-13);
 });

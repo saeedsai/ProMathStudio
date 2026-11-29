@@ -1,3 +1,10 @@
+## 2026-11-29 — Preserve negative zero in Truss preview force resultants
+
+- Fixed the standalone Truss FEM compensated sum so a nonempty list consisting entirely of IEEE-754 negative zeros retains `-0` in the JSON preview’s applied-force resultants.
+- Mixed +0/-0 and empty sums remain +0; ordinary nonzero sums and cancellation behavior are unchanged.
+- Added Node and Chromium regressions for both axes and mixed zero signs at desktop and 390px mobile widths.
+- Updated the standalone Truss source, tests and documentation together. Fresh exact-head Push and PR Quality are required; no release was attempted.
+
 ## 2026-11-29 — Preserve low PRODUCT residual at subnormal half-way rounding
 
 - Fixed a compatibility-fallback rounding defect where adding a tiny low product residual to a 0.5 fractional high part erased the residual and promoted a value just below a subnormal tie.

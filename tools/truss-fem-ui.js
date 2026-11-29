@@ -627,7 +627,7 @@
         ...selfWeight.nodalLoads.map(node=>[
           node.nodeId,node.fyN/1000,previewStatus,selfWeight.unknownDensityMemberCount
         ])];
-      const content=rows.map(row=>row.map(value=>'"'+csvCell(value).replace(/"/g,'""')+'"').join(',')).join('\\r\\n')+'\\r\\n';
+      const content=rows.map(row=>row.map(value=>'"'+csvCell(value).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
       downloadCsv('promath-truss-self-weight-loads.csv',content,'text/csv;charset=utf-8');
       const missing=selfWeight.unknownDensityMemberCount;
       status(complete

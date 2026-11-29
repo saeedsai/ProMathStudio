@@ -233,3 +233,16 @@
 - Local checkout remains absent (`/workspace/ProMathStudio`); no local Node/Playwright execution is claimed.
 - Main Quality #45360386408 and Pages #45360367251 remain the latest successful evidence on unchanged main from 24-Nov-2026. PR #191 still has zero independent reviews; branches unprotected, rulesets empty, branch-protection read inaccessible. No merge/deployment.
 - Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+
+## 29 November 2026, 17:40 CET — PRESERVE REAL CRLF IN SELF-WEIGHT CSV EXPORT
+
+- Starting dev `5d74c3aebcac298ffec532c5b79231c5a9f1982c`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 183 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (183 commits, 55 files), zero independent reviews.
+- Reviewed the just-added self-weight CSV source and browser test after correcting the exact-head Truss test's binary64 operation-order assertion.
+- Found that the exporter used a double-escaped JavaScript newline literal, yielding literal backslash-r/backslash-n text instead of CSV record separators; the first smoke assertion mirrored that mistake.
+- Changed row joining and termination to actual CRLF characters, then strengthened the browser regression to assert the actual CRLF terminator and reject stray carriage-return/line-feed characters. Existing BOM count, joint order, exact preview numeric parity, complete/partial/zero density, invalid-density refusal and signed-zero assertions remain.
+- Committed the UI source, registered browser test, plan/NEXT FIVE, ledger and changelog in one atomic commit. No root index.html synchronization is needed for the separate Truss Studio page.
+- Exact-head runs #46285020905 and #46285026285 for the parent candidate were in progress at step 8 and are superseded; fresh exact-head Push/PR Quality required.
+- Local checkout unavailable; no local Chromium/Playwright execution claimed.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest successful main evidence from 24-Nov-2026. PR #191 still has zero independent reviews and no verifiable protection; no merge/deployment.
+- Historical inventory remains 166 gaps / 95 partial, unchanged.

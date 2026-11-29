@@ -1,3 +1,8 @@
+## 2026-11-29 — Emit actual CRLF records in Truss self-weight CSV
+
+- Corrected the exporter’s row separator escaping so the generated CSV contains real CRLF records rather than literal backslash-r/backslash-n text.
+- Strengthened the registered browser regression to verify the actual CRLF terminator and reject stray CR/LF characters, while retaining BOM, row order, numeric parity, partial-density and signed-zero checks.
+
 ## 2026-11-29 — Align Truss self-weight test with binary64 operation order
 
 - Exact-head PR Quality found a strict equality mismatch between the hand-calculated member weight and the exponent-scaled production mass path (153.96440499999997 versus 153.964405).

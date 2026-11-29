@@ -1664,7 +1664,10 @@ def main():
             assert complete_self_weight['type'] == 'text/csv;charset=utf-8'
             assert complete_self_weight['prefix'] == [239, 187, 191]
             assert complete_self_weight['bomCount'] == 1
-            assert complete_self_weight['text'].endswith('\\r\\n')
+            assert complete_self_weight['text'].endswith('\r\n')
+            self_weight_content = complete_self_weight['text'].lstrip(chr(0xfeff))
+            without_crlf = self_weight_content.replace('\r\n', '')
+            assert '\r' not in without_crlf and '\n' not in without_crlf
             complete_rows = list(csv.reader(io.StringIO(
                 complete_self_weight['text'].lstrip(chr(0xfeff)), newline='')))
             assert complete_rows[0] == [

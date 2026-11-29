@@ -1,3 +1,7 @@
+## 2026-11-29 — Correct registry CLI test argv patch
+
+- Exact-head CI showed the new test tried to access sys on the dynamically imported builder module, which does not import it.
+- Updated the test to patch the test module's already-imported sys.argv. Production path validation and all symlink assertions remain unchanged; fresh exact-head Quality is required.
 ## 2026-11-29 — Repair registry check-mode regression syntax
 
 - Exact-head Push and PR Quality exposed a SyntaxError in the new check-mode symlink regression: a doubled backslash was emitted at a Python line continuation.

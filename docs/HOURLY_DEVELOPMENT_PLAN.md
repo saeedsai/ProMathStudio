@@ -1,3 +1,19 @@
+## Latest checkpoint — 29 November 2026, 12:10 CET — USE TEST MODULE ARGV FOR REGISTRY CLI FIXTURE
+
+- Candidate dev f20deb5c347fdfe9958b8c9e3294d8b854cf6f0c; main remains 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 174 ahead / 0 behind. PR #191 open/mergeable/synchronized (174 commits, 54 files), zero independent reviews; exactly dev/main, both unprotected; rulesets empty.
+- Exact-head Push Quality #46255856382 failed at structural step 7; PR Quality #46255861303 was still running when inspected. The first syntax correction compiled, but the new test then raised two subtest errors: it patched BUILDER_MODULE.sys.argv, although the dynamically loaded builder module does not import sys. The test module itself already imports sys.
+- Corrected the fixture to patch the test module's imported sys.argv directly. No production code, symlink checks, expected error, external-file assertions or CI configuration changed.
+- A focused isolated harness passed normal registry check and direct/ancestor symlink refusal, but it initially exposed a harness mismatch by giving the fake builder a sys attribute the real builder does not have. The exact CI logs identified this; the next local harness will mirror the actual module imports.
+- Fresh exact-head Push and PR Quality are required; the earlier failed run does not certify the correction. Main Quality #45360390636 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. No merge/deployment.
+- Release remains blocked by zero independent PR reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Certify registry read/write path integrity.** Acceptance: the test module imports and the direct-target/ancestor symlink --check regression passes using the test module's real sys.argv; generation mode also refuses both symlink forms; external files remain unchanged; normal deterministic check, atomic replacement, concurrent-edit, permission and cleanup tests pass; exact-head Push/PR Quality each complete all 218 steps with zero failures/skips.
+2. **P0 — Release PR #191 only after every governance gate is real.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push, force push and deletion; complete diff inspection; exact-head checks green; ordinary dev-to-main PR merge; successful main Quality, Pages deployment and hosted project save/import smoke.
+3. **P1 — Complete Data Tables PRODUCT underflow rounding coverage.** Acceptance: exact half-min-subnormal rounds to signed zero; 1.5, 2.5 and 3.5-min-subnormal ties round to the even neighboring subnormal; native BigInt/DataView and compatibility fallback agree; negative-zero sign is preserved; synchronized source/bundle parity.
+4. **P1 — Finish Data Tables formula and XLSX boundaries.** Acceptance: stable scientific-notation sorting, transactional reference rewrites, AF/AG/XFD formula boundaries, ZIP CRC/local-header/data-descriptor rejection with workbook preservation, and large-range aggregate tests.
+5. **P1 — Continue saved-project and Truss FEM verification.** Acceptance: v1/v2 project round-trips and restore-stage rollback on desktop/390px; independent Decimal references for seven truss section shapes, reactions/energy, mechanism rejection, Euler readiness and CSV labels.
 ## Latest checkpoint — 29 November 2026, 12:08 CET — REPAIR REGISTRY CHECK-MODE TEST SYNTAX
 
 - Candidate dev `f9ab730d0a789dbcf1526cb9cc03796df5b96ad6`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 173 ahead / 0 behind. PR #191 remains open/mergeable/synchronized (173 commits, 54 files), with zero independent reviews. Exactly dev/main exist; both are unprotected and repository rulesets are empty.

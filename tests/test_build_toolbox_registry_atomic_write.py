@@ -133,7 +133,7 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
                     with (
                         patch.object(BUILDER_MODULE, "OUTPUT", target),
                         patch.object(BUILDER_MODULE, "build", return_value=registry),
-                        patch.object(BUILDER_MODULE.sys, "argv", [str(BUILDER), "--check"]),
+                        patch.object(sys, "argv", [str(BUILDER), "--check"]),
                         patch.object(
                             BUILDER_MODULE.argparse.ArgumentParser, "error",
                             autospec=True, side_effect=SystemExit(2),

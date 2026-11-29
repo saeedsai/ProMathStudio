@@ -1,3 +1,10 @@
+## 29 November 2026, 12:10 CET — USE TEST MODULE ARGV FOR REGISTRY CLI FIXTURE
+
+- Exact-head Push Quality #46255856382 failed at structural step 7 after the context-manager syntax fix. The new test raised two subtest errors because it referenced BUILDER_MODULE.sys; the dynamically imported builder does not import sys. The test module already imports sys.
+- Changed the fixture to patch sys.argv from the test module. No production code or assertions changed. The PR workflow #46255861303 was still running at the time of inspection; fresh exact-head runs are required after this correction.
+- The previous isolated harness passed behavior but incorrectly gave its fake builder a sys attribute. The next local validation will use the actual import boundary.
+- Dev parent f20deb5c347fdfe9958b8c9e3294d8b854cf6f0c, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 174 ahead / 0 behind; PR #191 open/mergeable, zero independent reviews; only dev/main, both unprotected; rulesets empty and protection read 403.
+- Main Quality #45360390636 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. No merge/deployment. Historical inventory remains 166 gaps / 95 partial.
 ## 29 November 2026, 12:08 CET — REPAIR REGISTRY CHECK-MODE TEST SYNTAX
 
 - Exact-head Push #46255693859 and PR #46255697462 on `f9ab730d0a789dbcf1526cb9cc03796df5b96ad6` both failed at structural/unit step 7. The unittest loader reported a SyntaxError in the newly added test at line 133: a doubled backslash was emitted as a line-continuation marker. The suite discovered 624 tests, with one import error and one optional skip; browser checks were skipped after the structural gate.

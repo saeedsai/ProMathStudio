@@ -36,6 +36,19 @@ console.log('PASS scientific-notation tokenization and Euler implicit multiplica
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("PASS scientific-notation tokenization", result.stdout)
 
+    def test_browser_recovery_resets_wide_span_before_success(self):
+        smoke = (ROOT / "tests/smoke_ode_rk45_workload.py").read_text(encoding="utf-8")
+        recovery_start = smoke.index('page.locator("#ode-expression").fill("1")')
+        run = smoke.index('page.locator("#ode-run").click()', recovery_start)
+        recovery_setup = smoke[recovery_start:run]
+        self.assertIn('page.locator("#ode-start").fill("0")', recovery_setup)
+        self.assertIn('page.locator("#ode-end").fill("1")', recovery_setup)
+        self.assertIn('page.locator("#ode-initial").fill("0")', recovery_setup)
+        recovery_assertions = smoke[run:]
+        self.assertIn('assert "Adaptive Dormand–Prince" in recovery_output', recovery_assertions)
+        self.assertIn('assert page.locator("#ode-to-table").is_enabled()', recovery_assertions)
+        self.assertIn('assert page.locator("#ode-to-graph").is_enabled()', recovery_assertions)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js required")
     def test_forward_backward_rejections_and_recovery(self):
         js = r"""

@@ -23,3 +23,13 @@
 - The production RK45 change in `src/ode-tools.js` and synchronized standalone `index.html` remains in parent `4e2db715`; this follow-up changes the test plus living plan, ledger and changelog atomically. New exact-head Push/PR Quality required.
 - PR #191 remains open with zero independent reviews; branch protection remains unreadable to the integration (HTTP 403). No merge. Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production runs on main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; dev changes are not live. Historical inventory remains 166 gaps / 95 partial.
 
+
+
+## 29 November 2026 — REPAIR RK45 RECOVERY BROWSER FIXTURE
+
+- Starting dev `fed5a08345c3fe35550fe8dd1e1222819d6f3a6e`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; exactly dev/main branches; PR #191 open/mergeable/synchronized, 162 commits and 52 changed files; zero submitted reviews. Both branches report unprotected, rulesets empty, and branch-protection read returns HTTP 403 to the connected integration.
+- Exact-head Push Quality #46223531178 and PR Quality #46223535605 both failed at browser step 126 after all earlier checks passed. Both logs point to `tests/smoke_ode_rk45_workload.py:91`, where the recovery export button remained disabled.
+- Root cause: the smoke intentionally tested `1/0` after a valid wide-span run, then changed only the derivative to `1`. It retained the wide interval `[-1e12,+1e12]` and initial state 0, whose exact final state is 2e12, outside the solver's 1e12 state bound. The production solver correctly refused to complete the case after bounded stage-overflow retries exhausted its attempt budget; the old “not Repeated RK45” check did not establish success.
+- Reset recovery inputs to `t0=0`, `t1=1`, `y0=0`, assert the successful RK45 method and both export buttons enabled, and add a focused unittest to prevent the browser fixture from reusing the wide interval. No production solver behavior or CI gate changed.
+- Current checkpoint commits the smoke, direct unittest, living plan, ledger and changelog together in one Git tree/commit on existing dev. Full local Python/Chromium/build tests are unavailable because the checkout is absent; fresh exact-head Actions must certify the browser run.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest successful production evidence on unchanged main from 24-Nov-2026. No main merge or deployment. Historical inventory remains 166 gaps / 95 partial, unchanged.

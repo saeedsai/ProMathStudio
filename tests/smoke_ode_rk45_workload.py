@@ -85,9 +85,16 @@ def main():
         assert page.locator("#ode-to-table").is_disabled()
         assert page.locator("#ode-to-graph").is_disabled()
 
+        # Recover on a bounded interval. The preceding wide-span case intentionally
+        # leaves t0/t1 at ±1e12; dy/dt=1 cannot complete within the 1e12 state bound.
         page.locator("#ode-expression").fill("1")
+        page.locator("#ode-start").fill("0")
+        page.locator("#ode-end").fill("1")
+        page.locator("#ode-initial").fill("0")
         page.locator("#ode-run").click()
-        assert "Repeated RK45" not in page.locator("#ode-output").inner_text()
+        recovery_output = page.locator("#ode-output").inner_text()
+        assert "Adaptive Dormand–Prince" in recovery_output, recovery_output
+        assert "Repeated RK45" not in recovery_output, recovery_output
         assert page.locator("#ode-to-table").is_enabled()
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.locator("#ode-output").is_visible()

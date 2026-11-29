@@ -1,3 +1,9 @@
+## 2026-11-29 — Export seven-shape Truss section properties as CSV
+
+- Added a geometry-only section report export for all seven supported shapes, including area, centroid, centroidal/polar properties, signed face moduli and distances, radii, and L-angle principal properties.
+- Preserved shortest-round-trip numeric text, explicit unavailable values, one UTF-8 BOM and CRLF records. The report labels Jp as a polar area moment rather than a torsional constant and does not modify member inputs or applied loads.
+- Added a registered Chromium regression for all seven shapes, L-angle principal output, mobile visibility, Jp overflow with finite rp and member non-mutation. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-29 — Reject toolbox catalog symlink-swap races on platforms without O_NOFOLLOW
 
 - The shared regular-file reader now re-checks every path component after opening and compares a no-follow final-path `lstat` with the opened descriptor before reading. This closes final-file and ancestor-directory symlink replacement races when `O_NOFOLLOW` is unavailable.

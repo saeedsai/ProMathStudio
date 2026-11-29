@@ -1366,6 +1366,53 @@ def main():
                 for attribute, _ in section_metric_attributes:
                     assert page.locator('#section-result').get_attribute(attribute) is None, (shape, attribute)
 
+            # Export a geometry-only section report for all seven shapes; it must not apply values to a member.
+            page.evaluate("""() => {
+                const nativeCreate = URL.createObjectURL.bind(URL);
+                const nativeClick = HTMLAnchorElement.prototype.click;
+                window.__sectionCsvDownload = null;
+                URL.createObjectURL = blob => {
+                    window.__sectionCsvDownload = {blob, name:null};
+                    return nativeCreate(blob);
+                };
+                HTMLAnchorElement.prototype.click = function() {
+                    if (window.__sectionCsvDownload) window.__sectionCsvDownload.name = this.download;
+                };
+                window.__restoreSectionCsvCapture = () => {
+                    URL.createObjectURL = nativeCreate;
+                    HTMLAnchorElement.prototype.click = nativeClick;
+                };
+            }""")
+            before_section_csv = section_member_snapshot()
+            for shape, controls, dimensions in section_metadata_cases:
+                page.locator('#section-shape').select_option(shape)
+                for selector, value in controls.items():
+                    page.locator(selector).fill(value)
+                if shape == 'l-angle':
+                    page.set_viewport_size({'width': 390, 'height': 850})
+                    assert page.locator('#export-section-properties-csv').is_visible()
+                page.evaluate('window.__sectionCsvDownload = null')
+                page.locator('#export-section-properties-csv').click()
+                section_csv = page.evaluate("""async () => ({
+                    name: window.__sectionCsvDownload?.name,
+                    text: await window.__sectionCsvDownload?.blob.text()
+                })""")
+                assert section_csv['name'] == 'promath-truss-section-properties-' + shape + '.csv', section_csv
+                csv_text = section_csv['text']
+                assert csv_text.startswith('\\ufeff"Property","Value","Unit"\\r\\n'), repr(csv_text[:80])
+                assert csv_text.endswith('\\r\\n') and csv_text.count('\\ufeff') == 1
+                assert '"Shape","' in csv_text and '"Area A","' in csv_text
+                assert '"Polar area moment Jp (not a torsional constant)"' in csv_text
+                assert '"Polar radius of gyration rp"' in csv_text
+                normalized_records = csv_text.replace('\\r\\n', '')
+                assert '\\n' not in normalized_records and '\\r' not in normalized_records
+                if shape == 'l-angle':
+                    assert '"Principal major second moment I1"' in csv_text
+                    assert '"Principal minor second moment I2"' in csv_text
+                    page.set_viewport_size({'width': 1280, 'height': 850})
+                assert 'Section properties CSV exported' in page.locator('#status').inner_text()
+            assert section_member_snapshot() == before_section_csv, 'CSV export must not alter member inputs'
+
             # Jp can overflow while the centroidal inertias and polar radius remain representable.
             page.locator('#section-shape').select_option('solid-circle')
             page.locator('#section-diameter').fill('2.45e77')
@@ -1375,6 +1422,12 @@ def main():
             assert_section_result_metadata('solid-circle', {'diameter': 2.45e77})
             assert page.locator('#section-result').get_attribute('data-section-polar-second-moment-mm4') is None
             assert page.locator('#section-result').get_attribute('data-section-polar-radius-of-gyration-mm') is not None
+            page.evaluate('window.__sectionCsvDownload = null')
+            page.locator('#export-section-properties-csv').click()
+            overflow_section_csv = page.evaluate("""async () => await window.__sectionCsvDownload.blob.text()""")
+            assert '"Polar area moment Jp (not a torsional constant)","unavailable","mm⁴"' in overflow_section_csv
+            assert '"Polar radius of gyration rp","unavailable","mm"' not in overflow_section_csv
+            page.evaluate('window.__restoreSectionCsvCapture()')
             restore_section_member('AB', before_polar_overflow)
             for attribute, _ in section_metric_attributes:
                 assert page.locator('#section-result').get_attribute(attribute) is None, (attribute, 'overflow result must clear')

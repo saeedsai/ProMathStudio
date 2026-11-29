@@ -336,6 +336,31 @@
     else if($('section-axis').value.startsWith('principal-')) $('section-axis').value='width';
     updateSectionSketch();
   }
+  function readSectionProperties() {
+    const shape=$('section-shape').value;
+    const composite=shape==='channel'||shape==='i-section';
+    const angle=shape==='l-angle';
+    const rectangle=shape==='rectangle'||shape==='hollow-rectangle'||composite||angle;
+    const hollowRectangle=shape==='hollow-rectangle';
+    const hollowCircle=shape==='hollow-circle';
+    let dimensions;
+    if(rectangle) {
+      dimensions={width:$('section-width').value,height:$('section-height').value};
+      if(hollowRectangle) {
+        dimensions.innerWidth=$('section-inner-width').value;
+        dimensions.innerHeight=$('section-inner-height').value;
+      }
+      if(composite) {
+        dimensions.webThickness=$('section-web-thickness').value;
+        dimensions.flangeThickness=$('section-flange-thickness').value;
+      }
+      if(angle) dimensions.thickness=$('section-angle-thickness').value;
+    } else {
+      dimensions={diameter:$('section-diameter').value};
+      if(hollowCircle) dimensions.innerDiameter=$('section-inner-diameter').value;
+    }
+    return {shape,dimensions,rectangle,angle,properties:fem.sectionProperties(shape,dimensions)};
+  }
   function applySectionProperties() {
     try {
       const memberId=$('section-member').value;
@@ -344,29 +369,7 @@
       if(!matchingRows.length) throw Error('Choose an existing member.');
       if(matchingRows.length!==1) throw Error('Selected member ID is ambiguous.');
       const row=matchingRows[0];
-      const shape=$('section-shape').value;
-      const composite=shape==='channel'||shape==='i-section';
-      const angle=shape==='l-angle';
-      const rectangle=shape==='rectangle'||shape==='hollow-rectangle'||composite||angle;
-      const hollowRectangle=shape==='hollow-rectangle';
-      const hollowCircle=shape==='hollow-circle';
-      let dimensions;
-      if(rectangle) {
-        dimensions={width:$('section-width').value,height:$('section-height').value};
-        if(hollowRectangle) {
-          dimensions.innerWidth=$('section-inner-width').value;
-          dimensions.innerHeight=$('section-inner-height').value;
-        }
-        if(composite) {
-          dimensions.webThickness=$('section-web-thickness').value;
-          dimensions.flangeThickness=$('section-flange-thickness').value;
-        }
-        if(angle) dimensions.thickness=$('section-angle-thickness').value;
-      } else {
-        dimensions={diameter:$('section-diameter').value};
-        if(hollowCircle) dimensions.innerDiameter=$('section-inner-diameter').value;
-      }
-      const properties=fem.sectionProperties(shape,dimensions);
+      const {shape,rectangle,angle,properties}=readSectionProperties();
       const axis=$('section-axis').value;
       const validAxes=angle
         ? ['width','depth','principal-major','principal-minor']
@@ -421,6 +424,69 @@
     } catch(error) {
       clearSectionResult();
       $('section-result').textContent='Not applied: '+error.message;
+    }
+  }
+  function exportSectionPropertiesCsv() {
+    try {
+      const {shape,dimensions,properties,angle}=readSectionProperties();
+      const shapeName=shape==='rectangle'?'Solid rectangle':shape==='hollow-rectangle'?'Hollow rectangle':
+        shape==='solid-circle'?'Solid circle':shape==='hollow-circle'?'Hollow circle':
+        shape==='channel'?'Open channel (web left)':shape==='i-section'?'I-section':'L-angle (web left, bottom leg right)';
+      const rows=[['Property','Value','Unit'],['Shape',shapeName,'']];
+      const dimensionLabels={
+        width:['Outer width B','mm'],height:['Outer depth H','mm'],
+        innerWidth:['Inner width bi','mm'],innerHeight:['Inner depth hi','mm'],
+        diameter:['Outer diameter Do','mm'],innerDiameter:['Inner diameter Di','mm'],
+        webThickness:['Web thickness tw','mm'],flangeThickness:['Flange thickness tf','mm'],
+        thickness:['L-angle leg thickness t','mm']
+      };
+      for(const [key,value] of Object.entries(dimensions)) {
+        const label=dimensionLabels[key];
+        if(label) rows.push([label[0],value,label[1]]);
+      }
+      const add=(label,value,unit)=>rows.push([label,value===null||value===undefined?'unavailable':value,unit]);
+      add('Area A',properties.area,'mm²');
+      add('Centroid x',properties.centroid?.x,'mm');
+      add('Centroid y',properties.centroid?.y,'mm');
+      add('Centroidal second moment Ixx',properties.secondMoment,'mm⁴');
+      add('Centroidal second moment Iyy',properties.secondMomentPerpendicular,'mm⁴');
+      add('Polar area moment Jp (not a torsional constant)',properties.polarSecondMoment,'mm⁴');
+      add('Polar radius of gyration rp',properties.polarRadiusOfGyration,'mm');
+      add('Section modulus Sx',properties.sectionModulusX,'mm³');
+      add('Section modulus Sy',properties.sectionModulusY,'mm³');
+      add('Sx for +y face',properties.sectionModulusXPositive,'mm³');
+      add('Sx for -y face',properties.sectionModulusXNegative,'mm³');
+      add('Sy for +x face',properties.sectionModulusYPositive,'mm³');
+      add('Sy for -x face',properties.sectionModulusYNegative,'mm³');
+      add('cX to +y face',properties.extremeFiberDistanceAboutXPositive,'mm');
+      add('cX to -y face',properties.extremeFiberDistanceAboutXNegative,'mm');
+      add('cY to +x face',properties.extremeFiberDistanceAboutYPositive,'mm');
+      add('cY to -x face',properties.extremeFiberDistanceAboutYNegative,'mm');
+      add('Radius of gyration rx',properties.radiusOfGyrationX,'mm');
+      add('Radius of gyration ry',properties.radiusOfGyrationY,'mm');
+      if(angle) {
+        add('Product of inertia Ixy',properties.productOfInertia,'mm⁴');
+        add('Principal major second moment I1',properties.principalMomentMajor,'mm⁴');
+        add('Principal minor second moment I2',properties.principalMomentMinor,'mm⁴');
+        add('Principal major axis angle',properties.principalAxisAngleDegrees,'degrees CCW from +x');
+        add('Principal radius r1',properties.principalRadiusOfGyrationMajor,'mm');
+        add('Principal radius r2',properties.principalRadiusOfGyrationMinor,'mm');
+        add('Principal c1 to + face',properties.principalExtremeFiberDistanceMajorPositive,'mm');
+        add('Principal c1 to - face',properties.principalExtremeFiberDistanceMajorNegative,'mm');
+        add('Principal c2 to + face',properties.principalExtremeFiberDistanceMinorPositive,'mm');
+        add('Principal c2 to - face',properties.principalExtremeFiberDistanceMinorNegative,'mm');
+        add('Principal S1 to + face',properties.principalSectionModulusMajorPositive,'mm³');
+        add('Principal S1 to - face',properties.principalSectionModulusMajorNegative,'mm³');
+        add('Principal S2 to + face',properties.principalSectionModulusMinorPositive,'mm³');
+        add('Principal S2 to - face',properties.principalSectionModulusMinorNegative,'mm³');
+      }
+      rows.push(['Scope note','Jp is a polar area moment, not the Saint-Venant torsional constant.','']);
+      rows.push(['Scope note','Ideal prismatic section only; no fillets, shear centre, warping or design-code resistance.','']);
+      const content=rows.map(row=>row.map(value=>'"'+csvCell(value).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+      downloadCsv('promath-truss-section-properties-'+shape+'.csv',content,'text/csv;charset=utf-8');
+      status('Section properties CSV exported for '+shapeName+'.');
+    }catch(error){
+      status('Section properties CSV export failed: '+error.message,true);
     }
   }
   function isCurrentImport(request){return request===importRequest&&importPending;}
@@ -647,6 +713,7 @@
   $('section-member').addEventListener('change',clearSectionResult);
   $('section-axis').addEventListener('change',clearSectionResult);
   $('section-properties-apply').addEventListener('click',applySectionProperties);
+  $('export-section-properties-csv').addEventListener('click',exportSectionPropertiesCsv);
   $('load-example').addEventListener('click',()=>{renderModel(fem.getExample($('example').value));analyze();});
   $('reset').addEventListener('click',()=>{renderModel(fem.getExample($('example').value));analyze();});
   $('add-node').addEventListener('click',()=>{appendRow('nodes',{id:'N'+($('nodes').children.length+1),x:0,y:0,fixX:false,fixY:false,fx:0,fy:0});invalidate();});

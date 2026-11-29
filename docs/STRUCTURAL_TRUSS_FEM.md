@@ -14,6 +14,12 @@ The JSON preview preserves IEEE-754 negative zero when every nodal force term on
 
 Node and registered Chromium regressions construct valid JSON with numeric negative-zero literals, verify both force axes, and verify mixed zero signs at desktop and 390px mobile widths.
 
+## Section-property CSV export
+
+The section helper's **Export section properties CSV** action creates a geometry-only report for the currently selected shape without requiring a target member. It includes the entered dimensions, area, centroid, centroidal moments, polar area moment and radius, conservative and signed face section moduli, extreme-fibre distances, and centroidal radii of gyration. L-angle reports additionally include the product of inertia, major/minor principal moments, principal-axis angle, principal radii, signed principal face distances and principal section moduli.
+
+Numeric values use shortest-round-trip binary64 text, unavailable optional values are written explicitly as `unavailable`, and the file uses one UTF-8 BOM with CRLF records. The report does not write area or inertia into a member, change applied loads, or run the FEM solver. It labels Jp as a polar area moment—not the Saint-Venant torsional constant—and states the ideal-prismatic geometry limitations. The registered Chromium regression exports all seven shapes, checks the L-angle principal rows and the overflowing-Jp/finite-rp case, verifies the mobile action remains visible, and proves member inputs are unchanged.
+
 ## Exact section-result metadata
 
 After a successful section application, the `#section-result` element publishes shortest-round-trip binary64 data attributes for the common section properties: `area`, centroidal `Ixx/Iyy`, polar area moment `Jp` when representable, polar radius `rp`, centroidal radii `rx/ry`, conservative `Sx/Sy`, and the four signed extreme-fibre distances and four signed face moduli. The names encode units (`mm`, `mm²`, `mm³`, `mm⁴`) and axes explicitly. For L-angles, the same result additionally publishes `Ixy`, major/minor principal moments `I1/I2`, the principal-axis angle in degrees counter-clockwise from +x, principal radii, and the positive/negative principal extreme-fibre distances and section moduli. Existing rounded display text is unchanged.

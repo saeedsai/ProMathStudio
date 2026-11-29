@@ -1,3 +1,13 @@
+## 29 November 2026, 23:56 CET — Export seven-shape Truss section properties as CSV
+
+- Starting dev `ea2717758bfeabc2085f5a1d0c43ca8a6d801346`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 192 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 192 commits and 56 changed files; zero independent reviews.
+- Verified exact-head Push #46315856134 and PR #46315862736 both passed 218/218 with zero failures/skips on the starting SHA.
+- Added a geometry-only section-property CSV export to the standalone Truss Studio helper. It uses the same canonical section input path as the apply action, reports all seven shapes and all common properties, adds L-angle principal values, explicitly marks unavailable metrics, and documents that Jp is not a torsional constant.
+- Added registered Chromium coverage for all seven shapes, L-angle principal rows, mobile visibility, one-BOM/CRLF/shortest-round-trip output, the overflowing-Jp/finite-rp boundary, and non-mutation of member inputs.
+- Updated the Structural Truss contract, living plan and changelog. No root bundle edit is required because Truss Studio is an adjacent standalone page.
+- Local checkout is absent; full Python/Playwright/Node suite is not claimed. New exact-head Push/PR Quality is required.
+- PR #191 remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. No merge/direct main update. Main Quality and Pages last succeeded on unchanged main on 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 21:59 CET — Reject non-regular toolbox file inputs
 
 - Starting dev `11861c15069fafa4345b53b86897694af0bc17f7`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 190 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 190 commits and 56 changed files; zero independent reviews.

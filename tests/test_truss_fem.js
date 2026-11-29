@@ -47,6 +47,45 @@ test('legacy TrussStudio.example reads return independent editable SI copies',()
 });
 
 
+test('truss preview reports complete and partial lumped member self-weight without applying it to the model',()=>{
+ const model={
+  nodes:[
+   {id:'A',x:0,y:0,fixX:true,fixY:true,fx:0,fy:0},
+   {id:'B',x:2,y:0,fixX:false,fixY:true,fx:0,fy:0},
+   {id:'C',x:4,y:0,fixX:false,fixY:true,fx:0,fy:0}
+  ],
+  members:[
+   {id:'AB',a:'A',b:'B',E:200,area:1000,density:7850},
+   {id:'BC',a:'B',b:'C',E:200,area:1000,density:7850}
+  ]
+ };
+ const complete=fem.inspectJSON(JSON.stringify(model));
+ const memberWeight=15.7*9.80665;
+ assert.equal(complete.selfWeight.gravity,9.80665);
+ close(complete.selfWeight.totalWeightN,2*memberWeight,1e-14);
+ close(complete.selfWeight.knownWeightN,2*memberWeight,1e-14);
+ assert.deepEqual(complete.selfWeight.memberWeights.map(item=>item.weightN),[memberWeight,memberWeight]);
+ const loads=complete.selfWeight.nodalLoads;
+ assert.deepEqual(loads.map(item=>item.nodeId),['A','B','C']);
+ close(loads[0].fyN,-memberWeight/2,1e-14);
+ close(loads[1].fyN,-memberWeight,1e-14);
+ close(loads[2].fyN,-memberWeight/2,1e-14);
+ close(loads.reduce((sum,item)=>sum+item.fyN,0),-complete.selfWeight.totalWeightN,1e-14);
+ assert.equal(complete.appliedForce.y,0,'previewed self-weight must not alter applied loads');
+ assert.ok(fem.solve(model).members.every(member=>member.force===0),
+  'the preview is not silently included in the FEM solution');
+ assert.ok(Object.isFrozen(complete.selfWeight)&&Object.isFrozen(loads)&&Object.isFrozen(loads[0]));
+ const partialModel=clone(model);delete partialModel.members[1].density;
+ const partial=fem.inspectJSON(JSON.stringify(partialModel));
+ assert.equal(partial.selfWeight.totalWeightN,null,'missing density must not be treated as zero mass');
+ assert.equal(partial.selfWeight.unknownDensityMemberCount,1);
+ close(partial.selfWeight.knownWeightN,memberWeight,1e-14);
+ close(partial.selfWeight.nodalLoads[0].fyN,-memberWeight/2,1e-14);
+ close(partial.selfWeight.nodalLoads[1].fyN,-memberWeight/2,1e-14);
+ assert.equal(partial.selfWeight.nodalLoads[2].fyN,0);
+ assert.equal(partial.selfWeight.memberWeights[1].weightN,null);
+});
+
 test('truss JSON preview counts independently loaded free DOFs',()=>{
  const bar=clone(fem.examples.bar);
  let preview=fem.inspectJSON(JSON.stringify(bar));

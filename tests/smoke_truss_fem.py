@@ -41,7 +41,44 @@ def main():
             assert 'Analysis complete' in page.locator('#status').inner_text(), page.locator('#status').inner_text()
             initial_preview = page.locator('#preview-summary').inner_text()
             assert 'mass estimate unavailable · 3 members missing density' in initial_preview, initial_preview
+            initial_self_weight = page.locator('#self-weight-summary').inner_text()
+            assert 'total unavailable because 3 members are missing density' in initial_self_weight, initial_self_weight
+            assert 'Preview only' in initial_self_weight and 'not included in applied joint loads' in initial_self_weight
+            assert page.locator('#self-weight-members tr').count() == 3
+            assert page.locator('#self-weight-loads tr').count() == 3
             assert page.locator('#member-material-count').inner_text() == '3 members'
+            self_weight_data = page.evaluate("""() => {
+                const rows=[...document.querySelectorAll('#members tr')];
+                for (const row of rows) {
+                    const input=row.querySelector('[data-field="density"]');
+                    input.value='7850';
+                    input.dispatchEvent(new Event('input',{bubbles:true}));
+                    input.dispatchEvent(new Event('change',{bubbles:true}));
+                }
+                const expected=JSON.parse(JSON.stringify(ProMathTrussFEM.examples.triangle));
+                expected.members.forEach(member=>{member.density=7850;});
+                const reference=ProMathTrussFEM.inspectJSON(JSON.stringify(expected));
+                return {
+                    summary:document.querySelector('#self-weight-summary').textContent,
+                    members:[...document.querySelectorAll('#self-weight-members tr')].map(row=>
+                        [...row.cells].map(cell=>cell.textContent.trim())),
+                    nodes:[...document.querySelectorAll('#self-weight-loads tr')].map(row=>
+                        [...row.cells].map(cell=>cell.textContent.trim())),
+                    totalWeightN:reference.selfWeight.totalWeightN,
+                    appliedFyN:reference.appliedForce.y
+                };
+            }""")
+            assert 'Complete member self-weight estimate' in self_weight_data['summary'], self_weight_data
+            assert 'Preview only' in self_weight_data['summary'], self_weight_data
+            assert len(self_weight_data['members']) == 3 and all(row[1] != '—' for row in self_weight_data['members']), self_weight_data
+            assert len(self_weight_data['nodes']) == 3, self_weight_data
+            node_loads = [float(row[1].replace(',', '')) for row in self_weight_data['nodes']]
+            assert all(value <= 0 for value in node_loads), node_loads
+            assert math.isclose(sum(node_loads)*1000, -self_weight_data['totalWeightN'], rel_tol=1e-4), self_weight_data
+            assert self_weight_data['appliedFyN'] == -20000, self_weight_data
+            page.locator('#self-weight-details > summary').click()
+            assert page.locator('#self-weight-members').is_visible()
+            assert page.locator('#self-weight-loads').is_visible()
             member_details = page.locator('#member-material-details')
             assert not member_details.evaluate('(details) => details.open')
             member_summary = member_details.locator('summary')

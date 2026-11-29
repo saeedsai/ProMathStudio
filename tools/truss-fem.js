@@ -37,6 +37,7 @@
   const MAX_NODES = 80, MAX_MEMBERS = 240, MAX_IMPORT_BYTES = 1024 * 1024;
   const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   const MAX_NUMERIC_STRING_LENGTH = 256;
+  const STANDARD_GRAVITY = 9.80665;
   const finite = (v, name) => {
     if (typeof v === 'string') {
       if (v.length > MAX_NUMERIC_STRING_LENGTH) throw Error(name + ' must be a finite number.');
@@ -1453,6 +1454,46 @@
       : 0;
     // Never label a partial subtotal as total mass; explicit zero density is known data.
     const totalMemberMass = unknownDensityMemberCount === 0 ? knownMemberMassSubtotal : null;
+    // Uniform member self-weight is previewed as equivalent vertical nodal loads.
+    // Split each representable weight into a half and exact remainder so subnormal
+    // weights are not lost when weight/2 rounds to zero.
+    const memberWeights = Object.freeze(normalized.members.map(member => {
+      const weightN = member.mass === null ? null :
+        finite(member.mass * STANDARD_GRAVITY, 'Member ' + member.id + ' self-weight (N)');
+      const startWeightN = weightN === null ? null : weightN / 2;
+      const endWeightN = weightN === null ? null : weightN - startWeightN;
+      return Object.freeze({
+        memberId: member.id,
+        startNodeId: normalized.nodes[member.a].id,
+        endNodeId: normalized.nodes[member.b].id,
+        weightN,
+        startFyN: startWeightN === null ? null : -startWeightN,
+        endFyN: endWeightN === null ? null : -endWeightN
+      });
+    }));
+    const knownSelfWeights = memberWeights.filter(member => member.weightN !== null).map(member => member.weightN);
+    const knownSelfWeightN = knownSelfWeights.length
+      ? finiteSignedSum(knownSelfWeights, 'Known member self-weight subtotal (N)')
+      : 0;
+    const nodalSelfWeightTerms = normalized.nodes.map(() => []);
+    memberWeights.forEach((memberWeight, index) => {
+      if (memberWeight.weightN === null) return;
+      const member = normalized.members[index];
+      nodalSelfWeightTerms[member.a].push(memberWeight.startFyN);
+      nodalSelfWeightTerms[member.b].push(memberWeight.endFyN);
+    });
+    const nodalSelfWeightLoads = Object.freeze(normalized.nodes.map((node, index) => Object.freeze({
+      nodeId: node.id,
+      fyN: finiteSignedSum(nodalSelfWeightTerms[index], 'Joint ' + node.id + ' self-weight load (N)')
+    })));
+    const selfWeight = Object.freeze({
+      gravity: STANDARD_GRAVITY,
+      knownWeightN: knownSelfWeightN,
+      totalWeightN: unknownDensityMemberCount === 0 ? knownSelfWeightN : null,
+      unknownDensityMemberCount,
+      memberWeights,
+      nodalLoads: nodalSelfWeightLoads
+    });
     const appliedForce = Object.freeze({
       x: finiteSignedSum(normalized.nodes.map(node => node.fx), 'Applied force x (N)'),
       y: finiteSignedSum(normalized.nodes.map(node => node.fy), 'Applied force y (N)')
@@ -1496,6 +1537,7 @@
       knownMemberMassSubtotal,
       totalMemberMass,
       unknownDensityMemberCount,
+      selfWeight,
       // Per-member quantities stay in SI and are available even when the structure is unstable.
       memberMetrics: Object.freeze(normalized.members.map((member, index) => Object.freeze({
         id: member.id,

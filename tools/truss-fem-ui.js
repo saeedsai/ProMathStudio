@@ -500,6 +500,14 @@
           ? `known mass subtotal ${fmt(info.knownMemberMassSubtotal,4)} kg · ${info.unknownDensityMemberCount} ${missingDensityLabel} missing density`
           : `mass estimate unavailable · ${info.unknownDensityMemberCount} ${missingDensityLabel} missing density`;
       $('preview-summary').textContent=`Model overview · ${info.nodeCount} joints · ${info.memberCount} members · ${info.connectedComponentCount} ${components} · ${info.isolatedNodeCount} ${isolated} · total member length ${fmt(info.totalMemberLength,4)} m · axial member volume Σ(L·A) ${fmt(info.totalMemberVolume,4)} m³ · ${massSummary} · bounds ${fmt(bounds.width,4)} × ${fmt(bounds.height,4)} m · applied load ΣFx ${fmt(info.appliedForce.x/divisor,4)} ${unit}, ΣFy ${fmt(info.appliedForce.y/divisor,4)} ${unit} (${info.loadedDofCount} loaded DOFs). Topology is not a stability check.`;
+      const selfWeight=info.selfWeight;
+      const selfWeightSummary=selfWeight.totalWeightN!==null
+        ? `Complete member self-weight estimate ${fmt(selfWeight.totalWeightN/1000,5)} kN`
+        : `Known member self-weight subtotal ${fmt(selfWeight.knownWeightN/1000,5)} kN; total unavailable because ${selfWeight.unknownDensityMemberCount} ${selfWeight.unknownDensityMemberCount===1?'member is':'members are'} missing density`;
+      $('self-weight-summary').textContent=selfWeightSummary+` (g = ${selfWeight.gravity} m/s²). Uniform weight is lumped to the two endpoints as vertical downward loads. Preview only; it is not included in applied joint loads or analysis.`;
+      addResultRows('self-weight-members',selfWeight.memberWeights,member=>[
+        member.memberId,member.weightN===null?'—':fmt(member.weightN/1000,5)]);
+      addResultRows('self-weight-loads',selfWeight.nodalLoads,node=>[node.nodeId,fmt(node.fyN/1000,5)]);
       const eulerReadiness=fem.summarizeEulerInputReadiness(info.memberMetrics);
       $('member-material-count').textContent=`${eulerReadiness.total} ${eulerReadiness.total===1?'member':'members'}`;
       const eulerReadinessStatus=eulerReadiness.total===0
@@ -510,6 +518,8 @@
       status(`Preview ready · ${eulerReadinessStatus}`,false);
     } catch(error) {
       $('preview-summary').textContent='Preview unavailable: '+error.message;
+      $('self-weight-summary').textContent='Self-weight preview unavailable: '+error.message;
+      $('self-weight-members').replaceChildren();$('self-weight-loads').replaceChildren();
       $('member-material-count').textContent='Unavailable';
       const empty=el('tr',null);empty.append(el('td','Correct model inputs to see member metrics.',{colspan:14,class:'empty'}));$('member-metrics').replaceChildren(empty);
       $('plot').replaceChildren(svgNode('text',{x:310,y:190,'text-anchor':'middle'},'Correct model inputs to preview'));

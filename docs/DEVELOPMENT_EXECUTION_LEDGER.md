@@ -196,3 +196,15 @@
 - No application module or standalone index.html edit; the standalone bundle was unavailable and not required for this build-tool slice. Fresh exact-head Actions pending.
 - Branch protection read remains HTTP 403, rulesets empty, PR reviews zero; no merge. Main Quality and Pages remain successful on unchanged main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5 from 24-Nov-2026. Frozen inventory remains 166 gaps / 95 partial.
 
+
+
+## 2026-11-29 17:02 CET — Truss FEM lumped self-weight preview
+
+- Starting dev c39badc4814ff334e1ec8ddd6e72add880315e25; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; PR #191 open/mergeable, 180 commits ahead, zero independent reviews. Branch protection remains unverifiable (403); no merge attempted.
+- Confirmed both starting-head Quality workflows passed all 218 steps with zero failures/skips.
+- Added selfWeight to Truss FEM inspection output: standard gravity 9.80665 m/s², per-member m g, exact-remainder half-endpoint vertical nodal loads, known subtotal, complete total only when every density is known, and frozen member/node rows.
+- Added the standalone Truss Studio self-weight disclosure with member weights and equivalent nodal Fy. The UI explicitly says preview-only and not applied to the solve. Missing density remains unknown; no silent zero-mass assumption.
+- Added Node regression for complete and partial density models, two-member endpoint distribution, applied-force/solver non-mutation and frozen output. Extended registered Playwright smoke for missing/complete density, member and nodal load tables and unchanged applied force at 1280px/390px.
+- Updated Structural Truss contract, living plan, ledger and changelog in the same source/test commit. Root index.html was not changed because this is the separate Truss Studio page.
+- Local checkout unavailable. Focused V8 checks and exact-head GitHub Actions results are reported in the run checkpoint; full local repository suite is not claimed.
+- Historical frozen baseline remains 166 gaps / 95 partial.

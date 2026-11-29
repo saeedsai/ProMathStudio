@@ -1,3 +1,9 @@
+## Unreleased — Truss FEM lumped self-weight preview
+
+- Added a pre-solve member self-weight estimate using density, axial volume and standard gravity (9.80665 m/s²), with per-member weights and equivalent downward endpoint loads.
+- Missing density is reported as unknown with a known subtotal; the preview never silently treats missing density as zero and never changes the applied loads or FEM solve.
+- Added Node and registered desktop/mobile Chromium regressions for complete and partial density, load distribution and non-mutation.
+
 ## 2026-11-29 — Remove duplicated XLSX import module tail
 
 - Removed a stale duplicate suffix after the complete XLSX importer IIFE. The duplicate made inline script 31 syntactically invalid even though modular/standalone parity passed.

@@ -1,3 +1,9 @@
+## 2026-11-29 — Report unavailable project-storage snapshots
+
+- Preserve localStorage enumeration/access errors when the pre-import snapshot cannot be captured; if a later workspace restore fails, report that persistent rollback is incomplete instead of silently treating the missing snapshot as success.
+- Added a real-origin browser regression for a one-shot storage enumeration SecurityError followed by an injected Data Tables restore failure, including in-memory rollback and visible incomplete-persistence diagnostics.
+- Updated the project-format contract. Exact-head Push/PR Quality for this candidate is pending; this dev-only change is not released.
+
 ## 2026-11-29 — Align RK45 recovery export assertions
 
 - Exact-head structural checks exposed a mismatch between the new recovery unittest and browser smoke: the unittest required both Data Tables and Graphs exports, but the browser smoke only asserted Data Tables.

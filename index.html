@@ -3785,10 +3785,17 @@ self.onmessage=async ({data})=>{
         if(key!==null)entries.push([key,storage.getItem(key)]);
       }
       return {storage,entries};
-    }catch{return null;}
+    }catch(error){
+      // Keep the reason: if a later workspace restore fails, silently skipping
+      // storage rollback would incorrectly imply that the import was fully restored.
+      return {storage:null,entries:[],error};
+    }
   }
   function restoreProjectStorage(snapshot){
     if(!snapshot)return;
+    if(!snapshot.storage)
+      throw Error('pre-import snapshot unavailable: '+
+        (snapshot.error?.message||String(snapshot.error||'storage access denied')));
     const {storage,entries}=snapshot,original=new Map(entries),currentKeys=[];
     for(let index=0;index<storage.length;index++){
       const key=storage.key(index);

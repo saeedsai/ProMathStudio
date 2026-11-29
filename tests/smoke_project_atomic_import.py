@@ -122,6 +122,49 @@ def main():
             assert snapshot(page) == prior, target
             assert storage_snapshot(page) == prior_storage, (target, storage_snapshot(page), prior_storage)
 
+        # If localStorage cannot be enumerated before import, a later restore failure
+        # must be reported as incomplete rather than silently claiming full rollback.
+        page.evaluate("""() => {
+          const originalKey = Storage.prototype.key;
+          let blocked = false;
+          Storage.prototype.key = function(index) {
+            if (!blocked && String(new Error().stack || '').includes('snapshotProjectStorage')) {
+              blocked = true;
+              throw new DOMException('blocked by regression', 'SecurityError');
+            }
+            return originalKey.call(this, index);
+          };
+          window.__projectRollbackOriginalStorageKey = originalKey;
+          window.__projectRollbackStorageKeyWasBlocked = () => blocked;
+          const api = MathStudio.dataTables, originalRestore = api.restoreState;
+          api.restoreState = function(state) {
+            api.restoreState = originalRestore;
+            localStorage.setItem('promath-project-rollback-probe', 'mutated:unavailable-snapshot');
+            localStorage.setItem('promath-project-rollback-transient', 'unavailable-snapshot');
+            throw Error('injected dataTables failure after unavailable snapshot');
+          };
+        }""")
+        text = upload(page, good, True)
+        assert "injected dataTables failure after unavailable snapshot" in text, text
+        assert "rollback was incomplete" in text, text
+        assert "localStorage: pre-import snapshot unavailable" in text, text
+        assert "blocked by regression" in text, text
+        assert page.evaluate("window.__projectRollbackStorageKeyWasBlocked()")
+        assert snapshot(page) == prior
+        page.evaluate("""() => {
+          Storage.prototype.key = window.__projectRollbackOriginalStorageKey;
+          delete window.__projectRollbackOriginalStorageKey;
+          delete window.__projectRollbackStorageKeyWasBlocked;
+        }""")
+        failed_storage = storage_snapshot(page)
+        assert ["promath-project-rollback-probe", "mutated:unavailable-snapshot"] in failed_storage
+        assert ["promath-project-rollback-transient", "unavailable-snapshot"] in failed_storage
+        page.evaluate("""entries => {
+          localStorage.clear();
+          for (const [key, value] of entries) localStorage.setItem(key, value);
+        }""", prior_storage)
+        assert storage_snapshot(page) == prior_storage
+
         # v1 legacy project without matrix and customFunctions keys imports cleanly:
         # Matrix drafts are left as-is and functions are cleared, as before.
         legacy = json.loads(json.dumps(good)); legacy["version"] = 1

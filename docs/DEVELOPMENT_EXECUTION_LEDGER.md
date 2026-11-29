@@ -40,3 +40,13 @@
 - Exact-head Push #46227583741 and PR #46227588814 both failed at structural/unit step 7. The focused unittest expected both table and graph exports to be asserted by the registered smoke; the smoke only asserted table export. Both logs show this was the sole test failure (621 tests, one optional skip).
 - Added the missing Graphs export assertion to the successful bounded recovery path. The earlier fix resets the wide interval to [0,1], y0=0 before solving dy/dt=1, and explicitly checks the successful RK45 method. No production solver behavior or CI gates changed.
 - This assertion-alignment follow-up is committed atomically with the updated plan, ledger and changelog on dev. Fresh exact-head Push/PR Quality required; no main merge/deployment. Historical inventory remains 166 gaps / 95 partial.
+
+## 29 November 2026 — REPORT UNAVAILABLE PRE-IMPORT STORAGE SNAPSHOTS
+
+- Starting dev `ce0b2cdbfe921180f5107601d82889b3d7f2bc94`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 164 ahead / 0 behind; exactly dev/main branches.
+- Starting exact-head Push Quality #46227775534 and PR Quality #46227780607 both passed all 218 steps on the same starting dev SHA, zero failures/skips. PR #191 remains open/mergeable with zero independent reviews; both branches report unprotected, rulesets empty, branch-protection read 403.
+- Corrected a real rollback-reporting defect: inaccessible localStorage snapshot enumeration previously returned null and was silently treated as a successful storage rollback if a later workspace restore failed. The snapshot now retains its original error and rollback explicitly reports incomplete persistent restoration.
+- Added a real-origin browser regression: inject one Storage.prototype.key SecurityError during snapshot enumeration, then inject a Data Tables restore failure after mutating an auxiliary key and creating a transient key. Assert prior in-memory project restoration, explicit incomplete-rollback diagnostics, visible persistent mutations when no snapshot exists, and deterministic fixture cleanup.
+- Updated PROJECT_FORMAT, the living plan, this ledger and changelog with the source/test change. The standalone inline bridge is updated directly in root index.html; no separate module mirror.
+- Isolated JavaScript storage harness passes the normal snapshot/restore and unavailable-snapshot error paths. Full local Python/Chromium/build execution is unavailable because no repository checkout is mounted. New exact-head Push/PR Quality are pending; no merge/deployment.
+- Main Quality #45360386408 and Pages #45360367251 remain the latest verified successful production evidence on unchanged main from 24-Nov-2026. Frozen historical inventory remains 166 gaps / 95 partial, unchanged.

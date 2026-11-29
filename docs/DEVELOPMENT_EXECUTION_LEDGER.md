@@ -1,3 +1,12 @@
+## 29 November 2026, 19:01 CET — Stabilize XLSX adversarial fixture structural assertion
+
+- Starting dev `c3d42a9279b2dd32c436daeb498753f599a9c8c3`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 187 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.
+- Confirmed the browser fixture searches for the actual four-byte ZIP central-directory signature. A Python AST/bytes-literal check yielded bytes [80, 75, 1, 2].
+- Replaced an over-escaped structural assertion with a stable check for the signature-search call; the browser fixture retains the actual byte signature, disk-start mutation and workbook-preservation assertion. Production parser and standalone/source parity are unchanged.
+- Prior exact-head Push #46293675580 and PR #46293680765 were still installing browser dependencies; fresh exact-head runs required.
+- No local checkout/Playwright suite. Main Quality #45360386408 and Pages #45360367251 remain the latest successful evidence on main from 24-Nov-2026. PR #191 still lacks independent review and verifiable branch protection; no merge.
+- Frozen historical inventory remains 166 gaps / 95 partial.
+
 ## 29 November 2026, 18:59 CET — Correct the XLSX multi-disk adversarial fixture
 
 - Starting dev `c630e76b8eb860ad5068dabc1bb10e141b8850eb`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 186 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, zero independent reviews.

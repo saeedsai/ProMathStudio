@@ -1,3 +1,20 @@
+## Latest checkpoint — 29 November 2026, 19:01 CET — STABILIZE XLSX ADVERSARIAL FIXTURE STRUCTURAL CHECK
+
+- Starting dev `c3d42a9279b2dd32c436daeb498753f599a9c8c3`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 187 ahead / 0 behind; exactly dev/main. PR #191 remains open, mergeable and synchronized; zero independent reviews.
+- A second post-commit review verified the browser fixture now contains the correct Python bytes literal for the ZIP central-directory signature. The structural test's own string assertion was unnecessarily sensitive to multiple layers of backslash escaping; replaced it with a stable assertion that the fixture calls `multi_disk_entry.find(` and mutates bytes +34..+35. The browser test still uses the exact signature bytes and must reject the archive without changing workbook state.
+- The prior exact-head Push #46293675580 and PR #46293680765 were running at browser dependency installation (7 completed steps, zero failures/skips observed) and are superseded by this structural-test correction. Fresh exact-head Actions are required.
+- Python AST/bytes-literal validation passed: `b'PK\\x01\\x02'` compiles to bytes `[80, 75, 1, 2]`. No local repository checkout is mounted; full unittest/Playwright validation remains pending on GitHub Actions.
+- Main Quality #45360386408 and Pages deployment #45360367251 remain successful on unchanged main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` from 24-Nov-2026. PR #191 has zero independent reviews; branches unprotected, rulesets empty, branch-protection GET 403. No merge/direct main update.
+- Historical inventory remains frozen at **166 gaps / 95 partial**.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Release PR #191 only after every governance gate is verifiable.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full diff review; identical exact PR-head Push/PR Quality green; ordinary dev-to-main PR merge; successful main Quality, Pages deployment and hosted project save/import smoke. Until review/protection are satisfied, continue dev work and do not merge.
+2. **P1 — Complete Data Tables XLSX ZIP integrity.** Acceptance: stored/DEFLATE and signed/unsigned data-descriptor round-trips; end-record and per-entry disk-start checks; CRC/local-header/data-descriptor matching; overlap, path traversal, duplicate-entry and expanded-size attacks rejected before state mutation; invalid workbook relationships rejected; source/standalone parity; all 218 Quality steps green on the exact candidate.
+3. **P1 — Complete saved-project compatibility and rollback.** Acceptance: v1/v2 and legacy/partial round-trips; injected failure at each restore stage; exact in-memory and accessible-localStorage rollback; explicit incomplete reporting when snapshots are unavailable; desktop/390px tests and standalone/module parity.
+4. **P1 — Finish seven-shape Truss FEM reference/UI validation.** Acceptance: independent Decimal section properties for all seven shapes; L-angle principal axes; thin-wall/cavity and sub-ULP arithmetic; mixed-scale reactions/energy; mechanism rejection; Euler readiness/CSV labels; 1280px/390px regressions. Self-weight status/export remains explicit and non-mutating.
+5. **P1 — Advance the interactive Matrix Workbench foundation.** Acceptance: editable rectangular grids; add/subtract/multiply/transpose; determinant/inverse/rank/RREF and Ax=b; dimension mismatch, singularity, empty and ill-conditioned cases; independent numerical references; accessible desktop/mobile browser regressions.
+
 ## Latest checkpoint — 29 November 2026, 18:59 CET — CORRECT XLSX MULTI-DISK FIXTURE SIGNATURE
 
 ## Latest checkpoint — 29 November 2026, 18:59 CET — CORRECT XLSX MULTI-DISK FIXTURE SIGNATURE

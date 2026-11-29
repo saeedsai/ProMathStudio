@@ -1,3 +1,8 @@
+## 2026-11-29 — Stabilize XLSX ZIP adversarial fixture structural check
+
+- Kept the browser regression's exact central-directory signature bytes and disk-start mutation, while making the structural assertion check the signature-search call without brittle multi-layer escaping.
+- The production ZIP parser and standalone bundle are unchanged; new exact-head Quality must certify the structural and browser suites.
+
 ## 2026-11-29 — Correct XLSX multi-disk regression fixture
 
 - Corrected the adversarial ZIP fixture to search for the actual central-directory signature bytes rather than a literal backslash sequence.

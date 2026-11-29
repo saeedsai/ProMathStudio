@@ -1,3 +1,9 @@
+## 2026-11-29 — Repair registry check-mode regression syntax
+
+- Exact-head Push and PR Quality exposed a SyntaxError in the new check-mode symlink regression: a doubled backslash was emitted at a Python line continuation.
+- Replaced the line continuation with parenthesized context managers. All direct-target/ancestor symlink and external-file preservation assertions remain unchanged; no CI gate was weakened.
+- Fresh exact-head Quality is required to certify this correction.
+
 ## 2026-11-29 — Refuse symlinked registry reads in check mode
 
 - Hardened `scripts/build_toolbox_registry.py --check` to reject symlinked target and ancestor paths before reading the generated registry.

@@ -1,3 +1,11 @@
+## 29 November 2026, 12:08 CET — REPAIR REGISTRY CHECK-MODE TEST SYNTAX
+
+- Exact-head Push #46255693859 and PR #46255697462 on `f9ab730d0a789dbcf1526cb9cc03796df5b96ad6` both failed at structural/unit step 7. The unittest loader reported a SyntaxError in the newly added test at line 133: a doubled backslash was emitted as a line-continuation marker. The suite discovered 624 tests, with one import error and one optional skip; browser checks were skipped after the structural gate.
+- Corrected the test's multi-context-manager syntax using parentheses. No production code, symlink checks, external-file fixtures or assertions were changed or weakened.
+- The prior isolated path harness passed normal, direct-link and ancestor-link behavior but did not compile the committed unittest; the CI failure is the authoritative diagnosis. New exact-head Push/PR Quality required.
+- Current parent dev `f9ab730d0a789dbcf1526cb9cc03796df5b96ad6`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 173 ahead / 0 behind; PR #191 open/mergeable, zero independent reviews; only dev/main, both unprotected; rulesets empty, protection read 403.
+- Main Quality #45360390636 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. No merge/deployment. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 29 November 2026, 12:02 CET — REFUSE SYMLINKED REGISTRY READS IN CHECK MODE
 
 - Starting dev `36004e8392f4efe21decceaf5abaed282147f011`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 172 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (172 commits, 54 files), zero independent reviews.

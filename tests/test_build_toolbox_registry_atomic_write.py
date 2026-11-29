@@ -130,13 +130,15 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
 
             for target in (direct_link, ancestor_link):
                 with self.subTest(target=target):
-                    with patch.object(BUILDER_MODULE, "OUTPUT", target), \\
-                         patch.object(BUILDER_MODULE, "build", return_value=registry), \\
-                         patch.object(BUILDER_MODULE.sys, "argv", [str(BUILDER), "--check"]), \\
-                         patch.object(
-                             BUILDER_MODULE.argparse.ArgumentParser, "error",
-                             autospec=True, side_effect=SystemExit(2),
-                         ) as parser_error:
+                    with (
+                        patch.object(BUILDER_MODULE, "OUTPUT", target),
+                        patch.object(BUILDER_MODULE, "build", return_value=registry),
+                        patch.object(BUILDER_MODULE.sys, "argv", [str(BUILDER), "--check"]),
+                        patch.object(
+                            BUILDER_MODULE.argparse.ArgumentParser, "error",
+                            autospec=True, side_effect=SystemExit(2),
+                        ) as parser_error,
+                    ):
                         with self.assertRaises(SystemExit) as caught:
                             BUILDER_MODULE.main()
 

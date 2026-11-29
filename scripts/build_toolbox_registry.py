@@ -50,7 +50,7 @@ def write_atomic(path: Path, content: str) -> bool:
     staged = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\\n",
+            mode="w", encoding="utf-8", newline="\n",
             prefix=f".{path.name}-", suffix=".tmp",
             dir=path.parent, delete=False,
         ) as output:

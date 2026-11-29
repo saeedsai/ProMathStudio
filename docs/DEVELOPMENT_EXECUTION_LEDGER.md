@@ -1,3 +1,11 @@
+## 29 November 2026 — CORRECT ATOMIC REGISTRY NEWLINE MODE
+
+- Candidate dev `d2abd46f95f4e861cd9c3bcb1da87dd8a91494a1`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 open/mergeable (170 commits, 54 files), zero reviews; exactly dev/main, both unprotected; rulesets empty and protection read unavailable (403).
+- Exact-head Push #46245846453 and PR #46245850784 failed at step 5 (registry generation). Code inspection found an over-escaped `newline` argument in the new atomic writer; the new test fixture literals had the same escaping mistake.
+- Corrected both source and test newline escapes. Kept atomic replace, fsync, mode preservation, no-op, symlink and concurrent-edit checks intact; no CI gate or assertion was weakened.
+- Standalone index.html remains inaccessible at 1,325,406 bytes, so no modular app source/bundle was edited. New exact-head Push/PR Quality must verify the corrected commit.
+- Main Quality #45360386408 and Pages #45360367251 remain successful on `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` from 24-Nov-2026. Historical inventory remains **166 gaps / 95 partial**.
+
 ## 29 November 2026, 09:57 CET — ATOMIC TOOLBOX REGISTRY PUBLICATION
 
 - Starting dev `5c730ede3db1d2aabb8f9720a98e5190f44a3652`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 open/mergeable/synchronized (169 commits, 52 files), zero reviews; exactly dev/main, both unprotected; rulesets empty and branch-protection read unavailable (403).

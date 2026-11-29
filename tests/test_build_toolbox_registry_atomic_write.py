@@ -32,15 +32,15 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             target = root / "registry.json"
-            target.write_text("old\\n", encoding="utf-8")
+            target.write_text("old\n", encoding="utf-8")
             target.chmod(0o640)
 
-            self.assertTrue(BUILDER_MODULE.write_atomic(target, "new\\n"))
-            self.assertEqual(target.read_text(encoding="utf-8"), "new\\n")
+            self.assertTrue(BUILDER_MODULE.write_atomic(target, "new\n"))
+            self.assertEqual(target.read_text(encoding="utf-8"), "new\n")
             self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o640)
             timestamp = target.stat().st_mtime_ns
 
-            self.assertFalse(BUILDER_MODULE.write_atomic(target, "new\\n"))
+            self.assertFalse(BUILDER_MODULE.write_atomic(target, "new\n"))
             self.assertEqual(target.stat().st_mtime_ns, timestamp)
             self.assertEqual(list(root.glob(".registry.json-*.tmp")), [])
 
@@ -48,47 +48,47 @@ class AtomicToolboxRegistryWriteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             target = root / "registry.json"
-            target.write_text("original\\n", encoding="utf-8")
+            target.write_text("original\n", encoding="utf-8")
 
             with patch.object(BUILDER_MODULE.os, "replace",
                               side_effect=OSError("injected replace failure")):
                 with self.assertRaisesRegex(OSError, "injected replace failure"):
-                    BUILDER_MODULE.write_atomic(target, "replacement\\n")
+                    BUILDER_MODULE.write_atomic(target, "replacement\n")
 
-            self.assertEqual(target.read_text(encoding="utf-8"), "original\\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), "original\n")
             self.assertEqual(list(root.glob(".registry.json-*.tmp")), [])
 
     def test_concurrent_registry_edit_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             target = root / "registry.json"
-            target.write_text("original\\n", encoding="utf-8")
+            target.write_text("original\n", encoding="utf-8")
             real_fsync = os.fsync
 
             def edit_after_staging(file_descriptor):
                 real_fsync(file_descriptor)
-                target.write_text("external edit\\n", encoding="utf-8")
+                target.write_text("external edit\n", encoding="utf-8")
 
             with patch.object(BUILDER_MODULE.os, "fsync", side_effect=edit_after_staging):
                 with self.assertRaisesRegex(RuntimeError, "changed during write"):
-                    BUILDER_MODULE.write_atomic(target, "replacement\\n")
+                    BUILDER_MODULE.write_atomic(target, "replacement\n")
 
-            self.assertEqual(target.read_text(encoding="utf-8"), "external edit\\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), "external edit\n")
             self.assertEqual(list(root.glob(".registry.json-*.tmp")), [])
 
     def test_symlinked_registry_target_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             external = root / "external.json"
-            external.write_text("keep\\n", encoding="utf-8")
+            external.write_text("keep\n", encoding="utf-8")
             target = root / "registry.json"
             target.symlink_to(external)
 
             with self.assertRaisesRegex(ValueError, "symlinked toolbox registry"):
-                BUILDER_MODULE.write_atomic(target, "replacement\\n")
+                BUILDER_MODULE.write_atomic(target, "replacement\n")
 
             self.assertTrue(target.is_symlink())
-            self.assertEqual(external.read_text(encoding="utf-8"), "keep\\n")
+            self.assertEqual(external.read_text(encoding="utf-8"), "keep\n")
 
     def test_generator_uses_atomic_writer_instead_of_direct_write(self):
         source = BUILDER.read_text(encoding="utf-8")

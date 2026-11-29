@@ -1,3 +1,8 @@
+## 2026-11-29 — Correct atomic registry writer newline mode
+
+- Fixed an over-escaped newline mode in the registry's staged file writer and normalized the new regression fixtures to actual line feeds.
+- Retained all atomic-write, failure cleanup, concurrent-edit and symlink assertions. The previous exact-head Quality attempts failed at registry generation; fresh exact-head checks are required.
+
 ## 2026-11-29 — Atomically publish the planning-only toolbox registry
 
 - Replaced direct registry truncation/write with same-directory staging, flush/fsync, preserved file mode, concurrent-edit detection and atomic replacement.

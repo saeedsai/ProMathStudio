@@ -1,3 +1,20 @@
+## Latest checkpoint — 29 November 2026 — CORRECT ATOMIC REGISTRY NEWLINE MODE
+
+- Starting candidate dev `d2abd46f95f4e861cd9c3bcb1da87dd8a91494a1`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 remains open/mergeable, with 170 commits and 54 changed files; zero independent reviews. Exactly dev/main exist; both are unprotected, rulesets are empty, and branch-protection read is unavailable (403).
+- Exact-head Push [#46245846453](https://github.com/saeedsai/ProMathStudio/actions/runs/46245846453) and PR [#46245850784](https://github.com/saeedsai/ProMathStudio/actions/runs/46245850784) both failed at Quality step 5, “Generate planning-only toolbox registry and check determinism”. Source inspection found the writer passed a two-character backslash-plus-`n` value to Python's `newline` argument instead of the LF newline mode; the test fixture strings were over-escaped in the same edit.
+- Corrected the writer to use the actual LF newline mode and normalized test fixture literals to real line feeds. No assertions were removed, no CI gates changed, and the original atomic-write behavior remains.
+- The standalone HTML remains unavailable to the connected file reader at 1,325,406 bytes; no application module or bundle was edited. This correction stays within the standalone registry build script and its tests.
+- A focused isolated Python harness for the corrected writer behavior is being rerun; the earlier 4/4 run exercised the intended writer algorithm but did not catch the committed string-escaping mismatch. Fresh exact-head Push/PR workflows are required to certify the corrected committed source and tests.
+- Main Quality [#45360386408](https://github.com/saeedsai/ProMathStudio/actions/runs/45360386408) and Pages [#45360367251](https://github.com/saeedsai/ProMathStudio/actions/runs/45360367251) remain successful on main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5` from 24-Nov-2026; no newer deployment. Historical inventory remains **166 gaps / 95 partial**.
+
+### NEXT FIVE — 29 November 2026
+
+1. **P0 — Certify atomic registry publication on the corrected exact head.** Acceptance: registry-generation step 5 passes; new unittest passes; replace failure preserves old bytes; concurrent edits and symlinks are refused; both Push and PR Quality complete all 218 steps with zero failures/skips.
+2. **P0 — Release PR #191 only after every governance gate is real.** Acceptance: eligible independent approval; verifiable main protection requiring Quality and forbidding direct push/force/deletion; full diff inspection; exact-head checks green; ordinary PR merge; successful main Quality, Pages deployment and hosted project save/import smoke.
+3. **P1 — Complete Data Tables PRODUCT underflow rounding coverage.** Acceptance: exact half-min-subnormal rounds to signed zero; 1.5, 2.5 and 3.5-min-subnormal ties round to the even neighboring subnormal; native BigInt/DataView and compatibility fallback agree; negative sign is preserved.
+4. **P1 — Finish Data Tables formula and XLSX boundaries.** Acceptance: stable scientific-notation sorting, transactional reference rewrites, AF/AG/XFD boundaries, ZIP CRC/local-header/data-descriptor rejection with workbook preservation, and large-range aggregate tests.
+5. **P1 — Continue saved-project and Truss FEM verification.** Acceptance: v1/v2 project round-trips and restore-stage rollback on desktop/390px; independent Decimal references for seven truss section shapes, reactions/energy, mechanism rejection, Euler readiness and CSV labels.
+
 ## Latest checkpoint — 29 November 2026, 09:57 CET — ATOMIC TOOLBOX REGISTRY PUBLICATION
 
 - Starting refs verified from GitHub: dev `5c730ede3db1d2aabb8f9720a98e5190f44a3652`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; PR #191 is open, mergeable and synchronized (169 commits, 52 changed files), with zero submitted reviews. Exactly two branches exist (dev/main); both report `protected:false`. Rulesets are empty and the main protection endpoint is not available to the connected integration (HTTP 403). No merge or direct main update.

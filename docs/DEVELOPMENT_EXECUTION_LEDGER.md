@@ -1,3 +1,13 @@
+## 30 November 2026, 15:03 CET — Repair Truss exact-head step 215 and preserve principal-vector display precision
+
+- Starting dev `95e9178a127d048eb3dd0182edd0879166877b8a`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 207 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 207 commits and 56 changed files; independent reviews: 0.
+- Exact-head Push Quality #46416859685 and PR Quality #46416871632 both failed only at Truss browser step 215. The Truss Node suite passed 128/128 and browser/analytical steps 212/214 passed. Failure line 1518 inspected in both run logs.
+- Root cause: the test asserted the applied-member summary during a geometry-only CSV loop after selecting a shape. Shape selection intentionally clears the summary to prevent stale geometry results. Moved the summary assertion to the L-angle metadata workflow immediately after Apply; removed the invalid stale-state assertion while retaining CSV, exact component and no-member-mutation assertions.
+- Source improvement: the visible L-angle principal-axis vector previously rounded x/y to eight decimal places, displaying a subnormal x tilt as zero. The summary now uses shortest-round-trip formatting consistent with result attributes and CSV. Added normal and subnormal browser checks; the subnormal test compares x to 2.99999999999988e-28, y to 1, and restores the original member state.
+- Updated Truss contract, living plan/NEXT FIVE, ledger and changelog atomically with the UI source and Chromium regression. No root bundle change is required because Truss Studio is a separate standalone page.
+- Static anchor and uniqueness checks passed. Local checkout and Chromium are unavailable; fresh exact-head Push/PR Quality must certify the browser test. No merge/deployment.
+- PR #191 remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. Main Quality #45360386408 and Pages #45360367251 remain the latest successful production evidence on unchanged main on 24-Nov-2026. Frozen inventory remains 166 gaps / 95 partial.
+
 ## 30 November 2026, 12:30 CET — Clarify L-angle inertia-axis selector label
 
 - Starting dev `c504d0d63430320ba2c6b8c58b3fe6356d8dee7d`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 205 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 205 commits and 56 changed files; independent reviews: 0.

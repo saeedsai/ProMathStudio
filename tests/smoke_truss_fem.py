@@ -1447,6 +1447,11 @@ def main():
                 assert page.locator('#section-result').get_attribute('data-section-shape') == shape
                 assert_section_result_metadata(shape, dimensions)
                 if shape == 'l-angle':
+                    applied_l_angle_summary = page.locator('#section-result').inner_text()
+                    direction_x = page.locator('#section-result').get_attribute('data-section-principal-axis-direction-x')
+                    direction_y = page.locator('#section-result').get_attribute('data-section-principal-axis-direction-y')
+                    assert direction_x is not None and direction_y is not None
+                    assert f'I1 unit direction (vx, vy) ({direction_x}, {direction_y})' in applied_l_angle_summary
                     page.set_viewport_size({'width': 390, 'height': 850})
                     page.locator('#section-properties-apply').click()
                     assert_section_result_metadata(shape, dimensions)
@@ -1515,7 +1520,6 @@ def main():
                     assert '"Principal minor second moment I2"' in csv_text
                     assert '"Principal major-axis unit vector x component"' in csv_text
                     assert '"Principal major-axis unit vector y component"' in csv_text
-                    assert 'I1 unit direction (vx, vy)' in page.locator('#section-result').inner_text()
                     page.set_viewport_size({'width': 1280, 'height': 850})
                 assert 'Section properties CSV exported' in page.locator('#status').inner_text()
             assert section_member_snapshot() == before_section_csv, 'CSV export must not alter member inputs'
@@ -1540,6 +1544,20 @@ def main():
                 2.99999999999988e-28, rel_tol=5e-13, abs_tol=0.0)
             assert '"Principal major axis angle","90","degrees CCW from +x"' in subnormal_direction_csv
             assert section_member_snapshot() == before_section_csv, 'subnormal-axis CSV export must not alter member inputs'
+
+            # The applied-member summary must preserve the same shortest-round-trip vector
+            # as the machine-readable attributes and CSV, even when its x component is subnormal.
+            before_subnormal_apply = section_member_snapshot()
+            page.locator('#section-member').select_option('AB')
+            page.locator('#section-properties-apply').click()
+            subnormal_summary = page.locator('#section-result').inner_text()
+            subnormal_x = page.locator('#section-result').get_attribute('data-section-principal-axis-direction-x')
+            subnormal_y = page.locator('#section-result').get_attribute('data-section-principal-axis-direction-y')
+            assert subnormal_x is not None and subnormal_y == '1'
+            assert math.isclose(float(subnormal_x), 2.99999999999988e-28, rel_tol=5e-13, abs_tol=0.0)
+            assert f'I1 unit direction (vx, vy) ({subnormal_x}, {subnormal_y})' in subnormal_summary
+            restore_section_member('AB', before_subnormal_apply)
+            assert section_member_snapshot() == before_subnormal_apply, 'subnormal summary check must restore member inputs'
 
             # Jp can overflow while the centroidal inertias and polar radius remain representable.
             page.locator('#section-shape').select_option('solid-circle')

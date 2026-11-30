@@ -1,3 +1,9 @@
+## 2026-11-30 — Preserve principal-axis direction precision in Truss Studio
+
+- Fixed the Truss browser regression that inspected an applied-member summary after changing the geometry; the summary is intentionally cleared on shape selection. The summary assertion now runs immediately after applying the L-angle, while geometry-only CSV and member non-mutation checks remain.
+- The visible principal-axis vector now uses shortest-round-trip x/y formatting, so a true subnormal tilt near 3e-28 is not displayed as 0.00000000. Added normal and subnormal Chromium assertions matching summary text to result attributes and CSV, including member-state restoration.
+- Exact-head Push/PR Quality previously failed at Truss step 215; fresh runs on this commit are required. No merge or deployment.
+
 ## 2026-11-30 — Expose the true L-angle principal-axis direction
 
 - Exposed the normalized major principal eigenvector as an immutable `principalAxisDirection: {x,y}` property instead of requiring callers to reconstruct it from a rounded degree angle.

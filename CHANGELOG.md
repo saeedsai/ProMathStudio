@@ -1,3 +1,9 @@
+## 2026-11-30 — Retain mixed-scale L-angle principal eigenvectors
+
+- Geometry-normalized L-angle tensor recovery now activates when any of Ixx, Iyy or Ixy is subnormal, even if the largest inertia is normal. Principal signed face moduli retain the normalized eigenvalues instead of dividing quantized subnormal I2.
+- Principal extreme-fibre projections use a stable eigenvector from the normalized tensor near 0°/90°. This avoids the false component from `Math.cos(90°)` when the true eigenvector tilt is much smaller than the reported angle's binary64 resolution.
+- Added a 160-digit Decimal boundary regression for all four signed principal distances/moduli, BigInt/no-BigInt/no-DataView Node paths and registered 1280px/390px Chromium coverage. Isolated production-module checks passed; exact-head Push/PR Quality is required. No merge or deployment.
+
 ## 2026-11-30 — Retain subnormal L-angle principal face moduli
 
 - L-angle principal positive/negative elastic section moduli now use retained geometry-normalized principal eigenvalues when dimensional moments are subnormal, avoiding percent-level errors from dividing quantized subnormal moments by signed face distances. Ordinary section calculations retain their direct path.

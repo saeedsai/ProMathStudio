@@ -507,6 +507,7 @@
     let analyticRadiusOfGyrationX = null, analyticRadiusOfGyrationY = null;
     // Preserve normalized L-angle eigenvalues when the dimensional moments are subnormal.
     let principalMomentNormalization = null;
+    let principalAxisDirection = null;
     let analyticSectionModulusX = null, analyticSectionModulusY = null;
     let productOfInertia = null, principalMomentMajor = null, principalMomentMinor = null, principalAxisAngleDegrees = null;
     let principalRadiusOfGyrationMajor = null, principalRadiusOfGyrationMinor = null;
@@ -515,6 +516,21 @@
     let principalSectionModulusMajorPositive = null, principalSectionModulusMajorNegative = null;
     let principalSectionModulusMinorPositive = null, principalSectionModulusMinorNegative = null;
     let boundsWidth, boundsHeight, centroidX, centroidY;
+    // Compute the major eigenvector from the normalized tensor, not by taking
+    // cos/sin of a rounded angle. Near 0/90 degrees the latter can invent a
+    // component of about 6e-17 when the true component is much smaller.
+    const normalizedPrincipalDirection = (ixx, iyy, ixy, major) => {
+      const deltaX = major - ixx, deltaY = major - iyy;
+      let x = 1, y = 0;
+      if (Math.abs(deltaX) >= Math.abs(deltaY) && deltaX > 0) {
+        x = -ixy / deltaX; y = 1;
+      } else if (deltaY > 0) {
+        x = 1; y = -ixy / deltaY;
+      }
+      const magnitude = Math.hypot(x, y);
+      return magnitude > 0 && Number.isFinite(magnitude)
+        ? {x:x/magnitude,y:y/magnitude} : {x:1,y:0};
+    };
     if (angle) {
       const width = finite(dimensions.width, 'L-angle outer width B (mm)');
       const depth = finite(dimensions.height, 'L-angle outer depth H (mm)');
@@ -555,12 +571,13 @@
       secondMomentPerpendicular = sectionPropertySum(iyyTerms, 'L-angle Iyy (mm⁴)');
       productOfInertia = sectionPropertySum(pieceMetrics.map(piece=>piece.area*(piece.cx-centroidX)*(piece.cy-centroidY)),
         'L-angle product of inertia Ixy (mm⁴)');
-      // A subnormal tensor or an underflowed Ixy can lose orientation information
-      // even when the diagonal moments are representable. Re-evaluate the
+      // Any subnormal tensor component can lose relative precision or orientation
+      // even when the largest centroidal moment is normal. Re-evaluate the
       // two-rectangle geometry at unit scale, then restore physical units once.
       const physicalMomentScale = Math.max(secondMoment,secondMomentPerpendicular,Math.abs(productOfInertia));
       let normalizedLowExponentResolved = false;
-      if (physicalMomentScale < MIN_NORMAL || productOfInertia === 0) {
+      if (secondMoment < MIN_NORMAL || secondMomentPerpendicular < MIN_NORMAL ||
+          Math.abs(productOfInertia) < MIN_NORMAL) {
         const lengthScale = Math.max(width,depth);
         const lengthScaleSquared = lengthScale*lengthScale;
         if (Number.isFinite(lengthScaleSquared) && lengthScaleSquared >= MIN_NORMAL) {
@@ -629,6 +646,7 @@
             analyticRadiusOfGyrationX = candidate.rx;
             analyticRadiusOfGyrationY = candidate.ry;
             principalAxisAngleDegrees = candidate.angle;
+            principalAxisDirection = normalizedPrincipalDirection(normalizedIxx,normalizedIyy,normalizedIxy,normalizedMajor);
             normalizedLowExponentResolved = true;
           }
         }
@@ -717,6 +735,7 @@
         if (!(principalMomentMajor > 0) || !(principalMomentMinor > 0)) throw Error('L-angle principal second moment underflow; increase dimensions.');
         principalAxisAngleDegrees = finite(0.5*Math.atan2(-2*scaledIxy,scaledIxx-scaledIyy)*180/Math.PI,
           'L-angle principal-axis angle (degrees)');
+        principalAxisDirection = normalizedPrincipalDirection(scaledIxx,scaledIyy,scaledIxy,majorNormalized);
       }
       centroid = {x:centroidX,y:centroidY};
       axis = 'centroidal horizontal axis (Ixx)';
@@ -1156,7 +1175,10 @@
       // An L-angle is unsymmetric about both principal axes: retain the two
       // extreme-fibre distances and elastic moduli on each signed side.
       const theta = principalAxisAngleDegrees * Math.PI / 180;
-      const cosine = Math.cos(theta), sine = Math.sin(theta);
+      const trigCosine = Math.cos(theta), trigSine = Math.sin(theta);
+      const useEigenvector = Math.min(Math.abs(trigCosine),Math.abs(trigSine)) < Math.sqrt(Number.EPSILON);
+      const cosine = useEigenvector && principalAxisDirection ? principalAxisDirection.x : trigCosine;
+      const sine = useEigenvector && principalAxisDirection ? principalAxisDirection.y : trigSine;
       const legThickness = finite(dimensions.thickness,'L-angle leg thickness t (mm)');
       const vertices = [[0,0],[boundsWidth,0],[boundsWidth,legThickness],
         [legThickness,legThickness],[legThickness,boundsHeight],[0,boundsHeight]];

@@ -2313,6 +2313,49 @@ def main():
             assert abs(old_ry - expected_low_exponent_regular['ry']) > expected_low_exponent_regular['ry'] * 0.01
             assert abs(old_angle - expected_low_exponent_regular['angle']) > 1.0
 
+            # A normal Iyy must not hide subnormal Ixx/Ixy. The reported angle rounds
+            # to 90 degrees, but cos(90 degrees) is not the true principal-axis component.
+            subnormal_principal_tilt = page.evaluate("""() => {
+                const section = ProMathTrussFEM.sectionProperties('l-angle', {
+                    width: 1e-60, height: 1e-74, thickness: 1e-100
+                });
+                const oldMajorNegativeDistance = section.centroid.x *
+                    Math.cos(section.principalAxisAngleDegrees * Math.PI / 180) + section.centroid.y;
+                return {
+                    ixx: section.secondMoment, iyy: section.secondMomentPerpendicular,
+                    ixy: section.productOfInertia, angle: section.principalAxisAngleDegrees,
+                    oldMajorNegativeDistance,
+                    majorPositiveDistance: section.principalExtremeFiberDistanceMajorPositive,
+                    majorNegativeDistance: section.principalExtremeFiberDistanceMajorNegative,
+                    minorPositiveDistance: section.principalExtremeFiberDistanceMinorPositive,
+                    minorNegativeDistance: section.principalExtremeFiberDistanceMinorNegative,
+                    majorPositive: section.principalSectionModulusMajorPositive,
+                    majorNegative: section.principalSectionModulusMajorNegative,
+                    minorPositive: section.principalSectionModulusMinorPositive,
+                    minorNegative: section.principalSectionModulusMinorNegative
+                };
+            }""")
+            min_normal = 2.2250738585072014e-308
+            assert 0 < subnormal_principal_tilt['ixx'] < min_normal, subnormal_principal_tilt
+            assert subnormal_principal_tilt['iyy'] > min_normal, subnormal_principal_tilt
+            assert 0 < abs(subnormal_principal_tilt['ixy']) < min_normal, subnormal_principal_tilt
+            assert subnormal_principal_tilt['angle'] == 90, subnormal_principal_tilt
+            assert subnormal_principal_tilt['oldMajorNegativeDistance'] > subnormal_principal_tilt['majorNegativeDistance'] * 1e10, subnormal_principal_tilt
+            expected_subnormal_principal_tilt = {
+                'majorPositiveDistance': 9.9999999999998e-75,
+                'majorNegativeDistance': 2.00000000000042e-88,
+                'minorPositiveDistance': 4.99999999999995e-61,
+                'minorNegativeDistance': 5.00000000000005e-61,
+                'majorPositive': 8.33333333333375e-208,
+                'majorNegative': 4.16666666666592e-194,
+                'minorPositive': 6.66666666666653e-263,
+                'minorNegative': 6.6666666666664e-263
+            }
+            for key, expected in expected_subnormal_principal_tilt.items():
+                actual = subnormal_principal_tilt[key]
+                assert math.isfinite(actual) and math.isclose(actual, expected, rel_tol=5e-13, abs_tol=0.0), (
+                    key, actual, expected, subnormal_principal_tilt)
+
             # A max-dimension-only normalization loses the thin-axis inertia for B/H=1e304.
             # Axis-separated coordinates must retain representable radii and section moduli.
             extreme_aspect_composites = page.evaluate("""() => {

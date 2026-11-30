@@ -3234,3 +3234,57 @@ test('extreme-aspect L-angle signed centroidal face moduli match exact-binary64 
  assert.ok(Math.abs(section.sectionModulusYNegative*section.extremeFiberDistanceAboutYNegative/section.secondMomentPerpendicular-1)<=5e-13);
  assert.ok(Object.isFrozen(section));
 });
+
+
+test('L-angle principal eigenvector retains a sub-ulp tilt when one centroidal inertia is subnormal',()=>{
+ const dimensions={width:1e-60,height:1e-74,thickness:1e-100};
+ const original={...dimensions};
+ const references={
+  principalExtremeFiberDistanceMajorPositive:9.9999999999998e-75,
+  principalExtremeFiberDistanceMajorNegative:2.00000000000042e-88,
+  principalExtremeFiberDistanceMinorPositive:4.99999999999995e-61,
+  principalExtremeFiberDistanceMinorNegative:5.00000000000005e-61,
+  principalSectionModulusMajorPositive:8.33333333333375e-208,
+  principalSectionModulusMajorNegative:4.16666666666592e-194,
+  principalSectionModulusMinorPositive:6.66666666666653e-263,
+  principalSectionModulusMinorNegative:6.6666666666664e-263
+ };
+ const verify=(section,label)=>{
+  for(const [key,expected] of Object.entries(references)){
+   const actual=section[key];
+   assert.ok(Number.isFinite(actual)&&actual>0,label+' '+key+' must remain finite and positive');
+   assert.ok(Math.abs(actual/expected-1)<=5e-13,
+    label+' '+key+' '+actual+' must match the independent exact-binary64 Decimal reference '+expected);
+  }
+ };
+ const section=fem.sectionProperties('l-angle',dimensions);
+ const minNormal=2.2250738585072014e-308;
+ assert.ok(section.secondMoment>0&&section.secondMoment<minNormal,
+  'Ixx is subnormal');
+ assert.ok(section.secondMomentPerpendicular>minNormal,
+  'Iyy remains normal and must not hide the subnormal Ixx');
+ assert.ok(section.productOfInertia!==0&&Math.abs(section.productOfInertia)<minNormal,
+  'the nonzero product of inertia is also subnormal');
+ assert.equal(section.principalAxisAngleDegrees,90,
+  'the reported binary64 angle rounds to 90 degrees although the true major-axis x component is nonzero');
+ const oldMajorNegativeDistance=section.centroid.x*
+  Math.cos(section.principalAxisAngleDegrees*Math.PI/180)+section.centroid.y;
+ assert.ok(oldMajorNegativeDistance>section.principalExtremeFiberDistanceMajorNegative*1e10,
+  'cos(90 degrees) must reproduce the former fabricated principal-axis component');
+ const oldMinorModulus=section.principalMomentMinor/section.principalExtremeFiberDistanceMinorPositive;
+ assert.ok(Math.abs(oldMinorModulus/references.principalSectionModulusMinorPositive-1)>0.03,
+  'dividing the rounded subnormal I2 must reproduce the former greater-than-3% modulus error');
+ verify(section,'BigInt');
+ const originalBigInt=globalThis.BigInt;
+ try{
+  globalThis.BigInt=undefined;
+  verify(fem.sectionProperties('l-angle',dimensions),'no-BigInt compatibility');
+ }finally{globalThis.BigInt=originalBigInt;}
+ const originalDataView=globalThis.DataView;
+ try{
+  globalThis.DataView=undefined;
+  verify(fem.sectionProperties('l-angle',dimensions),'no-DataView compatibility');
+ }finally{globalThis.DataView=originalDataView;}
+ assert.deepEqual(dimensions,original,'section calculation must not mutate dimensions');
+ assert.ok(Object.isFrozen(section)&&Object.isFrozen(section.centroid));
+});

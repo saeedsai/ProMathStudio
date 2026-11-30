@@ -1363,6 +1363,8 @@ def main():
                 ("data-section-principal-moment-major-mm4", "principalMomentMajor"),
                 ("data-section-principal-moment-minor-mm4", "principalMomentMinor"),
                 ("data-section-principal-axis-angle-degrees", "principalAxisAngleDegrees"),
+                ("data-section-principal-axis-direction-x", "principalAxisDirection.x"),
+                ("data-section-principal-axis-direction-y", "principalAxisDirection.y"),
                 ("data-section-principal-radius-of-gyration-major-mm", "principalRadiusOfGyrationMajor"),
                 ("data-section-principal-radius-of-gyration-minor-mm", "principalRadiusOfGyrationMinor"),
                 ("data-section-principal-extreme-fiber-distance-major-positive-mm", "principalExtremeFiberDistanceMajorPositive"),
@@ -1380,8 +1382,10 @@ def main():
                     const result = document.querySelector('#section-result');
                     return fields.map(([attribute, property]) => ({
                         attribute,
-                        expected: typeof properties[property] === 'number' && Number.isFinite(properties[property])
-                            ? String(properties[property]) : null,
+                        expected: (() => {
+                            const value = property.split('.').reduce((current, key) => current?.[key], properties);
+                            return typeof value === 'number' && Number.isFinite(value) ? String(value) : null;
+                        })(),
                         actual: result.getAttribute(attribute)
                     }));
                 }""", {'shape': shape, 'dimensions': dimensions, 'fields': section_metric_attributes})
@@ -1509,9 +1513,33 @@ def main():
                 if shape == 'l-angle':
                     assert '"Principal major second moment I1"' in csv_text
                     assert '"Principal minor second moment I2"' in csv_text
+                    assert '"Principal major-axis unit vector x component"' in csv_text
+                    assert '"Principal major-axis unit vector y component"' in csv_text
+                    assert 'I1 unit direction (vx, vy)' in page.locator('#section-result').inner_text()
                     page.set_viewport_size({'width': 1280, 'height': 850})
                 assert 'Section properties CSV exported' in page.locator('#status').inner_text()
             assert section_member_snapshot() == before_section_csv, 'CSV export must not alter member inputs'
+
+            # The CSV must retain a principal-axis component far below cos(90°), rather than
+            # reconstructing the geometry direction from the rounded display angle.
+            page.locator('#section-shape').select_option('l-angle')
+            page.locator('#section-width').fill('1e-60')
+            page.locator('#section-height').fill('1e-74')
+            page.locator('#section-angle-thickness').fill('1e-100')
+            page.evaluate('window.__sectionCsvDownload = null')
+            page.locator('#export-section-properties-csv').click()
+            subnormal_direction_csv = page.evaluate("""async () => {
+                const bytes = new Uint8Array(await window.__sectionCsvDownload.blob.arrayBuffer());
+                return new TextDecoder('utf-8').decode(bytes.subarray(
+                    bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0));
+            }""")
+            subnormal_direction_rows = list(csv.reader(io.StringIO(subnormal_direction_csv)))
+            subnormal_direction_values = {row[0]: row[1] for row in subnormal_direction_rows[1:]}
+            assert subnormal_direction_values['Principal major-axis unit vector y component'] == '1'
+            assert math.isclose(float(subnormal_direction_values['Principal major-axis unit vector x component']),
+                2.99999999999988e-28, rel_tol=5e-13, abs_tol=0.0)
+            assert '"Principal major axis angle","90","degrees CCW from +x"' in subnormal_direction_csv
+            assert section_member_snapshot() == before_section_csv, 'subnormal-axis CSV export must not alter member inputs'
 
             # Jp can overflow while the centroidal inertias and polar radius remain representable.
             page.locator('#section-shape').select_option('solid-circle')
@@ -2358,7 +2386,9 @@ def main():
                     majorPositive: section.principalSectionModulusMajorPositive,
                     majorNegative: section.principalSectionModulusMajorNegative,
                     minorPositive: section.principalSectionModulusMinorPositive,
-                    minorNegative: section.principalSectionModulusMinorNegative
+                    minorNegative: section.principalSectionModulusMinorNegative,
+                    principalAxisDirectionX: section.principalAxisDirection.x,
+                    principalAxisDirectionY: section.principalAxisDirection.y
                 };
             }""")
             min_normal = 2.2250738585072014e-308
@@ -2366,6 +2396,11 @@ def main():
             assert subnormal_principal_tilt['iyy'] > min_normal, subnormal_principal_tilt
             assert 0 < abs(subnormal_principal_tilt['ixy']) < min_normal, subnormal_principal_tilt
             assert subnormal_principal_tilt['angle'] == 90, subnormal_principal_tilt
+            assert math.isclose(subnormal_principal_tilt['principalAxisDirectionX'], 2.99999999999988e-28,
+                rel_tol=5e-13, abs_tol=0.0), subnormal_principal_tilt
+            assert subnormal_principal_tilt['principalAxisDirectionY'] == 1, subnormal_principal_tilt
+            assert abs(subnormal_principal_tilt['principalAxisDirectionX'] -
+                math.cos(math.radians(subnormal_principal_tilt['angle']))) > 1e-18, subnormal_principal_tilt
             assert subnormal_principal_tilt['oldMajorNegativeDistance'] > subnormal_principal_tilt['majorNegativeDistance'] * 1e10, subnormal_principal_tilt
             expected_subnormal_principal_tilt = {
                 'majorPositiveDistance': 9.9999999999998e-75,

@@ -1243,6 +1243,7 @@
       extremeFiberDistanceAboutYPositive,extremeFiberDistanceAboutYNegative,
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),
       ...(angle ? {productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees,
+        principalAxisDirection:Object.freeze({x:principalAxisDirection.x,y:principalAxisDirection.y}),
         principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor,
         principalExtremeFiberDistanceMajorPositive,principalExtremeFiberDistanceMajorNegative,
         principalExtremeFiberDistanceMinorPositive,principalExtremeFiberDistanceMinorNegative,

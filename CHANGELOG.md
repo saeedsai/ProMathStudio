@@ -1,3 +1,10 @@
+## 2026-11-30 — Expose the true L-angle principal-axis direction
+
+- Exposed the normalized major principal eigenvector as an immutable `principalAxisDirection: {x,y}` property instead of requiring callers to reconstruct it from a rounded degree angle.
+- Truss Studio now publishes machine-readable x/y result attributes, shows the unit vector beside the principal-axis angle, and exports both dimensionless components to the section-properties CSV.
+- Added normal and subnormal mixed-scale Node/Chromium regressions. The subnormal fixture reports 90° while retaining a true x component near 3e-28; the BigInt and DataView compatibility paths are covered.
+- Fresh exact-head Push/PR Quality is required; this dev-only change is not released.
+
 ## 2026-11-30 — Clarify Truss L-angle inertia-axis selector
 
 - The section helper now labels the member selector “Inertia axis to apply” for L-angle, where both centroidal and principal I1/I2 options are available. Other shapes retain “Centroidal I to apply”; switching back restores that label.

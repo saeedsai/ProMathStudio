@@ -534,3 +534,16 @@
 - Updated docs/STRUCTURAL_TRUSS_FEM.md, this plan/NEXT FIVE and CHANGELOG.md in the same six-file atomic commit. No root index.html change is required because Truss Studio is a separate standalone page.
 - Static source/anchor/phrase assertions passed before commit. Full local Python/Playwright is unavailable; new exact-head Push/PR Quality remains pending.
 - No merge or deployment. Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. Frozen inventory remains 166 gaps / 95 partial.
+
+
+## 30 November 2026, 13:03 CET — EXPOSE THE TRUE L-ANGLE PRINCIPAL-AXIS VECTOR
+
+- Starting dev `3e7c99deed25ae29479083a3d95cda0776ffeb26`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare 206 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (206 commits, 56 changed files), zero independent reviews.
+- Verified current exact-head Push Quality #46410672875 and PR Quality #46410682368 both completed 218/218, zero failures/skips; Truss steps 212/214/215 passed.
+- Exposed the normalized L-angle major principal eigenvector as frozen `principalAxisDirection: {x,y}`. Previously the kernel used the true vector internally for signed face projections but external callers only received the rounded degree angle.
+- Added machine-readable DOM x/y attributes, visible vector summary and CSV component rows. The vector remains available when the reported angle rounds to 90° but the true x component is about 3e-28.
+- Added Node reference checks for standard and mixed-scale subnormal L-angle geometry, including BigInt/no-BigInt/no-DataView execution paths. Extended Chromium checks for normal metadata/summary/CSV and the subnormal vector CSV. Updated Structural Truss contract, living plan/NEXT FIVE, ledger and changelog in the same atomic commit.
+- Local checkout is absent; full local Node/Playwright execution is not claimed. Fresh exact-head Push/PR Quality must certify the new commit.
+- PR #191 still has zero independent reviews; both branches unprotected, rulesets empty, branch-protection read HTTP 403. No merge/deployment. Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main 0d8ac89f on 24-Nov-2026.
+- Historical inventory remains 166 gaps / 95 partial, unchanged.
+

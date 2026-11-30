@@ -730,3 +730,10 @@ The Truss Studio section helper explicitly lists what its seven supported shapes
 ## Inertia-axis selector terminology
 
 The section helper labels its member-application selector **Centroidal I to apply** for the symmetric and composite shapes, whose selectable options are centroidal Ixx/Iyy. For an L-angle it changes to **Inertia axis to apply**, because the selector also offers the major and minor principal moments I1/I2 in addition to the centroidal choices. Returning to another shape restores the centroidal label. This is a terminology correction only; it does not alter the selected inertia or any section calculation. The registered browser regression checks the label for all seven shape selections and verifies the L-angle-to-rectangle transition.
+
+
+## Machine-readable L-angle principal-axis direction
+
+The section-property API exposes the major principal-axis direction as an immutable unit vector, `principalAxisDirection: {x, y}`, in addition to the display angle. The vector is computed from the normalized inertia tensor/eigenvector path used for signed principal-face projections; it is not reconstructed from the rounded degree value. This matters when a binary64 angle rounds to exactly 90° even though the true x component is much smaller than `cos(90°)`.
+
+For the exact-binary64 regression geometry B=1e-60 mm, H=1e-74 mm and t=1e-100 mm, the displayed angle is 90° while the major-axis vector is approximately `(2.99999999999988e-28, 1)`. The section result publishes both components as `data-section-principal-axis-direction-x/y` attributes, and the section-properties CSV exports them as dimensionless rows. Consumers needing a reliable signed-face orientation should use this vector rather than reconstructing it from the rounded angle. The vector is a geometric orientation aid, not a design-code verification.

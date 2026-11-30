@@ -44,6 +44,8 @@
     ["data-section-principal-moment-major-mm4", "principalMomentMajor"],
     ["data-section-principal-moment-minor-mm4", "principalMomentMinor"],
     ["data-section-principal-axis-angle-degrees", "principalAxisAngleDegrees"],
+    ["data-section-principal-axis-direction-x", "principalAxisDirection.x"],
+    ["data-section-principal-axis-direction-y", "principalAxisDirection.y"],
     ["data-section-principal-radius-of-gyration-major-mm", "principalRadiusOfGyrationMajor"],
     ["data-section-principal-radius-of-gyration-minor-mm", "principalRadiusOfGyrationMinor"],
     ["data-section-principal-extreme-fiber-distance-major-positive-mm", "principalExtremeFiberDistanceMajorPositive"],
@@ -116,7 +118,7 @@
   }
   function setSectionResultMetricAttributes(result, properties) {
     SECTION_RESULT_METRIC_ATTRIBUTES.forEach(([attribute, property]) => {
-      const value=properties[property];
+      const value=property.split('.').reduce((current,key)=>current?.[key],properties);
       if(typeof value==='number'&&Number.isFinite(value)) result.setAttribute(attribute,roundTripNumber(value));
       else result.removeAttribute(attribute);
     });
@@ -399,7 +401,7 @@
         ? '; Ixx '+fmtSectionMoment(properties.secondMoment)+' mm⁴; Iyy '+fmtSectionMoment(properties.secondMomentPerpendicular)+' mm⁴; applied '+axisName+' '+fmtSectionMoment(appliedI)+' mm⁴'+centroidText
         : '; I '+fmtSectionMoment(properties.secondMoment)+' mm⁴ about any centroidal diameter'+centroidText;
       const principalMetrics=angle
-        ? '; Ixy '+fmtSectionMoment(properties.productOfInertia)+' mm⁴; principal I1 '+fmtSectionMoment(properties.principalMomentMajor)+' mm⁴; principal I2 '+fmtSectionMoment(properties.principalMomentMinor)+' mm⁴; principal r1 '+(properties.principalRadiusOfGyrationMajor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMajor,5)+' mm')+'; principal r2 '+(properties.principalRadiusOfGyrationMinor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMinor,5)+' mm')+'; I1 axis '+fmt(properties.principalAxisAngleDegrees,5)+'° counter-clockwise from +x'
+        ? '; Ixy '+fmtSectionMoment(properties.productOfInertia)+' mm⁴; principal I1 '+fmtSectionMoment(properties.principalMomentMajor)+' mm⁴; principal I2 '+fmtSectionMoment(properties.principalMomentMinor)+' mm⁴; principal r1 '+(properties.principalRadiusOfGyrationMajor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMajor,5)+' mm')+'; principal r2 '+(properties.principalRadiusOfGyrationMinor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMinor,5)+' mm')+'; I1 axis '+fmt(properties.principalAxisAngleDegrees,5)+'° counter-clockwise from +x; I1 unit direction (vx, vy) ('+fmt(properties.principalAxisDirection.x,8)+', '+fmt(properties.principalAxisDirection.y,8)+')'
         : '';
       const faceValue = value => value===null ? 'unavailable' : fmt(value,5);
       const principalSectionModuli=angle
@@ -471,6 +473,8 @@
         add('Principal major second moment I1',properties.principalMomentMajor,'mm⁴');
         add('Principal minor second moment I2',properties.principalMomentMinor,'mm⁴');
         add('Principal major axis angle',properties.principalAxisAngleDegrees,'degrees CCW from +x');
+        add('Principal major-axis unit vector x component',properties.principalAxisDirection?.x,'dimensionless');
+        add('Principal major-axis unit vector y component',properties.principalAxisDirection?.y,'dimensionless');
         add('Principal radius r1',properties.principalRadiusOfGyrationMajor,'mm');
         add('Principal radius r2',properties.principalRadiusOfGyrationMinor,'mm');
         add('Principal c1 to + face',properties.principalExtremeFiberDistanceMajorPositive,'mm');

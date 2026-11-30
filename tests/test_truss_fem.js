@@ -2093,6 +2093,11 @@ test('L-angle section returns centroidal and principal properties with validated
  close(angle.principalMomentMajor,2136969.904902401,1e-7);
  close(angle.principalMomentMinor,489010.48725446186,1e-7);
  close(angle.principalAxisAngleDegrees,57.953253999757194,1e-10);
+ assert.ok(angle.principalAxisDirection&&Object.isFrozen(angle.principalAxisDirection));
+ assert.ok(Math.abs(Math.hypot(angle.principalAxisDirection.x,angle.principalAxisDirection.y)-1)<=1e-15,
+  'principal major-axis direction must be a unit vector');
+ assert.ok(Math.abs(Math.atan2(angle.principalAxisDirection.y,angle.principalAxisDirection.x)*180/Math.PI-
+  angle.principalAxisAngleDegrees)<=1e-12,'principal direction must match the reported angle');
  close(angle.principalMomentMajor+angle.principalMomentMinor,angle.secondMoment+angle.secondMomentPerpendicular,1e-7);
  const theta=angle.principalAxisAngleDegrees*Math.PI/180;
  close(angle.productOfInertia*Math.cos(2*theta)+(angle.secondMoment-angle.secondMomentPerpendicular)*Math.sin(2*theta)/2,0,1e-7);
@@ -3256,6 +3261,15 @@ test('L-angle principal eigenvector retains a sub-ulp tilt when one centroidal i
    assert.ok(Math.abs(actual/expected-1)<=5e-13,
     label+' '+key+' '+actual+' must match the independent exact-binary64 Decimal reference '+expected);
   }
+  const direction=section.principalAxisDirection;
+  assert.ok(direction&&Number.isFinite(direction.x)&&Number.isFinite(direction.y),
+   label+' must expose its principal major-axis direction');
+  assert.ok(Object.isFrozen(direction),label+' principal direction must be immutable');
+  assert.equal(direction.y,1,label+' near-vertical principal direction retains its positive y component');
+  assert.ok(Math.abs(direction.x/2.99999999999988e-28-1)<=5e-13,
+   label+' principal direction must retain the sub-ulp x component');
+  assert.ok(Math.abs(direction.x-Math.cos(section.principalAxisAngleDegrees*Math.PI/180))>1e-18,
+   label+' direction must not be reconstructed from the rounded 90-degree angle');
  };
  const section=fem.sectionProperties('l-angle',dimensions);
  const minNormal=2.2250738585072014e-308;

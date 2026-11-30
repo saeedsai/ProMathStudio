@@ -949,6 +949,43 @@ test('inspectJSON cancels overflowing applied-moment products before validating 
  }
 });
 
+test('inspectJSON retains a representable low moment after normalized products underflow without BigInt',()=>{
+ const model=clone(fem.examples.bar);
+ model.nodes[0].x=1e308;model.nodes[0].y=1e308;
+ model.nodes[0].fx=1e305;model.nodes[0].fy=1e305;
+ model.nodes[1].x=1e108;model.nodes[1].y=0;
+ model.nodes[1].fx=0;model.nodes[1].fy=1e105;
+ model.nodes.push({id:'C',x:1,y:1,fixX:true,fixY:true,fx:0,fy:0});
+ const expected=1e108*(1e105*1000);
+ assert.equal(1e308*1e308,Infinity,'the cancelling cross-products exceed binary64');
+ assert.equal(1e-200*1e-200,0,'global factor normalization loses the low product');
+ assert.equal(fem.inspectJSON(JSON.stringify(model)).appliedMoment,expected,
+  'the BigInt path must retain the finite low product after exact cancellation');
+ const negative=clone(model);
+ negative.nodes[1].fy=-1e105;
+ assert.equal(fem.inspectJSON(JSON.stringify(negative)).appliedMoment,-expected,
+  'the BigInt path must preserve the sign of a low residual');
+ const originalBigInt=globalThis.BigInt;
+ try{
+  globalThis.BigInt=undefined;
+  const fallback=fem.inspectJSON(JSON.stringify(model));
+  assert.equal(fallback.appliedMoment,expected,
+   'the compatibility fallback must retain the low product after the larger terms cancel');
+  assert.equal(fem.inspectJSON(JSON.stringify(negative)).appliedMoment,-expected,
+   'the compatibility fallback must preserve the sign of a low residual');
+ }finally{
+  globalThis.BigInt=originalBigInt;
+ }
+ const originalDataView=globalThis.DataView;
+ try{
+  globalThis.DataView=undefined;
+  assert.equal(fem.inspectJSON(JSON.stringify(model)).appliedMoment,expected,
+   'the no-DataView compatibility path must retain the low product');
+ }finally{
+  globalThis.DataView=originalDataView;
+ }
+});
+
 test('inspectJSON rejects nonfinite global moment instead of returning invalid preview physics',()=>{
  const huge=clone(fem.examples.bar);
  huge.nodes[0].x=1e200;huge.nodes[1].x=1e200+1e190;

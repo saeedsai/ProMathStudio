@@ -20,6 +20,12 @@ The JSON preview computes the signed moment about the global origin from each no
 
 The Node regression uses a node at (x=y=10^{200},mathrm m) with equal (F_x=F_y=10^{200},mathrm{kN}): its two individual products overflow with opposite signs and cancel exactly. A second node contributes a finite (10^{203},mathrm{N,m}) remainder. The test verifies both the BigInt exact path and the no-BigInt compatibility fallback; the existing genuine-overflow rejection remains.
 
+## Exponent-preserving applied-moment fallback
+
+When BigInt or DataView is unavailable, the JSON preview's signed cross-product sum no longer scales every x-factor and force-factor by separate global maxima before multiplying. That normalization can underflow a small product to zero even when larger opposite products cancel and leave a representable residual. The compatibility path now decomposes each finite factor into a binary mantissa and exponent, accumulates signed products in exponent buckets with compensation, and only rescales after higher-magnitude terms cancel. Bucket compensation is retained as a separate component; an exactly cancelled accumulator restarts at the next exponent. The final resultant is still required to be finite.
+
+The Node regression uses two equal-and-opposite (10^{308}×10^{308}) cross-products and a remaining (10^{108}×(10^{105}×1000)) product. It verifies the BigInt implementation, the no-BigInt fallback, the no-DataView fallback, and both residual signs. The fixture specifically reproduces the former normalized-product underflow ((10^{-200})^2=0) while the physical moment remains representable. Existing genuine-resultant-overflow rejection remains covered.
+
 ## Section-property CSV export
 
 The section helper's **Export section properties CSV** action creates a geometry-only report for the currently selected shape without requiring a target member. It includes the entered dimensions, area, centroid, centroidal moments, polar area moment and radius, conservative and signed face section moduli, extreme-fibre distances, and centroidal radii of gyration. L-angle reports additionally include the product of inertia, major/minor principal moments, principal-axis angle, principal radii, signed principal face distances and principal section moduli.

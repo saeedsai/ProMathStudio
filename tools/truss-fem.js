@@ -214,14 +214,70 @@
       return [finite(pair[0], name), finite(pair[1], name)];
     });
     if (typeof BigInt !== 'function' || typeof DataView !== 'function') {
-      const leftScale = Math.max(0, ...terms.map(pair => Math.abs(pair[0])));
-      const rightScale = Math.max(0, ...terms.map(pair => Math.abs(pair[1])));
-      if (leftScale === 0 || rightScale === 0) return 0;
-      const normalized = terms.map(([left, right]) => (left / leftScale) * (right / rightScale));
-      const total = finiteSignedSum(normalized, name);
-      if (total === 0) return 0;
-      const magnitude = positiveProduct(Math.abs(total), leftScale, rightScale);
-      return finite(total < 0 ? -magnitude : magnitude, name);
+      // Keep each product's exponent until large terms have cancelled. Scaling both
+      // factors by global maxima can underflow a small but representable residual:
+      // (1e108 * 1e108) vanishes beside cancelling (1e308 * 1e308) terms.
+      const buckets = new Map();
+      const add = (state, value) => {
+        const next = state.sum + value;
+        state.correction += Math.abs(state.sum) >= Math.abs(value)
+          ? (state.sum - next) + value
+          : (value - next) + state.sum;
+        state.sum = next;
+      };
+      const binaryParts = value => {
+        const absolute = Math.abs(value);
+        let exponent = Math.floor(Math.log2(absolute));
+        exponent = Math.max(-1074, Math.min(1023, exponent));
+        let mantissa = absolute / Math.pow(2, exponent);
+        if (mantissa < 1) { mantissa *= 2; exponent--; }
+        else if (mantissa >= 2) { mantissa /= 2; exponent++; }
+        return {negative:value < 0, mantissa, exponent};
+      };
+      for (const [left, right] of terms) {
+        if (left === 0 || right === 0) continue;
+        const a = binaryParts(left), b = binaryParts(right);
+        let mantissa = a.mantissa * b.mantissa;
+        let exponent = a.exponent + b.exponent;
+        if (mantissa >= 2) { mantissa /= 2; exponent++; }
+        let bucket = buckets.get(exponent);
+        if (!bucket) { bucket = {sum:0, correction:0}; buckets.set(exponent, bucket); }
+        add(bucket, a.negative !== b.negative ? -mantissa : mantissa);
+      }
+      let scaleExponent = null;
+      const accumulated = {sum:0, correction:0};
+      for (const [exponent, bucket] of Array.from(buckets.entries()).sort((a, b) => b[0] - a[0])) {
+        for (const value of [bucket.sum, bucket.correction]) {
+          if (value === 0) continue;
+          if (scaleExponent === null) {
+            scaleExponent = exponent;
+            accumulated.sum = value;
+            continue;
+          }
+          const difference = exponent - scaleExponent;
+          const scaled = difference < -1074 ? 0 : value * Math.pow(2, difference);
+          if (scaled === 0) continue;
+          add(accumulated, scaled);
+          if (accumulated.sum + accumulated.correction === 0) {
+            scaleExponent = null;
+            accumulated.sum = 0;
+            accumulated.correction = 0;
+          }
+        }
+      }
+      const normalized = accumulated.sum + accumulated.correction;
+      if (scaleExponent === null || normalized === 0) return 0;
+      let mantissa = Math.abs(normalized);
+      const adjustment = Math.floor(Math.log2(mantissa));
+      mantissa /= Math.pow(2, adjustment);
+      const resultExponent = scaleExponent + adjustment;
+      let magnitude;
+      if (resultExponent > 1023) magnitude = Infinity;
+      else if (resultExponent >= -1022) magnitude = mantissa * Math.pow(2, resultExponent);
+      else if (resultExponent >= -1075) {
+        magnitude = (mantissa * Math.pow(2, resultExponent + 1022)) * 2.2250738585072014e-308;
+      } else magnitude = 0;
+      return finite(normalized < 0 ? -magnitude : magnitude, name);
     }
     const zero = BigInt(0), one = BigInt(1);
     const shift32 = BigInt(32), shift52 = BigInt(52), shift63 = BigInt(63);

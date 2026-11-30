@@ -1,3 +1,9 @@
+## 2026-11-30 — Preserve finite Truss moments in the no-BigInt compatibility fallback
+
+- Replaced global factor normalization in the no-BigInt/no-DataView product-sum fallback with exponent-bucketed compensated accumulation. This prevents a small representable moment product from underflowing to zero before much larger opposite products cancel.
+- Added positive/negative residual regressions after overflowing opposite cross-products, covering BigInt, no-BigInt and no-DataView execution. The BigInt path and genuine final-resultant overflow rejection are unchanged.
+- Isolated V8 execution of the modified production module passed; fresh exact-head Push/PR Quality is required. No merge or deployment.
+
 ## 2026-11-30 — Preserve finite Truss moments when individual cross-products overflow
 
 - The Truss JSON preview now exactly accumulates range-lost signed moment products before validating the final resultant. Opposite products that individually overflow may cancel to a representable finite moment; ordinary finite products keep their prior rounding.

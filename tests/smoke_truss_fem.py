@@ -1396,15 +1396,16 @@ def main():
             # The live result is also a p.hint; select only the descriptive help paragraph.
             section_help = page.locator('#section-helper > p.hint:not(#section-result)')
             assert section_help.count() == 1, 'section helper selector must exclude the live result status'
-            section_help_text = section_help.inner_text()
+            section_help_text = section_help.inner_text().casefold()
             for phrase in (
                 'polar area moment Jp (not a torsional constant)',
                 'positive/negative extreme-fibre distances and face moduli',
                 'all seven shapes also report Ixy and principal moments I1/I2',
                 'principal radii and the major-axis angle and unit direction',
                 'the asymmetric L-angle additionally reports signed principal-face distances and moduli',
+                'when Ixx=Iyy, every direction is principal',
             ):
-                assert phrase in section_help_text, (phrase, section_help_text)
+                assert phrase.casefold() in section_help_text, (phrase, section_help_text)
             page.set_viewport_size({'width': 390, 'height': 850})
             assert section_help.is_visible()
             assert section_help.evaluate('(element) => element.scrollWidth <= element.clientWidth'), \

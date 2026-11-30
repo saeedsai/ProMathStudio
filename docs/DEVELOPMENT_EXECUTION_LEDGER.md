@@ -1,3 +1,12 @@
+## 30 November 2026, 16:58 CET — Repair exact-head Truss help-text browser regression
+
+- Starting dev `1e7e43c23cd5b45c944d3acde1ef9238c524550a`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 209 ahead / 0 behind; exactly dev/main, both unprotected; rulesets empty. PR #191 open/mergeable/synchronized, 209 commits and 56 changed files; independent reviews: 0; review threads: 0.
+- Exact-head Push Quality #46448874775 and PR Quality #46448886487 both failed only at Truss browser step 215. Decoded logs identify a help-text assertion mismatch: expected “all seven shapes also report Ixy and principal moments I1/I2”, actual source used uppercase “All” and comma punctuation after Ixy. Truss Node tests passed 129/129; steps 212 and 214 passed.
+- Updated standalone Truss help text to use the tested “Ixy and principal moments” wording and to clarify that all directions are principal when Ixx=Iyy, with +x only a deterministic display reference. Updated the Chromium regression to compare case-insensitively and explicitly assert the equal-moment non-uniqueness statement.
+- Updated `docs/STRUCTURAL_TRUSS_FEM.md`, this hourly plan/NEXT FIVE, ledger and changelog in the same atomic commit. Frozen historical inventory remains 166 gaps / 95 partial. No root bundle change is required because Truss Studio is a separate standalone page.
+- Python AST parse and isolated help-text contract assertions passed. Local checkout/Chromium unavailable; fresh exact-head Push and PR Quality are required to certify all 218 checks, especially Truss step 215.
+- PR #191 remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. No merge or deployment. Latest accessible Main Quality #45360386408 and Pages #45360367251 are successful on unchanged main from 24-Nov-2026.
+
 ## 30 November 2026, 15:58 CET — Expose principal-axis decomposition for all seven Truss section shapes
 
 - Starting dev `93a80ef8667b73185df8c4d32333ab1827285de1`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 208 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 208 commits and 56 changed files; independent reviews: 0.

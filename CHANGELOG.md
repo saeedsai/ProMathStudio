@@ -1,3 +1,9 @@
+## 2026-11-30 — Repair Truss section-helper exact-head browser regression
+
+- Clarified that all seven section shapes report Ixy and principal moments I1/I2, and that equal principal moments make every direction principal; +x is only a deterministic reference.
+- Made the registered Chromium help-text contract case-insensitive and added an explicit equal-moment non-uniqueness assertion. Retained the 390px visibility and overflow checks.
+- Corrects the exact-head Truss step-215 mismatch without weakening content coverage; fresh Push/PR Quality is required. No merge or deployment.
+
 ## 2026-11-30 — Expose principal-axis decomposition for all seven Truss section shapes
 
 - The canonical section-properties API now reports centroidal Ixy, major/minor principal moments, major-axis angle/unit direction and principal radii for all seven supported shapes. The six symmetric shapes report exact Ixy=0; equal-moment sections use +x as a deterministic reference. L-angle keeps its full normalized-tensor path and signed principal-face properties.

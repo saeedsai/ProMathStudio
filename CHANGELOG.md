@@ -1,3 +1,9 @@
+## 2026-11-30 — Fix Truss section-helper browser selector
+
+- Exact-head Push Quality #46376979684 and PR Quality #46376987686 exposed a Playwright strict-mode failure: the generic `p.hint` locator matched both the section-help paragraph and the live `#section-result` status paragraph.
+- Narrowed the browser regression to `#section-helper > p.hint:not(#section-result)` and added an exact-one-match assertion. The required scope text, mobile visibility and no-overflow assertions are retained; production behavior is unchanged.
+- Isolated CSS selector fixture passed. Local Playwright browser launch is unavailable because Chromium is not installed in this runtime. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Clarify seven-shape Truss section-helper scope
 
 - The standalone Truss section-helper guidance now lists centroidal Ixx/Iyy, Jp as a polar area moment (not a torsional constant), rx/ry/rp, signed positive/negative centroidal face distances and moduli, and the additional L-angle Ixy/principal-axis outputs.

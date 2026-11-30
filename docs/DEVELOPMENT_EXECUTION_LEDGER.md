@@ -1,3 +1,12 @@
+## 30 November 2026, 09:21 CET — Repair exact-head Truss browser smoke failure
+
+- Starting dev `5aa91deae5ab27bdc987e3440d7af7cad1a8d832`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 204 ahead / 0 behind; exactly dev/main. PR #191 open, mergeable and synchronized; 204 commits, 56 changed files; independent reviews: 0.
+- Exact-head Push Quality #46376979684 and PR Quality #46376987686 both failed only at Truss browser step 215. Their job logs show the full 128-test Truss Node suite passed and steps 212 and 214 passed. Failure: Playwright strict-mode violation because `#section-helper > p.hint` matched both the descriptive help paragraph and live status `#section-result`.
+- Fixed the test selector to `#section-helper > p.hint:not(#section-result)`; added an exact-one-match assertion. Kept the content, 390px visibility and overflow assertions. This is a test locator correction; no production behavior changed.
+- Isolated CSS-selector fixture passed. Local Playwright could not launch because this runtime lacks the Chromium executable. Fresh exact-head Push/PR Quality runs are pending and must pass step 215 before this CI blocker is closed.
+- Test, living plan/NEXT FIVE, ledger and changelog are committed together atomically on dev. No root standalone bundle edit is required. No merge/deployment.
+- PR #191 remains blocked by zero independent reviews, both branches unprotected, empty rulesets and branch-protection read HTTP 403. Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main on 24-Nov-2026. Historical baseline remains 166 gaps / 95 partial.
+
 ## Latest checkpoint — 30 November 2026, 07:24 CET — RETAIN MIXED-SCALE L-ANGLE PRINCIPAL EIGENVECTORS
 
 - Starting refs verified: dev `2ee6aa10f805f1d20bf93f59f513cc9eadf1b33b`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; main...dev = 202 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head (202 commits, 56 changed files); independent submitted reviews: 0.

@@ -1389,8 +1389,9 @@ def main():
                     assert item['actual'] == item['expected'], (shape, item)
 
 
-            # The helper's visible scope must match the seven-shape result and CSV contract.
-            section_help = page.locator('#section-helper > p.hint')
+            # The live result is also a p.hint; select only the descriptive help paragraph.
+            section_help = page.locator('#section-helper > p.hint:not(#section-result)')
+            assert section_help.count() == 1, 'section helper selector must exclude the live result status'
             section_help_text = section_help.inner_text()
             for phrase in (
                 'polar area moment Jp (not a torsional constant)',

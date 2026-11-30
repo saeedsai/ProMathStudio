@@ -923,6 +923,32 @@ test('inspectJSON retains aggregate applied moment when individual products unde
  }
 });
 
+test('inspectJSON cancels overflowing applied-moment products before validating the finite resultant',()=>{
+ const model=clone(fem.examples.bar);
+ model.nodes[0].x=1e200;model.nodes[0].y=1e200;
+ model.nodes[0].fx=1e200;model.nodes[0].fy=1e200;
+ model.nodes[1].x=1e100;model.nodes[1].y=0;
+ model.nodes[1].fx=0;model.nodes[1].fy=1e100;
+ const expected=1e100*(1e100*1000);
+ assert.equal(1e200*(1e200*1000),Infinity,'the positive cross-product exceeds binary64');
+ assert.equal(-1e200*(1e200*1000),-Infinity,'the negative cross-product exceeds binary64');
+ const preview=fem.inspectJSON(JSON.stringify(model));
+ assert.equal(preview.appliedMoment,expected,
+  'exactly cancelling overflowing terms must retain the finite 1e203 N·m remainder');
+ assert.equal(preview.appliedForce.x,1e203);
+ assert.equal(preview.appliedForce.y,1e203,
+  'the smaller additional force is below the aggregate binary64 ulp');
+ const originalBigInt=globalThis.BigInt;
+ try{
+  globalThis.BigInt=undefined;
+  const fallback=fem.inspectJSON(JSON.stringify(model));
+  assert.equal(fallback.appliedMoment,expected,
+   'the scaled compatibility fallback must retain the finite remainder after overflow cancellation');
+ }finally{
+  globalThis.BigInt=originalBigInt;
+ }
+});
+
 test('inspectJSON rejects nonfinite global moment instead of returning invalid preview physics',()=>{
  const huge=clone(fem.examples.bar);
  huge.nodes[0].x=1e200;huge.nodes[1].x=1e200+1e190;

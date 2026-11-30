@@ -1,3 +1,9 @@
+## 2026-11-30 — Preserve finite Truss moments when individual cross-products overflow
+
+- The Truss JSON preview now exactly accumulates range-lost signed moment products before validating the final resultant. Opposite products that individually overflow may cancel to a representable finite moment; ordinary finite products keep their prior rounding.
+- Added a direct regression for overflowing cross-product cancellation with a finite remainder, covering both BigInt and the scaled no-BigInt fallback. Genuine final-resultant overflow remains rejected.
+- Updated the Structural Truss FEM contract. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Verify Truss section CSV BOM in raw Blob bytes
 
 - Corrected the registered browser regression to inspect the downloaded Blob's raw `EF BB BF` prefix before decoding CSV text. The browser's `Blob.text()` API consumes the leading UTF-8 BOM, so expecting U+FEFF in its decoded string was incorrect; the production exporter already emits the BOM.

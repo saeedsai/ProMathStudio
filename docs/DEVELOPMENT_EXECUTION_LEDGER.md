@@ -1,3 +1,13 @@
+## 30 November 2026, 01:54 CET — Preserve finite applied moments when individual cross-products overflow
+
+- Starting dev `52fe9d6271f418738f3e14d68cb2d748092a4abf`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 196 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 196 commits / 56 changed files; zero independent reviews.
+- Exact-head Push Quality #46326219803 and PR Quality #46326223114 both passed 218/218 with zero failures/skips on the starting SHA; Truss steps 212, 214 and 215 passed.
+- Found that `finiteSignedProductSum` rejected an individually overflowing (xF_y) or (-yF_x) term before considering cancellation. This rejected valid finite global moments.
+- Changed only range-lost terms (overflow/underflow) to use the exact binary-product accumulator; ordinary finite products retain their established rounded values. The no-BigInt scaled fallback remains, and genuine non-finite final moments still fail.
+- Added a Node regression where two (sim10^{403}) opposite products cancel and a separate term leaves a finite (10^{203},mathrm{N,m}) result. The test exercises BigInt and compatibility fallback; the existing genuine-overflow rejection remains.
+- Updated the Structural Truss contract, living plan and changelog. Six files are committed atomically on existing dev; no root bundle edit is required.
+- Local checkout/Node/Chromium are unavailable. Fresh exact-head Push and PR Quality must certify the new commit. No merge/deployment. Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main on 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
 ## 30 November 2026, 00:54 CET — Fix Truss section CSV BOM assertion using raw Blob bytes
 
 - Starting dev `8be02ef7790372ff4cfdcb750e825f102d9fd63b`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev = 195 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 195 commits / 56 changed files; zero independent reviews.

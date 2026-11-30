@@ -275,14 +275,17 @@
       if (!Array.isArray(pair) || pair.length !== 2) throw Error(name + ' terms must be pairs.');
       const left = finite(pair[0], name), right = finite(pair[1], name);
       const product = left * right;
-      if (!Number.isFinite(product)) throw Error(name + ' must be a finite number.');
-      return {left, right, product, underflowed:left !== 0 && right !== 0 && product === 0};
+      return {left, right, product, overflowed:!Number.isFinite(product),
+        underflowed:Number.isFinite(product) && left !== 0 && right !== 0 && product === 0};
     });
-    if (!products.some(term => term.underflowed)) {
+    if (!products.some(term => term.underflowed || term.overflowed)) {
       return finiteSignedSum(products.map(term => term.product), name);
     }
+    // Preserve finite resultants when individually overflowing cross-products cancel.
+    // Already-finite products retain their prior rounded value; only range-lost products
+    // are expanded from their original binary64 factors in the exact product accumulator.
     return exactFiniteProductSum(products.map(term =>
-      term.underflowed ? [term.left, term.right] : [term.product, 1]), name);
+      term.underflowed || term.overflowed ? [term.left, term.right] : [term.product, 1]), name);
   }
   // Preserve a representable product of positive factors divided by positive factors.
   // The caller supplies the old direct intermediates so ordinary calculations retain their exact order.

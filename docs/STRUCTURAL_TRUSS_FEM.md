@@ -14,6 +14,12 @@ The JSON preview preserves IEEE-754 negative zero when every nodal force term on
 
 Node and registered Chromium regressions construct valid JSON with numeric negative-zero literals, verify both force axes, and verify mixed zero signs at desktop and 390px mobile widths.
 
+## Overflow-safe applied moment resultants
+
+The JSON preview computes the signed moment about the global origin from each node's (xF_y-yF_x) terms. Individual binary64 cross-products may exceed the representable range even when their exact signed sum is finite. The preview now sends only range-lost products through the exact binary-product accumulator (with the existing scaled compatibility fallback), while preserving the previous rounded value of ordinary finite products. A genuinely non-finite final resultant is still rejected.
+
+The Node regression uses a node at (x=y=10^{200},mathrm m) with equal (F_x=F_y=10^{200},mathrm{kN}): its two individual products overflow with opposite signs and cancel exactly. A second node contributes a finite (10^{203},mathrm{N,m}) remainder. The test verifies both the BigInt exact path and the no-BigInt compatibility fallback; the existing genuine-overflow rejection remains.
+
 ## Section-property CSV export
 
 The section helper's **Export section properties CSV** action creates a geometry-only report for the currently selected shape without requiring a target member. It includes the entered dimensions, area, centroid, centroidal moments, polar area moment and radius, conservative and signed face section moduli, extreme-fibre distances, and centroidal radii of gyration. L-angle reports additionally include the product of inertia, major/minor principal moments, principal-axis angle, principal radii, signed principal face distances and principal section moduli.

@@ -505,6 +505,8 @@
     if (!dimensions || typeof dimensions !== 'object' || Array.isArray(dimensions)) throw Error('Section dimensions must be an object.');
     let area, secondMoment, secondMomentPerpendicular, axis, perpendicularAxis, centroid = null;
     let analyticRadiusOfGyrationX = null, analyticRadiusOfGyrationY = null;
+    // Preserve normalized L-angle eigenvalues when the dimensional moments are subnormal.
+    let principalMomentNormalization = null;
     let analyticSectionModulusX = null, analyticSectionModulusY = null;
     let productOfInertia = null, principalMomentMajor = null, principalMomentMinor = null, principalAxisAngleDegrees = null;
     let principalRadiusOfGyrationMajor = null, principalRadiusOfGyrationMinor = null;
@@ -621,6 +623,7 @@
             productOfInertia = candidate.ixy === 0 ? 0 : candidate.ixy;
             principalMomentMajor = candidate.major;
             principalMomentMinor = candidate.minor;
+            principalMomentNormalization = {lengthScale,major:normalizedMajor,minor:normalizedMinor};
             analyticSectionModulusX = candidate.sx;
             analyticSectionModulusY = candidate.sy;
             analyticRadiusOfGyrationX = candidate.rx;
@@ -1171,8 +1174,17 @@
         minorPositive = Math.max(minorPositive,minorProjection);
         minorNegative = Math.max(minorNegative,-minorProjection);
       }
-      const optionalSectionModulus = (moment,distance) => {
+      const optionalSectionModulus = (moment,distance,normalizedMoment) => {
         if (!(moment > 0) || !(distance > 0) || !Number.isFinite(moment) || !Number.isFinite(distance)) return null;
+        if (principalMomentNormalization && normalizedMoment > 0) {
+          // A subnormal dimensional eigenvalue is too coarsely quantized for I/c.
+          // Reconstruct λ·L⁴/c from the normalized geometric eigenvalue instead.
+          const lengthScale = principalMomentNormalization.lengthScale;
+          const recovered = positiveProductQuotientFactors(
+            [lengthScale,lengthScale,lengthScale,lengthScale,normalizedMoment],
+            [distance],0,1);
+          return Number.isFinite(recovered) && recovered > 0 ? recovered : null;
+        }
         const value = moment / distance;
         return Number.isFinite(value) && value > 0 ? value : null;
       };
@@ -1181,10 +1193,14 @@
         principalExtremeFiberDistanceMajorNegative = majorNegative;
         principalExtremeFiberDistanceMinorPositive = minorPositive;
         principalExtremeFiberDistanceMinorNegative = minorNegative;
-        principalSectionModulusMajorPositive = optionalSectionModulus(principalMomentMajor,majorPositive);
-        principalSectionModulusMajorNegative = optionalSectionModulus(principalMomentMajor,majorNegative);
-        principalSectionModulusMinorPositive = optionalSectionModulus(principalMomentMinor,minorPositive);
-        principalSectionModulusMinorNegative = optionalSectionModulus(principalMomentMinor,minorNegative);
+        principalSectionModulusMajorPositive = optionalSectionModulus(principalMomentMajor,majorPositive,
+          principalMomentNormalization && principalMomentNormalization.major);
+        principalSectionModulusMajorNegative = optionalSectionModulus(principalMomentMajor,majorNegative,
+          principalMomentNormalization && principalMomentNormalization.major);
+        principalSectionModulusMinorPositive = optionalSectionModulus(principalMomentMinor,minorPositive,
+          principalMomentNormalization && principalMomentNormalization.minor);
+        principalSectionModulusMinorNegative = optionalSectionModulus(principalMomentMinor,minorNegative,
+          principalMomentNormalization && principalMomentNormalization.minor);
       }
     }
     if (!(sectionModulusX > 0) || !(sectionModulusY > 0)) throw Error('Section modulus underflow; increase the section dimensions or wall thickness.');

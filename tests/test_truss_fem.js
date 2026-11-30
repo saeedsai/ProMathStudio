@@ -2578,7 +2578,11 @@ test('L-angle subnormal inertia tensor is recomputed from normalized geometry',(
   sy:2.4412732474964233e-242,
   rx:2.3676622822552844e-81,
   ry:3.1370557534830907e-81,
-  angle:57.953253999757194
+  angle:57.953253999757194,
+  principalModulusMajorPositive:Number('5.59154124078320557352594659972265898547886893853343462813978398502932253481337327465360715e-242'),
+  principalModulusMajorNegative:Number('6.12357166798756101514659296462242053273443358080248671903229513614388981569534258069738215e-242'),
+  principalModulusMinorPositive:Number('8.47045596013644084453630716532206411682911172192799451291908096915139054586266268443185439e-243'),
+  principalModulusMinorNegative:Number('7.03823668735345982398474876140224238141896204456158297727388124376177097339015020425847475e-243')
  };
  const closeRelative=(actual,want,label)=>{
   assert.ok(Number.isFinite(actual)&&Math.abs(actual-want)<=Math.abs(want)*5e-13,
@@ -2592,6 +2596,14 @@ test('L-angle subnormal inertia tensor is recomputed from normalized geometry',(
  closeRelative(section.radiusOfGyrationX,expected.rx,'rx');
  closeRelative(section.radiusOfGyrationY,expected.ry,'ry');
  closeRelative(section.principalAxisAngleDegrees,expected.angle,'principal axis angle');
+ closeRelative(section.principalSectionModulusMajorPositive,expected.principalModulusMajorPositive,'major positive principal modulus');
+ closeRelative(section.principalSectionModulusMajorNegative,expected.principalModulusMajorNegative,'major negative principal modulus');
+ closeRelative(section.principalSectionModulusMinorPositive,expected.principalModulusMinorPositive,'minor positive principal modulus');
+ closeRelative(section.principalSectionModulusMinorNegative,expected.principalModulusMinorNegative,'minor negative principal modulus');
+ assert.ok(Math.abs((section.principalMomentMajor/section.principalExtremeFiberDistanceMajorPositive)/expected.principalModulusMajorPositive-1)>0.005,
+  'the former rounded dimensional I1/c path must reproduce the >0.5% error');
+ assert.ok(Math.abs((section.principalMomentMinor/section.principalExtremeFiberDistanceMinorPositive)/expected.principalModulusMinorPositive-1)>0.005,
+  'the former rounded dimensional I2/c path must reproduce the >0.5% error');
  assert.equal(section.secondMoment,expected.ixx);
  assert.equal(section.secondMomentPerpendicular,expected.iyy);
  assert.equal(section.productOfInertia,expected.ixy);

@@ -1,3 +1,9 @@
+## 2026-11-30 — Retain subnormal L-angle principal face moduli
+
+- L-angle principal positive/negative elastic section moduli now use retained geometry-normalized principal eigenvalues when dimensional moments are subnormal, avoiding percent-level errors from dividing quantized subnormal moments by signed face distances. Ordinary section calculations retain their direct path.
+- Added four exact-binary64 Decimal references and a regression reproducing the former >0.5% errors. Direct Node and registered desktop/390px Chromium coverage verify all four principal face moduli.
+- Isolated V8 production-module validation passed. Full exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Correct small-cavity hollow-rectangle moment rounding
 
 - The BigInt/DataView path now exact-accumulates outer/inner area × squared-dimension/12 products before rounding small-cavity Ixx/Iyy differences, avoiding a reproducible one-ulp Iyy and Sy error from subtracting separately rounded full moments. Existing range-safe and no-BigInt/no-DataView compatibility paths remain.

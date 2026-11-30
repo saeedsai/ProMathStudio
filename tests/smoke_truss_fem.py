@@ -2278,6 +2278,10 @@ def main():
                     minor: section.principalMomentMinor, sx: section.sectionModulusX,
                     sy: section.sectionModulusY, rx: section.radiusOfGyrationX,
                     ry: section.radiusOfGyrationY, angle: section.principalAxisAngleDegrees,
+                    principalModulusMajorPositive: section.principalSectionModulusMajorPositive,
+                    principalModulusMajorNegative: section.principalSectionModulusMajorNegative,
+                    principalModulusMinorPositive: section.principalSectionModulusMinorPositive,
+                    principalModulusMinorNegative: section.principalSectionModulusMinorNegative,
                     cx: section.centroid.x, cy: section.centroid.y
                 };
             }""")
@@ -2292,7 +2296,11 @@ def main():
                 'cx': 3.1470588235294115e-81, 'cy': 2.1470588235294115e-81,
                 'sx': 1.62822445561139e-242, 'sy': 2.4412732474964233e-242,
                 'rx': 2.3676622822552844e-81, 'ry': 3.1370557534830907e-81,
-                'angle': 57.953253999757194
+                'angle': 57.953253999757194,
+                'principalModulusMajorPositive': 5.5915412407832056e-242,
+                'principalModulusMajorNegative': 6.123571667987561e-242,
+                'principalModulusMinorPositive': 8.470455960136441e-243,
+                'principalModulusMinorNegative': 7.03823668735346e-243
             }
             for key, expected in expected_low_exponent_regular.items():
                 actual = low_exponent_angle[key]

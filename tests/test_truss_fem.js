@@ -2913,6 +2913,43 @@ test('hollow rectangles preserve small-cavity area, inertia and radius rounding'
  } finally { globalThis.BigInt=originalBigInt; }
 });
 
+
+test('small-cavity hollow rectangle retains Decimal inertia and modulus references across compatibility paths',()=>{
+ const dimensions={
+  width:4.634206445995948e-84,height:7.549791027378606e79,
+  innerWidth:1.9021121989915716e-84,innerHeight:1.9369554880863008e79
+ };
+ const original={...dimensions};
+ const expected={
+  area:0.00031302983582207685,
+  ixx:1.6503582022664133e155,
+  iyy:6.150437836319073e-172,
+  sx:4.3719308157842906e75,
+  sy:2.654365060336567e-88
+ };
+ const reference=fem.sectionProperties('hollow-rectangle',dimensions);
+ assert.equal(reference.area,expected.area);
+ assert.equal(reference.secondMoment,expected.ixx);
+ assert.equal(reference.secondMomentPerpendicular,expected.iyy,
+  'Iyy must match the high-precision reference from the exact binary64 dimensions');
+ assert.equal(reference.sectionModulusX,expected.sx);
+ assert.equal(reference.sectionModulusY,expected.sy,
+  'Sy must be derived from the corrected inertia without a one-ulp subtraction error');
+ const originalBigInt=globalThis.BigInt, originalDataView=globalThis.DataView;
+ try{
+  globalThis.BigInt=undefined;globalThis.DataView=undefined;
+  const fallback=fem.sectionProperties('hollow-rectangle',dimensions);
+  assert.equal(fallback.secondMomentPerpendicular,expected.iyy,
+   'the compensated no-BigInt/no-DataView fallback must retain the Decimal Iyy reference');
+  assert.equal(fallback.sectionModulusY,expected.sy,
+   'the compatibility path must retain the corresponding section modulus');
+ }finally{
+  globalThis.BigInt=originalBigInt;globalThis.DataView=originalDataView;
+ }
+ assert.deepEqual(dimensions,original);
+ assert.ok(Object.isFrozen(reference)&&Object.isFrozen(reference.centroid));
+});
+
 test('global stiffness assembly retains combined sub-ulp parallel-member contributions',()=>{
  const model={
   nodes:[

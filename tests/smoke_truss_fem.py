@@ -681,15 +681,23 @@ def main():
             assert content.is_visible(), 'expanded disclosure should reveal the controlled content region'
             page.locator('#section-helper').wait_for(state='visible')
             page.locator('#section-member').wait_for(state='visible')
-            # Exercise the compatibility path used when BigInt is unavailable.
+            # Exercise the no-BigInt/no-DataView compatibility path used by older browsers.
             fallback = page.evaluate("""() => {
                 const originalBigInt = window.BigInt;
+                const originalDataView = window.DataView;
+                const hollowDimensions = {
+                    width: 4.634206445995948e-84, height: 7.549791027378606e79,
+                    innerWidth: 1.9021121989915716e-84, innerHeight: 1.9369554880863008e79
+                };
+                const hollowReference = ProMathTrussFEM.sectionProperties('hollow-rectangle', hollowDimensions);
                 try {
                     window.BigInt = undefined;
+                    window.DataView = undefined;
                     const summary = section => ({
                         area: section.area, x: section.centroid.x, y: section.centroid.y,
                         ixx: section.secondMoment, iyy: section.secondMomentPerpendicular
                     });
+                    const hollow = ProMathTrussFEM.sectionProperties('hollow-rectangle', hollowDimensions);
                     return {
                         angle1: summary(ProMathTrussFEM.sectionProperties('l-angle', {
                             width: 8605413.972369973, height: 4.292204701476468,
@@ -712,10 +720,16 @@ def main():
                         })),
                         iSection: summary(ProMathTrussFEM.sectionProperties('i-section', {
                             width: 2, height: 1, webThickness: 1, flangeThickness: 2e-17
-                        }))
+                        })),
+                        hollowReference: {
+                            iyy: hollowReference.secondMomentPerpendicular,
+                            sy: hollowReference.sectionModulusY
+                        },
+                        hollowFallback: {iyy: hollow.secondMomentPerpendicular, sy: hollow.sectionModulusY}
                     };
                 } finally {
                     window.BigInt = originalBigInt;
+                    window.DataView = originalDataView;
                 }
             }""")
             assert fallback['angle1'] == {
@@ -734,6 +748,10 @@ def main():
             assert fallback['channel']['ixx'] == 0.08333333333333334
             assert fallback['channel']['iyy'] == 0.08333333333333337
             assert fallback['iSection']['ixx'] == 0.08333333333333334
+            assert fallback['hollowReference'] == {
+                'iyy': 6.150437836319073e-172, 'sy': 2.654365060336567e-88
+            }, fallback['hollowReference']
+            assert fallback['hollowFallback'] == fallback['hollowReference'], fallback
             assert fallback['iSection']['iyy'] == 0.08333333333333336
 
             # A slender L-angle can have finite Iyy and area while Iyy/area overflows;

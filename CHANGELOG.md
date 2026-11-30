@@ -1,3 +1,9 @@
+## 2026-11-30 — Correct small-cavity hollow-rectangle moment rounding
+
+- The BigInt/DataView path now exact-accumulates outer/inner area × squared-dimension/12 products before rounding small-cavity Ixx/Iyy differences, avoiding a reproducible one-ulp Iyy and Sy error from subtracting separately rounded full moments. Existing range-safe and no-BigInt/no-DataView compatibility paths remain.
+- Added a 200-digit Decimal boundary regression for area, Ixx, Iyy, Sx and Sy; direct Node coverage verifies the fallback and immutability, and registered 1280px/390px Chromium coverage verifies the same Iyy/Sy reference.
+- Isolated V8 execution of the actual production module passed BigInt and no-BigInt/no-DataView paths; the existing small-cavity reference remains unchanged. Fresh exact-head Push/PR Quality is required. No merge or deployment.
+
 ## 2026-11-30 — Preserve subnormal Truss work and elastic energy
 
 - The Truss solver now accumulates nodal external-work products and half-scaled member elastic-energy products before rounding away individually underflowing terms. Ordinary finite products retain the existing binary64 path; range-lost products use the shared exact/scaled compatibility accumulator.

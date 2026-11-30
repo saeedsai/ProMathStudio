@@ -944,11 +944,24 @@
           : widthGap + widthRatio * heightGap * (1 + heightRatio + heightRatio * heightRatio)
         : 1;
       if (smallCavity && cavityIxxRatio <= 0.5) {
-        const outerIxx = rectangleIxxValue({width,height:depth});
-        const innerIxx = rectangleIxxValue({width:innerWidth,height:innerHeight});
-        secondMoment = Number.isFinite(outerIxx) && Number.isFinite(innerIxx)
-          ? sectionPropertySum([outerIxx,-innerIxx], 'Rectangle Ixx (mm⁴)')
-          : rectangleIxx({width,height:depth}, 'Rectangle Ixx (mm⁴)', ixxFactor);
+        const innerArea = innerWidth*innerHeight;
+        const outerFactor = scaleProduct(depth,depth,1/12);
+        const innerFactor = scaleProduct(innerHeight,innerHeight,1/12);
+        if (typeof BigInt === 'function' && typeof DataView === 'function' &&
+            Number.isFinite(innerArea) && innerArea > 0 &&
+            Number.isFinite(outerFactor) && outerFactor > 0 &&
+            Number.isFinite(innerFactor) && innerFactor > 0) {
+          // Sum area × squared-dimension factors before rounding either full
+          // fourth-power contribution; this avoids a one-ulp subtraction error.
+          secondMoment = exactFiniteProductSum([[outerArea,outerFactor],[-innerArea,innerFactor]],
+            'Rectangle Ixx (mm⁴)');
+        } else {
+          const outerIxx = rectangleIxxValue({width,height:depth});
+          const innerIxx = rectangleIxxValue({width:innerWidth,height:innerHeight});
+          secondMoment = Number.isFinite(outerIxx) && Number.isFinite(innerIxx)
+            ? sectionPropertySum([outerIxx,-innerIxx], 'Rectangle Ixx (mm⁴)')
+            : rectangleIxx({width,height:depth}, 'Rectangle Ixx (mm⁴)', ixxFactor);
+        }
       } else {
         // Split the dimensionless hollow-section factor between the two depth
         // factors so a finite thin-wall Ixx survives overflowing solid-envelope powers.
@@ -960,11 +973,22 @@
           : heightGap + heightRatio * widthGap * (1 + widthRatio + widthRatio * widthRatio)
         : 1;
       if (smallCavity && cavityIyyRatio <= 0.5) {
-        const outerIyy = rectangleIyyValue({width,height:depth});
-        const innerIyy = rectangleIyyValue({width:innerWidth,height:innerHeight});
-        secondMomentPerpendicular = Number.isFinite(outerIyy) && Number.isFinite(innerIyy)
-          ? sectionPropertySum([outerIyy,-innerIyy], 'Rectangle Iyy (mm⁴)')
-          : rectangleIyy({width,height:depth}, 'Rectangle Iyy (mm⁴)', iyyFactor);
+        const innerArea = innerWidth*innerHeight;
+        const outerFactor = scaleProduct(width,width,1/12);
+        const innerFactor = scaleProduct(innerWidth,innerWidth,1/12);
+        if (typeof BigInt === 'function' && typeof DataView === 'function' &&
+            Number.isFinite(innerArea) && innerArea > 0 &&
+            Number.isFinite(outerFactor) && outerFactor > 0 &&
+            Number.isFinite(innerFactor) && innerFactor > 0) {
+          secondMomentPerpendicular = exactFiniteProductSum([[outerArea,outerFactor],[-innerArea,innerFactor]],
+            'Rectangle Iyy (mm⁴)');
+        } else {
+          const outerIyy = rectangleIyyValue({width,height:depth});
+          const innerIyy = rectangleIyyValue({width:innerWidth,height:innerHeight});
+          secondMomentPerpendicular = Number.isFinite(outerIyy) && Number.isFinite(innerIyy)
+            ? sectionPropertySum([outerIyy,-innerIyy], 'Rectangle Iyy (mm⁴)')
+            : rectangleIyy({width,height:depth}, 'Rectangle Iyy (mm⁴)', iyyFactor);
+        }
       } else {
         secondMomentPerpendicular = rectangleIyy({width,height:depth}, 'Rectangle Iyy (mm⁴)', iyyFactor);
       }

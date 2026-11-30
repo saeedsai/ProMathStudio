@@ -1,3 +1,9 @@
+## 2026-11-30 — Clarify Truss principal radii of gyration
+
+- Clarified the section-helper terminology to “principal radii of gyration”, the engineering meaning of the radii derived from the principal second moments of area.
+- Split the Chromium help-text regression into independent required clauses for principal radii and the major-axis angle/unit direction, avoiding punctuation-sensitive coupling while retaining both semantic checks.
+- Exact-head Push and PR Quality previously failed at Truss step 215 on a combined phrase whose comma placement differed. Fresh exact-head checks are required; no merge or deployment.
+
 ## 2026-11-30 — Repair Truss section-helper exact-head browser regression
 
 - Clarified that all seven section shapes report Ixy and principal moments I1/I2, and that equal principal moments make every direction principal; +x is only a deterministic reference.

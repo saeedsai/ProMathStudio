@@ -1401,7 +1401,8 @@ def main():
                 'polar area moment Jp (not a torsional constant)',
                 'positive/negative extreme-fibre distances and face moduli',
                 'all seven shapes also report Ixy and principal moments I1/I2',
-                'principal radii and the major-axis angle and unit direction',
+                'principal radii of gyration',
+                'the major-axis angle and unit direction',
                 'the asymmetric L-angle additionally reports signed principal-face distances and moduli',
                 'when Ixx=Iyy, every direction is principal',
             ):

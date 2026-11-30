@@ -26,6 +26,10 @@ When BigInt or DataView is unavailable, the JSON preview's signed cross-product 
 
 The Node regression uses two equal-and-opposite (10^{308}×10^{308}) cross-products and a remaining (10^{108}×(10^{105}×1000)) product. It verifies the BigInt implementation, the no-BigInt fallback, the no-DataView fallback, and both residual signs. The fixture specifically reproduces the former normalized-product underflow ((10^{-200})^2=0) while the physical moment remains representable. Existing genuine-resultant-overflow rejection remains covered.
 
+## Cross-exponent cancellation regression
+
+The no-BigInt/no-DataView compatibility path is also tested with one overflowing applied-moment product and two opposite half-sized products whose binary exponents occupy the next lower bucket. Their combined contribution cancels the leading bucket exactly, after which a much smaller but representable residual must be restored. The Node regression checks positive and negative residuals through the BigInt, no-BigInt and no-DataView paths, while preserving rejection of a genuinely non-finite final resultant. The bucket merge consumes its sum and compensation directly, avoiding a temporary two-value array for each occupied exponent bucket.
+
 ## Section-property CSV export
 
 The section helper's **Export section properties CSV** action creates a geometry-only report for the currently selected shape without requiring a target member. It includes the entered dimensions, area, centroid, centroidal moments, polar area moment and radius, conservative and signed face section moduli, extreme-fibre distances, and centroidal radii of gyration. L-angle reports additionally include the product of inertia, major/minor principal moments, principal-axis angle, principal radii, signed principal face distances and principal section moduli.

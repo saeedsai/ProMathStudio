@@ -1,3 +1,24 @@
+## 30 November 2026, 03:21 CET — Verify adjacent-exponent Truss moment cancellation
+
+- Starting dev `6dc96c09327996d11a8d6f75c47bd6af935cb8ce`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 198 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 198 commits and 56 changed files; independent reviews: 0.
+- Exact starting-head Push Quality #46339651326 and PR Quality #46339658186 both passed 218/218, zero failures/skips; Truss steps 212, 214 and 215 passed.
+- Extended the Truss applied-moment fallback regression from same-bucket cancellation to cross-exponent cancellation: one overflowing product is cancelled by two opposite half-sized products in the adjacent lower exponent bucket, leaving a finite `9.999999999999999e215 N·m` residual. Added positive/negative cases for BigInt, no-BigInt and no-DataView paths; genuine final overflow remains rejected.
+- Optimized the compatibility accumulator to merge bucket sum/correction directly rather than allocate a temporary two-element array for each occupied exponent bucket; high-to-low ordering and cancellation reset are unchanged.
+- Isolated Node V8 harness passed cross-bucket positive/negative residuals, same-bucket cancellation and genuine overflow rejection; `node --check` passed. No local repository checkout, so full Node/Chromium suite is not claimed; new exact-head Actions are pending.
+- One atomic six-file dev commit updates FEM source, direct regression, Structural Truss contract, plan, ledger and changelog. No root bundle edit; Truss remains an adjacent standalone page/script.
+- PR #191 remains blocked by zero independent reviews, both branches unprotected, empty rulesets and branch-protection read HTTP 403. No merge/direct main update.
+- Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main on 24-Nov-2026; this dev change is not deployed. Historical inventory remains 166 gaps / 95 partial.
+
+### NEXT FIVE
+
+1. P0 PR #191 governance/release: independent approval, verifiable main protection, full diff review, exact-head green Quality, ordinary PR merge, main Quality, Pages and hosted save/import smoke.
+2. P1 XLSX ZIP integrity: descriptors/CRC/local-header matching, overlap, traversal, duplicates, expansion limits and transactional no-mutation; synchronized standalone parity.
+3. P1 Saved-project rollback: v1/v2/legacy round-trips, injected failures, exact memory/storage rollback, incomplete snapshot reporting and desktop/mobile parity; synchronized standalone parity.
+4. P1 Truss FEM: Decimal references for all seven shapes, L-angle principal axes, thin-wall/sub-ULP cases, mixed-scale reactions/energy, same/cross-exponent applied-moment cancellation in BigInt/no-BigInt/no-DataView paths, mechanism rejection, Euler readiness/CSV and 1280/390px browser.
+5. P1 Matrix Workbench: rectangular editable matrices, arithmetic, determinant/inverse/rank/RREF/Ax=b, dimension/singularity/conditioning tests and responsive UI; defer modular edits until bundle access.
+
+---
+
 ## 30 November 2026, 02:54 CET — Preserve small finite applied moments in compatibility fallback
 
 - Starting dev `3be970987a76b38a7ca421d5332f662584e4dbc7`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; exactly 197 commits ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 197 commits and 56 changed files; independent reviews: 0.

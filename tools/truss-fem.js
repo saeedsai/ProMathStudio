@@ -246,24 +246,28 @@
       }
       let scaleExponent = null;
       const accumulated = {sum:0, correction:0};
-      for (const [exponent, bucket] of Array.from(buckets.entries()).sort((a, b) => b[0] - a[0])) {
-        for (const value of [bucket.sum, bucket.correction]) {
-          if (value === 0) continue;
-          if (scaleExponent === null) {
-            scaleExponent = exponent;
-            accumulated.sum = value;
-            continue;
-          }
-          const difference = exponent - scaleExponent;
-          const scaled = difference < -1074 ? 0 : value * Math.pow(2, difference);
-          if (scaled === 0) continue;
-          add(accumulated, scaled);
-          if (accumulated.sum + accumulated.correction === 0) {
-            scaleExponent = null;
-            accumulated.sum = 0;
-            accumulated.correction = 0;
-          }
+      // Merge the compensated components directly instead of allocating a temporary
+      // two-value array for every occupied exponent bucket in compatibility browsers.
+      const mergeBucketValue = (value, exponent) => {
+        if (value === 0) return;
+        if (scaleExponent === null) {
+          scaleExponent = exponent;
+          accumulated.sum = value;
+          return;
         }
+        const difference = exponent - scaleExponent;
+        const scaled = difference < -1074 ? 0 : value * Math.pow(2, difference);
+        if (scaled === 0) return;
+        add(accumulated, scaled);
+        if (accumulated.sum + accumulated.correction === 0) {
+          scaleExponent = null;
+          accumulated.sum = 0;
+          accumulated.correction = 0;
+        }
+      };
+      for (const [exponent, bucket] of Array.from(buckets.entries()).sort((a, b) => b[0] - a[0])) {
+        mergeBucketValue(bucket.sum, exponent);
+        mergeBucketValue(bucket.correction, exponent);
       }
       const normalized = accumulated.sum + accumulated.correction;
       if (scaleExponent === null || normalized === 0) return 0;

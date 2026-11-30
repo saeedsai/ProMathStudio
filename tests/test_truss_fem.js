@@ -986,6 +986,42 @@ test('inspectJSON retains a representable low moment after normalized products u
  }
 });
 
+test('inspectJSON cancels adjacent exponent buckets before retaining a finite applied-moment residual',()=>{
+ const model=clone(fem.examples.bar);
+ for(const node of model.nodes){node.fx=0;node.fy=0;}
+ model.nodes.push(
+  {id:'C',x:1e308,y:0,fx:0,fy:1e5,fixX:true,fixY:true},
+  {id:'D',x:1e308,y:0,fx:0,fy:-5e4,fixX:true,fixY:true},
+  {id:'E',x:1e308,y:0,fx:0,fy:-5e4,fixX:true,fixY:true},
+  {id:'F',x:1e108,y:0,fx:0,fy:1e105,fixX:true,fixY:true}
+ );
+ const expected=1e108*(1e105*1000);
+ assert.equal(1e308*(1e5*1000),Infinity,'the leading applied-moment product must overflow');
+ assert.equal(1e308*(5e4*1000),Infinity,'each half-sized cancelling product must also overflow');
+ const negative=clone(model);
+ negative.nodes[5].fy=-1e105;
+ assert.equal(fem.inspectJSON(JSON.stringify(model)).appliedMoment,expected,
+  'one leading exponent bucket must cancel two adjacent lower-exponent buckets and retain the finite residual');
+ assert.equal(fem.inspectJSON(JSON.stringify(negative)).appliedMoment,-expected,
+  'the bucket merge must retain the sign of a negative residual');
+ const originalBigInt=globalThis.BigInt;
+ try{
+  globalThis.BigInt=undefined;
+  assert.equal(fem.inspectJSON(JSON.stringify(model)).appliedMoment,expected,
+   'the no-BigInt fallback must merge adjacent exponent buckets before restoring the residual');
+  assert.equal(fem.inspectJSON(JSON.stringify(negative)).appliedMoment,-expected,
+   'the no-BigInt fallback must retain a negative residual');
+ }finally{globalThis.BigInt=originalBigInt;}
+ const originalDataView=globalThis.DataView;
+ try{
+  globalThis.DataView=undefined;
+  assert.equal(fem.inspectJSON(JSON.stringify(model)).appliedMoment,expected,
+   'the no-DataView fallback must merge adjacent exponent buckets before restoring the residual');
+  assert.equal(fem.inspectJSON(JSON.stringify(negative)).appliedMoment,-expected,
+   'the no-DataView fallback must retain a negative residual');
+ }finally{globalThis.DataView=originalDataView;}
+});
+
 test('inspectJSON rejects nonfinite global moment instead of returning invalid preview physics',()=>{
  const huge=clone(fem.examples.bar);
  huge.nodes[0].x=1e200;huge.nodes[1].x=1e200+1e190;

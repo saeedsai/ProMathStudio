@@ -1,3 +1,9 @@
+## 2026-11-30 — Preserve Truss moments across adjacent exponent buckets
+
+- The no-BigInt/no-DataView applied-moment fallback now merges each exponent bucket's compensated sum and correction directly, avoiding a temporary two-element array per occupied bucket while preserving the existing high-to-low cancellation order.
+- Added a regression where one overflowing moment product is cancelled by two opposite half-sized products in the adjacent lower exponent bucket, leaving a finite residual. Positive/negative cases cover BigInt, no-BigInt and no-DataView paths; genuine final overflow remains rejected.
+- Isolated Node V8 harness passed cross-bucket and same-bucket cancellation plus true-overflow rejection. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Preserve finite Truss moments in the no-BigInt compatibility fallback
 
 - Replaced global factor normalization in the no-BigInt/no-DataView product-sum fallback with exponent-bucketed compensated accumulation. This prevents a small representable moment product from underflowing to zero before much larger opposite products cancel.

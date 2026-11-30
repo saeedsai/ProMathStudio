@@ -1,3 +1,10 @@
+## 2026-11-30 — Expose principal-axis decomposition for all seven Truss section shapes
+
+- The canonical section-properties API now reports centroidal Ixy, major/minor principal moments, major-axis angle/unit direction and principal radii for all seven supported shapes. The six symmetric shapes report exact Ixy=0; equal-moment sections use +x as a deterministic reference. L-angle keeps its full normalized-tensor path and signed principal-face properties.
+- Truss Studio now displays and exports the common principal decomposition for every shape; L-angle-only signed principal face distances/moduli remain conditional.
+- Added direct Node references for the six symmetric shapes and registered Chromium checks for all seven result summaries, metadata attributes and CSV exports. Exact-head Push/PR Quality is required; this dev-only change is not released.
+
+
 ## 2026-11-30 — Preserve principal-axis direction precision in Truss Studio
 
 - Fixed the Truss browser regression that inspected an applied-member summary after changing the geometry; the summary is intentionally cleared on shape selection. The summary assertion now runs immediately after applying the L-angle, while geometry-only CSV and member non-mutation checks remain.

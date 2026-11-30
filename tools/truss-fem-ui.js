@@ -400,9 +400,7 @@
       const moments=rectangle
         ? '; Ixx '+fmtSectionMoment(properties.secondMoment)+' mm⁴; Iyy '+fmtSectionMoment(properties.secondMomentPerpendicular)+' mm⁴; applied '+axisName+' '+fmtSectionMoment(appliedI)+' mm⁴'+centroidText
         : '; I '+fmtSectionMoment(properties.secondMoment)+' mm⁴ about any centroidal diameter'+centroidText;
-      const principalMetrics=angle
-        ? '; Ixy '+fmtSectionMoment(properties.productOfInertia)+' mm⁴; principal I1 '+fmtSectionMoment(properties.principalMomentMajor)+' mm⁴; principal I2 '+fmtSectionMoment(properties.principalMomentMinor)+' mm⁴; principal r1 '+(properties.principalRadiusOfGyrationMajor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMajor,5)+' mm')+'; principal r2 '+(properties.principalRadiusOfGyrationMinor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMinor,5)+' mm')+'; I1 axis '+fmt(properties.principalAxisAngleDegrees,5)+'° counter-clockwise from +x; I1 unit direction (vx, vy) ('+roundTripNumber(properties.principalAxisDirection.x)+', '+roundTripNumber(properties.principalAxisDirection.y)+')'
-        : '';
+      const principalMetrics='; Ixy '+fmtSectionMoment(properties.productOfInertia)+' mm⁴; principal I1 '+fmtSectionMoment(properties.principalMomentMajor)+' mm⁴; principal I2 '+fmtSectionMoment(properties.principalMomentMinor)+' mm⁴; principal r1 '+(properties.principalRadiusOfGyrationMajor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMajor,5)+' mm')+'; principal r2 '+(properties.principalRadiusOfGyrationMinor===null?'unavailable':fmt(properties.principalRadiusOfGyrationMinor,5)+' mm')+'; I1 axis '+fmt(properties.principalAxisAngleDegrees,5)+'° counter-clockwise from +x; I1 unit direction (vx, vy) ('+roundTripNumber(properties.principalAxisDirection.x)+', '+roundTripNumber(properties.principalAxisDirection.y)+')';
       const faceValue = value => value===null ? 'unavailable' : fmt(value,5);
       const principalSectionModuli=angle
         ? '; principal S1(+/−) '+faceValue(properties.principalSectionModulusMajorPositive)+'/'+faceValue(properties.principalSectionModulusMajorNegative)+' mm³; principal c1(+/−) '+faceValue(properties.principalExtremeFiberDistanceMajorPositive)+'/'+faceValue(properties.principalExtremeFiberDistanceMajorNegative)+' mm; principal S2(+/−) '+faceValue(properties.principalSectionModulusMinorPositive)+'/'+faceValue(properties.principalSectionModulusMinorNegative)+' mm³; principal c2(+/−) '+faceValue(properties.principalExtremeFiberDistanceMinorPositive)+'/'+faceValue(properties.principalExtremeFiberDistanceMinorNegative)+' mm'
@@ -468,15 +466,15 @@
       add('cY to -x face',properties.extremeFiberDistanceAboutYNegative,'mm');
       add('Radius of gyration rx',properties.radiusOfGyrationX,'mm');
       add('Radius of gyration ry',properties.radiusOfGyrationY,'mm');
+      add('Product of inertia Ixy',properties.productOfInertia,'mm⁴');
+      add('Principal major second moment I1',properties.principalMomentMajor,'mm⁴');
+      add('Principal minor second moment I2',properties.principalMomentMinor,'mm⁴');
+      add('Principal major axis angle',properties.principalAxisAngleDegrees,'degrees CCW from +x');
+      add('Principal major-axis unit vector x component',properties.principalAxisDirection?.x,'dimensionless');
+      add('Principal major-axis unit vector y component',properties.principalAxisDirection?.y,'dimensionless');
+      add('Principal radius r1',properties.principalRadiusOfGyrationMajor,'mm');
+      add('Principal radius r2',properties.principalRadiusOfGyrationMinor,'mm');
       if(angle) {
-        add('Product of inertia Ixy',properties.productOfInertia,'mm⁴');
-        add('Principal major second moment I1',properties.principalMomentMajor,'mm⁴');
-        add('Principal minor second moment I2',properties.principalMomentMinor,'mm⁴');
-        add('Principal major axis angle',properties.principalAxisAngleDegrees,'degrees CCW from +x');
-        add('Principal major-axis unit vector x component',properties.principalAxisDirection?.x,'dimensionless');
-        add('Principal major-axis unit vector y component',properties.principalAxisDirection?.y,'dimensionless');
-        add('Principal radius r1',properties.principalRadiusOfGyrationMajor,'mm');
-        add('Principal radius r2',properties.principalRadiusOfGyrationMinor,'mm');
         add('Principal c1 to + face',properties.principalExtremeFiberDistanceMajorPositive,'mm');
         add('Principal c1 to - face',properties.principalExtremeFiberDistanceMajorNegative,'mm');
         add('Principal c2 to + face',properties.principalExtremeFiberDistanceMinorPositive,'mm');

@@ -1,3 +1,15 @@
+## 30 November 2026, 15:58 CET — Expose principal-axis decomposition for all seven Truss section shapes
+
+- Starting dev `93a80ef8667b73185df8c4d32333ab1827285de1`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 208 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 208 commits and 56 changed files; independent reviews: 0.
+- Starting exact-head Push Quality #46435664006 and PR Quality #46435676905 both passed all 218 steps, zero failures and zero skipped steps. All three Truss-specific steps passed in both runs.
+- Extended `sectionProperties()` to return Ixy, I1/I2, major-axis angle/direction and principal radii for all seven shapes. The six symmetric shapes report Ixy=0, sort Ixx/Iyy, and choose +x for equal moments; L-angle keeps the existing full tensor/eigenvector and signed principal-face calculations.
+- Updated the Truss UI summary, result metadata and geometry-only CSV so the common principal decomposition is visible and exportable for every shape. L-angle-only signed principal-face rows remain shape-specific.
+- Added direct Node reference cases for rectangle, hollow rectangle, both circles, channel and I-section; existing L-angle tests remain. Extended registered Chromium checks for all seven summaries/attributes/CSV fields and help-text scope.
+- Updated Structural Truss contract, hourly plan/NEXT FIVE, ledger and changelog in this atomic commit. Frozen inventory remains 166 gaps / 95 partial. No root bundle change is required because Truss Studio is a separate standalone page.
+- Local checkout and Chromium are unavailable. Static source/test/document replacement checks are run before commit; fresh exact-head Push and PR Quality must certify all 218 checks.
+- PR #191 remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. No merge/deployment. Main Quality #45360386408 and Pages #45360367251 remain the latest successful production evidence on unchanged main from 24-Nov-2026.
+
+
 ## 30 November 2026, 15:03 CET — Repair Truss exact-head step 215 and preserve principal-vector display precision
 
 - Starting dev `95e9178a127d048eb3dd0182edd0879166877b8a`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 207 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 207 commits and 56 changed files; independent reviews: 0.

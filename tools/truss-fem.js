@@ -1224,6 +1224,19 @@
         principalSectionModulusMinorNegative = optionalSectionModulus(principalMomentMinor,minorNegative,
           principalMomentNormalization && principalMomentNormalization.minor);
       }
+    } else {
+      // The other six supported shapes are symmetric about at least one centroidal
+      // axis, so Ixy is exactly zero and their principal axes coincide with X/Y.
+      // Choose the larger centroidal moment as I1; for equal moments, +x is the
+      // deterministic reference direction because every direction is principal.
+      productOfInertia = 0;
+      const majorIsX = secondMoment >= secondMomentPerpendicular;
+      principalMomentMajor = majorIsX ? secondMoment : secondMomentPerpendicular;
+      principalMomentMinor = majorIsX ? secondMomentPerpendicular : secondMoment;
+      principalAxisAngleDegrees = majorIsX ? 0 : 90;
+      principalAxisDirection = majorIsX ? {x:1,y:0} : {x:0,y:1};
+      principalRadiusOfGyrationMajor = majorIsX ? radiusOfGyrationX : radiusOfGyrationY;
+      principalRadiusOfGyrationMinor = majorIsX ? radiusOfGyrationY : radiusOfGyrationX;
     }
     if (!(sectionModulusX > 0) || !(sectionModulusY > 0)) throw Error('Section modulus underflow; increase the section dimensions or wall thickness.');
     if (!(radiusOfGyrationX > 0) || !(radiusOfGyrationY > 0)) throw Error('Radius of gyration underflow; increase the section dimensions.');
@@ -1242,9 +1255,10 @@
       extremeFiberDistanceAboutXPositive,extremeFiberDistanceAboutXNegative,
       extremeFiberDistanceAboutYPositive,extremeFiberDistanceAboutYNegative,
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),
-      ...(angle ? {productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees,
-        principalAxisDirection:Object.freeze({x:principalAxisDirection.x,y:principalAxisDirection.y}),
-        principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor,
+      productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees,
+      principalAxisDirection:Object.freeze({x:principalAxisDirection.x,y:principalAxisDirection.y}),
+      principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor,
+      ...(angle ? {
         principalExtremeFiberDistanceMajorPositive,principalExtremeFiberDistanceMajorNegative,
         principalExtremeFiberDistanceMinorPositive,principalExtremeFiberDistanceMinorNegative,
         principalSectionModulusMajorPositive,principalSectionModulusMajorNegative,

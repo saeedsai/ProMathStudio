@@ -1339,8 +1339,8 @@ def main():
                     }
                 }""", {'id': member_id, 'original': original[member_id]})
 
-            # Every supported section publishes shortest-round-trip signed-face values;
-            # unsupported principal-axis fields stay absent rather than becoming zero.
+            # Every supported section publishes signed centroidal values and a principal
+            # decomposition; only L-angle signed principal-face values are shape-specific.
             section_metric_attributes = [
                 ("data-section-area-mm2", "area"),
                 ("data-section-second-moment-x-mm4", "secondMoment"),
@@ -1400,8 +1400,9 @@ def main():
             for phrase in (
                 'polar area moment Jp (not a torsional constant)',
                 'positive/negative extreme-fibre distances and face moduli',
-                'L-angle results additionally include product of inertia Ixy',
-                'principal moments I1/I2 and angle',
+                'all seven shapes also report Ixy and principal moments I1/I2',
+                'principal radii and the major-axis angle and unit direction',
+                'the asymmetric L-angle additionally reports signed principal-face distances and moduli',
             ):
                 assert phrase in section_help_text, (phrase, section_help_text)
             page.set_viewport_size({'width': 390, 'height': 850})
@@ -1446,6 +1447,10 @@ def main():
                 page.locator('#section-properties-apply').click()
                 assert page.locator('#section-result').get_attribute('data-section-shape') == shape
                 assert_section_result_metadata(shape, dimensions)
+                applied_summary = page.locator('#section-result').inner_text()
+                for phrase in ('Ixy ', 'principal I1 ', 'principal I2 ', 'principal r1 ',
+                               'principal r2 ', 'I1 unit direction (vx, vy) '):
+                    assert phrase in applied_summary, (shape, phrase, applied_summary)
                 if shape == 'l-angle':
                     applied_l_angle_summary = page.locator('#section-result').inner_text()
                     direction_x = page.locator('#section-result').get_attribute('data-section-principal-axis-direction-x')
@@ -1513,6 +1518,12 @@ def main():
                 assert '"Shape","' in csv_text and '"Area A","' in csv_text
                 assert '"Polar area moment Jp (not a torsional constant)"' in csv_text
                 assert '"Polar radius of gyration rp"' in csv_text
+                for label in ('Product of inertia Ixy', 'Principal major second moment I1',
+                              'Principal minor second moment I2', 'Principal major axis angle',
+                              'Principal major-axis unit vector x component',
+                              'Principal major-axis unit vector y component',
+                              'Principal radius r1', 'Principal radius r2'):
+                    assert '"'+label+'","' in csv_text, (shape, label, csv_text)
                 normalized_records = csv_text.replace('\r\n', '')
                 assert '\n' not in normalized_records and '\r' not in normalized_records
                 if shape == 'l-angle':

@@ -1886,6 +1886,46 @@ test('solid and concentric hollow section helpers return validated area and cent
  close(fem.solve(fem.examples.bar).displacements[1].x,1e-5,1e-13);
 });
 
+test('all seven section shapes expose a deterministic principal-axis decomposition',()=>{
+ const cases=[
+  {shape:'rectangle',dimensions:{width:40,height:60},angle:0,direction:{x:1,y:0},
+   major:720000,minor:320000,r1:Math.sqrt(300),r2:Math.sqrt(400/3)},
+  {shape:'hollow-rectangle',dimensions:{width:100,height:80,innerWidth:80,innerHeight:60},angle:90,direction:{x:0,y:1},
+   major:4106666.666666667,minor:2826666.6666666665,r1:35.823642100341125,r2:29.720924166878344},
+  {shape:'solid-circle',dimensions:{diameter:40},angle:0,direction:{x:1,y:0},
+   major:40000*Math.PI,minor:40000*Math.PI,r1:10,r2:10},
+  {shape:'hollow-circle',dimensions:{diameter:100,innerDiameter:80},angle:0,direction:{x:1,y:0},
+   major:922500*Math.PI,minor:922500*Math.PI,r1:Math.sqrt(1025),r2:Math.sqrt(1025)},
+  {shape:'channel',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},angle:0,direction:{x:1,y:0},
+   major:2300586.6666666665,minor:2264380.9523809524,r1:32.04758366940664,r2:31.794407585949713},
+  {shape:'i-section',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},angle:0,direction:{x:1,y:0},
+   major:2300586.6666666665,minor:1338666.6666666665,r1:32.04758366940664,r2:24.44624812970382}
+ ];
+ const relative=(actual,expected,label)=>assert.ok(Number.isFinite(actual)&&
+  Math.abs(actual-expected)<=Math.abs(expected)*5e-13,
+  label+' '+actual+' must match '+expected);
+ for(const item of cases){
+  const original={...item.dimensions};
+  const section=fem.sectionProperties(item.shape,item.dimensions);
+  assert.equal(section.productOfInertia,0,item.shape+' symmetric product of inertia must be exact zero');
+  assert.equal(section.principalMomentMajor,Math.max(section.secondMoment,section.secondMomentPerpendicular));
+  assert.equal(section.principalMomentMinor,Math.min(section.secondMoment,section.secondMomentPerpendicular));
+  relative(section.principalMomentMajor,item.major,item.shape+' I1');
+  relative(section.principalMomentMinor,item.minor,item.shape+' I2');
+  assert.equal(section.principalAxisAngleDegrees,item.angle,item.shape+' major-axis angle');
+  assert.deepEqual(section.principalAxisDirection,item.direction,item.shape+' major-axis direction');
+  relative(section.principalRadiusOfGyrationMajor,item.r1,item.shape+' r1');
+  relative(section.principalRadiusOfGyrationMinor,item.r2,item.shape+' r2');
+  assert.ok(Object.isFrozen(section.principalAxisDirection),item.shape+' principal direction must be immutable');
+  assert.deepEqual(item.dimensions,original,item.shape+' dimensions must remain unchanged');
+ }
+ const square=fem.sectionProperties('rectangle',{width:40,height:40});
+ assert.equal(square.principalMomentMajor,square.principalMomentMinor);
+ assert.equal(square.principalAxisAngleDegrees,0,'equal principal moments use the deterministic +x reference');
+ assert.deepEqual(square.principalAxisDirection,{x:1,y:0});
+ assert.equal(square.productOfInertia,0);
+});
+
 test('hollow cavity area may underflow when all net section properties remain representable',()=>{
  const rectangleDimensions={width:1e100,height:1e-100,innerWidth:1e-162,innerHeight:1e-162};
  const originalRectangle={...rectangleDimensions};

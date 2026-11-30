@@ -1644,6 +1644,29 @@ test('radius of gyration uses a finite quotient and a range-safe split-root fall
  close(slender.radiusOfGyrationY,2.8867513459481287e199,5e-13);
 });
 
+test('hollow-rectangle net area rounds the exact outer-minus-cavity product sum',()=>{
+ const dimensions={width:10,height:10,innerWidth:5,innerHeight:9};
+ const before=JSON.stringify(dimensions);
+ const oldRatioArea=100*(1-(5/10)*(9/10));
+ assert.equal(oldRatioArea,55.00000000000001,
+  'the former ratio-first expression must reproduce its one-ulp-high result');
+ const section=fem.sectionProperties('hollow-rectangle',dimensions);
+ assert.equal(section.area,55,
+  'B·H - bi·hi is exactly 55 mm² for these binary64 dimensions');
+ assert.deepEqual(dimensions,JSON.parse(before),'section calculation must not mutate dimensions');
+ const nearBoundary={width:10,height:10,innerWidth:7.0710678118654755,innerHeight:9.999999999999998};
+ assert.equal(fem.sectionProperties('hollow-rectangle',nearBoundary).area,29.28932188134526,
+  'exact product accumulation must recover the two-ulp cavity-area loss');
+ const originalBigInt=globalThis.BigInt, originalDataView=globalThis.DataView;
+ try{
+  globalThis.BigInt=undefined; globalThis.DataView=undefined;
+  assert.equal(fem.sectionProperties('hollow-rectangle',dimensions).area,55,
+   'no-BigInt/no-DataView fallback preserves the exactly representable integer case');
+ }finally{
+  globalThis.BigInt=originalBigInt; globalThis.DataView=originalDataView;
+ }
+});
+
 test('rectangular radii use geometry factors when subnormal inertias lose relative precision',()=>{
  const relative=(got,want,label)=>assert.ok(Number.isFinite(got)&&want>0&&Math.abs(got/want-1)<=2e-15,
   label+' '+got+' != '+want);

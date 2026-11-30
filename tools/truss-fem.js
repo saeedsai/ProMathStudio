@@ -966,7 +966,12 @@
       const netAreaFactor = hollow
         ? smallCavity ? 1 - cavityAreaRatio : widthGap + widthRatio * heightGap
         : 1;
-      area = finite(outerArea * netAreaFactor, 'Rectangle net area (mm²)');
+      // Accumulate B·H - bi·hi before rounding the net area. The ratio-first
+      // expression can be one or more ulps high/low after multiplying a rounded
+      // cavity factor by the rounded outer area (for example 10×10 minus 5×9).
+      area = hollow
+        ? exactFiniteProductSum([[width,depth],[-innerWidth,innerHeight]], 'Rectangle net area (mm²)')
+        : outerArea;
       const cavityIxxRatio = widthRatio * heightRatio * heightRatio * heightRatio;
       const ixxFactor = hollow
         ? smallCavity ? 1 - cavityIxxRatio

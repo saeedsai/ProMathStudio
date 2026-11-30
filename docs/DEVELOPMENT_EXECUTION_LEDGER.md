@@ -1,3 +1,15 @@
+## 30 November 2026, 20:55 CET — Exact hollow-rectangle net area
+
+- Starting dev aabf7823d275394357d7d4e89adea5382b519b53; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 213 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 213 commits and 56 changed files; zero independent reviews. Both branch objects report unprotected, rulesets empty, branch-protection GET 403.
+- Starting exact-head Push Quality #46491324372 and PR Quality #46491337173 both passed 218/218, zero failures/skips. No active failing check on the starting head.
+- Reproduced one- and two-ulp hollow-rectangle net-area errors: (10,10,5,9) returned 55.00000000000001 instead of 55; (10,10,7.0710678118654755,9.999999999999998) returned 29.289321881345252 instead of 29.28932188134526.
+- Changed the hollow-rectangle net area to the existing signed exact finite product sum B·H − bi·hi. Retained the ratio/gap factors for thin-wall inertia and radius calculations.
+- Added Node coverage for both binary64 references, dimension immutability and no-BigInt/no-DataView integer fallback. Added registered Chromium coverage at 1280px and 390px for exact and fallback API paths.
+- Python Decimal reference confirms exact binary64 product differences and correctly rounded outputs. Full local Node/Chromium commands unavailable because the checkout/browser runtime is absent; fresh exact-head CI is pending.
+- Source, Node/browser regressions, Structural Truss contract, plan/NEXT FIVE, ledger and changelog are one atomic dev commit. No root bundle change: Truss Studio loads adjacent scripts.
+- PR #191 remains blocked by zero independent reviews and unverifiable protection. No merge/direct main update. Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main on 24-Nov-2026; no new deployment.
+- Historical inventory unchanged: 166 gaps / 95 partial.
+
 ## 30 November 2026, 19:54 CET — Preserve near-degenerate L-angle principal direction
 
 - Starting dev `e8248a462ea7dc0540a4e96c9f43f6b3284284d0`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 212 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 212 commits and 56 changed files; zero independent reviews and zero review threads. Both branches report unprotected; repository rulesets empty.

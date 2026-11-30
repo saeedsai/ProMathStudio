@@ -1,3 +1,9 @@
+## 2026-11-30 — Correct hollow-rectangle net-area rounding
+
+- Evaluate the concentric hollow-rectangle net area as the signed product difference B H - bi hi before rounding, rather than multiplying a rounded outer area by a rounded cavity-ratio factor.
+- Added Node and registered Chromium regressions for one- and two-ulp area errors, input immutability, and the no-BigInt/no-DataView integer fallback at desktop and 390px widths.
+- Inertia and radius wall-gap formulas are unchanged. Fresh exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Preserve L-angle principal direction when eigenvalues round to a tie
 
 - Replaced the L-angle major eigenvector's rounded-eigenvalue differences with a stable half-angle ratio from the normalized inertia tensor. A diagonal-symmetric near-full-square angle can have Ixx=Iyy and rounded I1=I2 while Ixy is nonzero; its physical principal direction remains ±45°, not +x.

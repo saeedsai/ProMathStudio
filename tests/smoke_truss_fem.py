@@ -681,6 +681,34 @@ def main():
             assert content.is_visible(), 'expanded disclosure should reveal the controlled content region'
             page.locator('#section-helper').wait_for(state='visible')
             page.locator('#section-member').wait_for(state='visible')
+            # A ratio-first hollow-rectangle area can be one or two ulps wrong.
+            # Verify the exact product-difference result in the loaded browser module.
+            for viewport_width in (1280, 390):
+                page.set_viewport_size({'width': viewport_width, 'height': 850})
+                hollow_area_rounding = page.evaluate("""() => {
+                    const dimensions = {width:10,height:10,innerWidth:5,innerHeight:9};
+                    const nearBoundary = {
+                        width:10,height:10,innerWidth:7.0710678118654755,
+                        innerHeight:9.999999999999998
+                    };
+                    const originalBigInt = window.BigInt;
+                    const originalDataView = window.DataView;
+                    const exact = ProMathTrussFEM.sectionProperties('hollow-rectangle', dimensions).area;
+                    const near = ProMathTrussFEM.sectionProperties('hollow-rectangle', nearBoundary).area;
+                    try {
+                        window.BigInt = undefined;
+                        window.DataView = undefined;
+                        const fallback = ProMathTrussFEM.sectionProperties('hollow-rectangle', dimensions).area;
+                        return {exact, near, fallback};
+                    } finally {
+                        window.BigInt = originalBigInt;
+                        window.DataView = originalDataView;
+                    }
+                }""")
+                assert hollow_area_rounding['exact'] == 55.0, (viewport_width, hollow_area_rounding)
+                assert hollow_area_rounding['near'] == 29.28932188134526, (viewport_width, hollow_area_rounding)
+                assert hollow_area_rounding['fallback'] == 55.0, (viewport_width, hollow_area_rounding)
+            page.set_viewport_size({'width': 1280, 'height': 850})
             # Exercise the no-BigInt/no-DataView compatibility path used by older browsers.
             fallback = page.evaluate("""() => {
                 const originalBigInt = window.BigInt;

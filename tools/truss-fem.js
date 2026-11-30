@@ -1248,6 +1248,12 @@
     // Avoid forming Jp/A: rp remains representable when Jp itself overflows.
     const polarRadiusCandidate = Math.hypot(radiusOfGyrationX, radiusOfGyrationY);
     const polarRadiusOfGyration = Number.isFinite(polarRadiusCandidate) ? polarRadiusCandidate : null;
+    // The minor direction is the exact +90° rotation of the normalized major direction.
+    // Canonicalize signed zero so axis-aligned sections expose stable {0, ±1} components.
+    const principalMinorAxisDirection = Object.freeze({
+      x: principalAxisDirection.y === 0 ? 0 : -principalAxisDirection.y,
+      y: principalAxisDirection.x === 0 ? 0 : principalAxisDirection.x
+    });
     return Object.freeze({shape, area, secondMoment, secondMomentPerpendicular, polarSecondMoment, polarRadiusOfGyration, axis, perpendicularAxis,
       sectionModulusX, sectionModulusY, radiusOfGyrationX, radiusOfGyrationY,
       sectionModulusXPositive,sectionModulusXNegative,sectionModulusYPositive,sectionModulusYNegative,
@@ -1257,6 +1263,7 @@
       ...(centroid ? {centroid:Object.freeze(centroid)} : {}),
       productOfInertia,principalMomentMajor,principalMomentMinor,principalAxisAngleDegrees,
       principalAxisDirection:Object.freeze({x:principalAxisDirection.x,y:principalAxisDirection.y}),
+      principalMinorAxisDirection,
       principalRadiusOfGyrationMajor,principalRadiusOfGyrationMinor,
       ...(angle ? {
         principalExtremeFiberDistanceMajorPositive,principalExtremeFiberDistanceMajorNegative,

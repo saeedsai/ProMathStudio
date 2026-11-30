@@ -1365,6 +1365,8 @@ def main():
                 ("data-section-principal-axis-angle-degrees", "principalAxisAngleDegrees"),
                 ("data-section-principal-axis-direction-x", "principalAxisDirection.x"),
                 ("data-section-principal-axis-direction-y", "principalAxisDirection.y"),
+                ("data-section-principal-minor-axis-direction-x", "principalMinorAxisDirection.x"),
+                ("data-section-principal-minor-axis-direction-y", "principalMinorAxisDirection.y"),
                 ("data-section-principal-radius-of-gyration-major-mm", "principalRadiusOfGyrationMajor"),
                 ("data-section-principal-radius-of-gyration-minor-mm", "principalRadiusOfGyrationMinor"),
                 ("data-section-principal-extreme-fiber-distance-major-positive-mm", "principalExtremeFiberDistanceMajorPositive"),
@@ -1402,7 +1404,7 @@ def main():
                 'positive/negative extreme-fibre distances and face moduli',
                 'all seven shapes also report Ixy and principal moments I1/I2',
                 'principal radii of gyration',
-                'the major-axis angle and unit direction',
+                'the major-axis angle and both major/minor principal-axis unit directions',
                 'the asymmetric L-angle additionally reports signed principal-face distances and moduli',
                 'when Ixx=Iyy, every direction is principal',
             ):
@@ -1451,7 +1453,7 @@ def main():
                 assert_section_result_metadata(shape, dimensions)
                 applied_summary = page.locator('#section-result').inner_text()
                 for phrase in ('Ixy ', 'principal I1 ', 'principal I2 ', 'principal r1 ',
-                               'principal r2 ', 'I1 unit direction (vx, vy) '):
+                               'principal r2 ', 'I1 unit direction (vx, vy) ', 'I2 unit direction (wx, wy) '):
                     assert phrase in applied_summary, (shape, phrase, applied_summary)
                 if shape == 'l-angle':
                     applied_l_angle_summary = page.locator('#section-result').inner_text()
@@ -1459,6 +1461,10 @@ def main():
                     direction_y = page.locator('#section-result').get_attribute('data-section-principal-axis-direction-y')
                     assert direction_x is not None and direction_y is not None
                     assert f'I1 unit direction (vx, vy) ({direction_x}, {direction_y})' in applied_l_angle_summary
+                    minor_x = page.locator('#section-result').get_attribute('data-section-principal-minor-axis-direction-x')
+                    minor_y = page.locator('#section-result').get_attribute('data-section-principal-minor-axis-direction-y')
+                    assert minor_x is not None and minor_y is not None
+                    assert f'I2 unit direction (wx, wy) ({minor_x}, {minor_y})' in applied_l_angle_summary
                     page.set_viewport_size({'width': 390, 'height': 850})
                     page.locator('#section-properties-apply').click()
                     assert_section_result_metadata(shape, dimensions)
@@ -1524,6 +1530,8 @@ def main():
                               'Principal minor second moment I2', 'Principal major axis angle',
                               'Principal major-axis unit vector x component',
                               'Principal major-axis unit vector y component',
+                              'Principal minor-axis unit vector x component',
+                              'Principal minor-axis unit vector y component',
                               'Principal radius r1', 'Principal radius r2'):
                     assert '"'+label+'","' in csv_text, (shape, label, csv_text)
                 normalized_records = csv_text.replace('\r\n', '')
@@ -1555,6 +1563,9 @@ def main():
             assert subnormal_direction_values['Principal major-axis unit vector y component'] == '1'
             assert math.isclose(float(subnormal_direction_values['Principal major-axis unit vector x component']),
                 2.99999999999988e-28, rel_tol=5e-13, abs_tol=0.0)
+            assert subnormal_direction_values['Principal minor-axis unit vector x component'] == '-1'
+            assert math.isclose(float(subnormal_direction_values['Principal minor-axis unit vector y component']),
+                2.99999999999988e-28, rel_tol=5e-13, abs_tol=0.0)
             assert '"Principal major axis angle","90","degrees CCW from +x"' in subnormal_direction_csv
             assert section_member_snapshot() == before_section_csv, 'subnormal-axis CSV export must not alter member inputs'
 
@@ -1569,6 +1580,11 @@ def main():
             assert subnormal_x is not None and subnormal_y == '1'
             assert math.isclose(float(subnormal_x), 2.99999999999988e-28, rel_tol=5e-13, abs_tol=0.0)
             assert f'I1 unit direction (vx, vy) ({subnormal_x}, {subnormal_y})' in subnormal_summary
+            subnormal_minor_x = page.locator('#section-result').get_attribute('data-section-principal-minor-axis-direction-x')
+            subnormal_minor_y = page.locator('#section-result').get_attribute('data-section-principal-minor-axis-direction-y')
+            assert subnormal_minor_x == '-1'
+            assert math.isclose(float(subnormal_minor_y), 2.99999999999988e-28, rel_tol=5e-13, abs_tol=0.0)
+            assert f'I2 unit direction (wx, wy) ({subnormal_minor_x}, {subnormal_minor_y})' in subnormal_summary
             restore_section_member('AB', before_subnormal_apply)
             assert section_member_snapshot() == before_subnormal_apply, 'subnormal summary check must restore member inputs'
 

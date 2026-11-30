@@ -1,3 +1,9 @@
+## 2026-11-30 — Expose both orthonormal Truss principal-axis directions
+
+- The canonical section-properties API now returns an immutable minor principal-axis unit vector, derived as the exact +90° CCW rotation of the normalized major vector. Axis-aligned signed zeros are canonicalized; equal-moment/circular sections use the deterministic +x/+y reference pair.
+- Truss Studio publishes the I2 vector in machine-readable attributes, the applied-section summary and section-properties CSV for all seven shapes.
+- Added Node and Chromium regressions for all seven shape directions, orthogonality, immutability and the subnormal L-angle case where the rounded major angle is 90° but the true major x/minor y components remain about 3e-28. Exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Clarify Truss principal radii of gyration
 
 - Clarified the section-helper terminology to “principal radii of gyration”, the engineering meaning of the radii derived from the principal second moments of area.

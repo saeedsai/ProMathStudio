@@ -1888,17 +1888,17 @@ test('solid and concentric hollow section helpers return validated area and cent
 
 test('all seven section shapes expose a deterministic principal-axis decomposition',()=>{
  const cases=[
-  {shape:'rectangle',dimensions:{width:40,height:60},angle:0,direction:{x:1,y:0},
+  {shape:'rectangle',dimensions:{width:40,height:60},angle:0,direction:{x:1,y:0},minorDirection:{x:0,y:1},
    major:720000,minor:320000,r1:Math.sqrt(300),r2:Math.sqrt(400/3)},
-  {shape:'hollow-rectangle',dimensions:{width:100,height:80,innerWidth:80,innerHeight:60},angle:90,direction:{x:0,y:1},
+  {shape:'hollow-rectangle',dimensions:{width:100,height:80,innerWidth:80,innerHeight:60},angle:90,direction:{x:0,y:1},minorDirection:{x:-1,y:0},
    major:4106666.666666667,minor:2826666.6666666665,r1:35.823642100341125,r2:29.720924166878344},
-  {shape:'solid-circle',dimensions:{diameter:40},angle:0,direction:{x:1,y:0},
+  {shape:'solid-circle',dimensions:{diameter:40},angle:0,direction:{x:1,y:0},minorDirection:{x:0,y:1},
    major:40000*Math.PI,minor:40000*Math.PI,r1:10,r2:10},
-  {shape:'hollow-circle',dimensions:{diameter:100,innerDiameter:80},angle:0,direction:{x:1,y:0},
+  {shape:'hollow-circle',dimensions:{diameter:100,innerDiameter:80},angle:0,direction:{x:1,y:0},minorDirection:{x:0,y:1},
    major:922500*Math.PI,minor:922500*Math.PI,r1:Math.sqrt(1025),r2:Math.sqrt(1025)},
-  {shape:'channel',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},angle:0,direction:{x:1,y:0},
+  {shape:'channel',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},angle:0,direction:{x:1,y:0},minorDirection:{x:0,y:1},
    major:2300586.6666666665,minor:2264380.9523809524,r1:32.04758366940664,r2:31.794407585949713},
-  {shape:'i-section',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},angle:0,direction:{x:1,y:0},
+  {shape:'i-section',dimensions:{width:100,height:80,webThickness:10,flangeThickness:8},angle:0,direction:{x:1,y:0},minorDirection:{x:0,y:1},
    major:2300586.6666666665,minor:1338666.6666666665,r1:32.04758366940664,r2:24.44624812970382}
  ];
  const relative=(actual,expected,label)=>assert.ok(Number.isFinite(actual)&&
@@ -1914,6 +1914,11 @@ test('all seven section shapes expose a deterministic principal-axis decompositi
   relative(section.principalMomentMinor,item.minor,item.shape+' I2');
   assert.equal(section.principalAxisAngleDegrees,item.angle,item.shape+' major-axis angle');
   assert.deepEqual(section.principalAxisDirection,item.direction,item.shape+' major-axis direction');
+  assert.deepEqual(section.principalMinorAxisDirection,item.minorDirection,item.shape+' minor-axis direction');
+  assert.ok(Object.isFrozen(section.principalMinorAxisDirection),item.shape+' minor direction must be immutable');
+  assert.ok(Math.abs(section.principalAxisDirection.x*section.principalMinorAxisDirection.x+
+    section.principalAxisDirection.y*section.principalMinorAxisDirection.y)<=1e-15,
+    item.shape+' principal directions must be orthogonal');
   relative(section.principalRadiusOfGyrationMajor,item.r1,item.shape+' r1');
   relative(section.principalRadiusOfGyrationMinor,item.r2,item.shape+' r2');
   assert.ok(Object.isFrozen(section.principalAxisDirection),item.shape+' principal direction must be immutable');
@@ -1923,6 +1928,7 @@ test('all seven section shapes expose a deterministic principal-axis decompositi
  assert.equal(square.principalMomentMajor,square.principalMomentMinor);
  assert.equal(square.principalAxisAngleDegrees,0,'equal principal moments use the deterministic +x reference');
  assert.deepEqual(square.principalAxisDirection,{x:1,y:0});
+ assert.deepEqual(square.principalMinorAxisDirection,{x:0,y:1});
  assert.equal(square.productOfInertia,0);
 });
 
@@ -2138,6 +2144,11 @@ test('L-angle section returns centroidal and principal properties with validated
   'principal major-axis direction must be a unit vector');
  assert.ok(Math.abs(Math.atan2(angle.principalAxisDirection.y,angle.principalAxisDirection.x)*180/Math.PI-
   angle.principalAxisAngleDegrees)<=1e-12,'principal direction must match the reported angle');
+ assert.ok(Object.isFrozen(angle.principalMinorAxisDirection));
+ assert.ok(Math.abs(Math.hypot(angle.principalMinorAxisDirection.x,angle.principalMinorAxisDirection.y)-1)<=1e-15);
+ assert.ok(Math.abs(angle.principalAxisDirection.x*angle.principalMinorAxisDirection.x+
+  angle.principalAxisDirection.y*angle.principalMinorAxisDirection.y)<=1e-15,
+  'major and minor principal directions must be orthogonal');
  close(angle.principalMomentMajor+angle.principalMomentMinor,angle.secondMoment+angle.secondMomentPerpendicular,1e-7);
  const theta=angle.principalAxisAngleDegrees*Math.PI/180;
  close(angle.productOfInertia*Math.cos(2*theta)+(angle.secondMoment-angle.secondMomentPerpendicular)*Math.sin(2*theta)/2,0,1e-7);
@@ -3310,6 +3321,13 @@ test('L-angle principal eigenvector retains a sub-ulp tilt when one centroidal i
    label+' principal direction must retain the sub-ulp x component');
   assert.ok(Math.abs(direction.x-Math.cos(section.principalAxisAngleDegrees*Math.PI/180))>1e-18,
    label+' direction must not be reconstructed from the rounded 90-degree angle');
+  const minor=section.principalMinorAxisDirection;
+  assert.ok(Object.isFrozen(minor),label+' minor principal direction must be immutable');
+  assert.equal(minor.x,-1,label+' near-vertical major direction must produce a negative-x minor direction');
+  assert.ok(Math.abs(minor.y/2.99999999999988e-28-1)<=5e-13,
+   label+' minor direction must retain the major vector sub-ulp x component');
+  assert.ok(Math.abs(direction.x*minor.x+direction.y*minor.y)<=1e-15,
+   label+' major/minor principal directions must be orthogonal');
  };
  const section=fem.sectionProperties('l-angle',dimensions);
  const minNormal=2.2250738585072014e-308;

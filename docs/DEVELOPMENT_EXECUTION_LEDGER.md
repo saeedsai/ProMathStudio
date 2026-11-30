@@ -597,3 +597,14 @@
 - PR #191 still has zero independent reviews; both branches unprotected, rulesets empty, branch-protection read HTTP 403. No merge/deployment. Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main 0d8ac89f on 24-Nov-2026.
 - Historical inventory remains 166 gaps / 95 partial, unchanged.
 
+
+## 30 November 2026, 18:55 CET — EXPOSE THE ORTHONORMAL MINOR PRINCIPAL-AXIS DIRECTION
+
+- Starting dev `0cb5d5e4e459d494a79f4b96f0882bbd6f5f3ae8`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 211 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (211 commits, 56 files), zero independent submitted reviews and zero review threads.
+- Exact starting-head Push Quality #46469156634 and PR Quality #46469168370 both passed 218/218 with zero failures/skips. Truss steps 212, 214 and 215 passed in both. The earlier help-text failure is resolved; release remains blocked by independent review/protection governance.
+- Added frozen `principalMinorAxisDirection` for all seven section shapes as the exact +90° CCW rotation of the major unit vector, canonicalizing signed zeros. Added machine-readable DOM attributes, visible I2 vector summary and CSV x/y rows.
+- Added Node checks for six symmetric-shape references, L-angle orthogonality/immutability and the subnormal case where major x≈3e-28 and minor y≈3e-28. Added Chromium coverage for all seven shapes, summary/attributes/CSV and the subnormal export. Updated Structural Truss contract, plan/NEXT FIVE and changelog in this atomic commit.
+- Isolated V8 execution of the actual modified production FEM module passed all seven-shape orthonormality/determinism checks and the subnormal vector reference. UI/test JavaScript syntax parsing and static Python test anchors passed. Full local Node/Chromium commands unavailable because checkout/browser runtime is absent; exact-head Push/PR Quality is pending.
+- No root `index.html` change is required: Truss Studio is a separate standalone page loading adjacent scripts. No merge or deployment. Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main on 24-Nov-2026.
+- Historical inventory remains frozen at 166 gaps / 95 partial.
+

@@ -1,3 +1,9 @@
+## 2026-11-30 — Preserve subnormal Truss work and elastic energy
+
+- The Truss solver now accumulates nodal external-work products and half-scaled member elastic-energy products before rounding away individually underflowing terms. Ordinary finite products retain the existing binary64 path; range-lost products use the shared exact/scaled compatibility accumulator.
+- Added a 40-parallel-member regression where every direct force–displacement product is zero but the aggregate external work and elastic energy are representable. Node and registered desktop/390px Chromium coverage exercises BigInt, no-BigInt and no-DataView paths and requires a zero energy residual.
+- Isolated V8 execution of the actual production module passed all three arithmetic paths; existing triangle/bar energy outputs remained bit-identical. Fresh exact-head Push/PR Quality is required. No merge or deployment.
+
 ## 2026-11-30 — Preserve Truss moments across adjacent exponent buckets
 
 - The no-BigInt/no-DataView applied-moment fallback now merges each exponent bucket's compensated sum and correction directly, avoiding a temporary two-element array per occupied bucket while preserving the existing high-to-low cancellation order.

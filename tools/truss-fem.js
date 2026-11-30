@@ -208,7 +208,7 @@
 
   // Sum signed binary64 products without rounding each underflowed product to zero.
   // Normal products keep the existing direct multiply + compensated-sum behavior.
-  function exactFiniteProductSum(pairs, name) {
+  function exactFiniteProductSum(pairs, name, binaryScaleExponent = 0) {
     const terms = Array.from(pairs, pair => {
       if (!Array.isArray(pair) || pair.length !== 2) throw Error(name + ' terms must be pairs.');
       return [finite(pair[0], name), finite(pair[1], name)];
@@ -274,7 +274,7 @@
       let mantissa = Math.abs(normalized);
       const adjustment = Math.floor(Math.log2(mantissa));
       mantissa /= Math.pow(2, adjustment);
-      const resultExponent = scaleExponent + adjustment;
+      const resultExponent = scaleExponent + adjustment + binaryScaleExponent;
       let magnitude;
       if (resultExponent > 1023) magnitude = Infinity;
       else if (resultExponent >= -1022) magnitude = mantissa * Math.pow(2, resultExponent);
@@ -300,10 +300,11 @@
         : {negative, significand:(one << shift52) | fraction, exponent:exponentBits - 1075};
     };
     let total = zero;
+    const exponentOffset = 2148 + Math.max(0, -binaryScaleExponent);
     for (const [left, right] of terms) {
       if (left === 0 || right === 0) continue;
       const a = binaryParts(left), b = binaryParts(right);
-      const shift = a.exponent + b.exponent + 2148;
+      const shift = a.exponent + b.exponent + exponentOffset + binaryScaleExponent;
       const magnitude = (a.significand * b.significand) << BigInt(shift);
       total += a.negative !== b.negative ? -magnitude : magnitude;
     }
@@ -313,7 +314,7 @@
     const bitLength = magnitude.toString(2).length;
     let result;
     if (bitLength <= 53) {
-      result = Number(magnitude) * Math.pow(2, -2148);
+      result = Number(magnitude) * Math.pow(2, -exponentOffset);
     } else {
       let shift = bitLength - 53;
       let significand = magnitude >> BigInt(shift);
@@ -321,7 +322,7 @@
       const halfway = one << BigInt(shift - 1);
       if (remainder > halfway || (remainder === halfway && (significand & one) !== zero)) significand += one;
       if (significand === (one << BigInt(53))) { significand >>= one; shift++; }
-      const exponent = shift - 2148;
+      const exponent = shift - exponentOffset;
       if (exponent > 971) result = Infinity;
       else if (exponent >= -1074) result = Number(significand) * Math.pow(2, exponent);
       else if (exponent >= -1127) {
@@ -330,22 +331,23 @@
     }
     return finite(negative ? -result : result, name);
   }
-  function finiteSignedProductSum(pairs, name) {
+  function finiteSignedProductSum(pairs, name, binaryScaleExponent = 0) {
     const products = Array.from(pairs, pair => {
       if (!Array.isArray(pair) || pair.length !== 2) throw Error(name + ' terms must be pairs.');
       const left = finite(pair[0], name), right = finite(pair[1], name);
       const product = left * right;
-      return {left, right, product, overflowed:!Number.isFinite(product),
-        underflowed:Number.isFinite(product) && left !== 0 && right !== 0 && product === 0};
+      const scaledProduct = product * Math.pow(2, binaryScaleExponent);
+      return {left, right, product, scaledProduct,
+        overflowed:!Number.isFinite(product) || !Number.isFinite(scaledProduct),
+        underflowed:left !== 0 && right !== 0 && (product === 0 || scaledProduct === 0)};
     });
     if (!products.some(term => term.underflowed || term.overflowed)) {
-      return finiteSignedSum(products.map(term => term.product), name);
+      return finiteSignedSum(products.map(term => term.scaledProduct), name);
     }
     // Preserve finite resultants when individually overflowing cross-products cancel.
     // Already-finite products retain their prior rounded value; only range-lost products
     // are expanded from their original binary64 factors in the exact product accumulator.
-    return exactFiniteProductSum(products.map(term =>
-      term.underflowed || term.overflowed ? [term.left, term.right] : [term.product, 1]), name);
+    return exactFiniteProductSum(products.map(term => [term.left, term.right]), name, binaryScaleExponent);
   }
   // Preserve a representable product of positive factors divided by positive factors.
   // The caller supplies the old direct intermediates so ordinary calculations retain their exact order.
@@ -1399,8 +1401,8 @@
       x: finiteSignedSum([...nodes.map(node => node.fx), ...reactions.map(reaction => reaction.rx)], 'Force balance x (N)'),
       y: finiteSignedSum([...nodes.map(node => node.fy), ...reactions.map(reaction => reaction.ry)], 'Force balance y (N)')
     };
-    const externalWork = finiteSignedSum(free.map(i => F[i] * u[i]), 'External work (J)');
-    const elasticEnergy = finiteSignedSum(results.map(member => member.force * member.extension / 2), 'Elastic strain energy (J)');
+    const externalWork = finiteSignedProductSum(free.map(i => [F[i], u[i]]), 'External work (J)');
+    const elasticEnergy = finiteSignedProductSum(results.map(member => [member.force, member.extension]), 'Elastic strain energy (J)', -1);
     // Compare 2U with external work as one signed sum so the verification itself
     // does not lose low-order terms or overflow before cancellation.
     const energyResidual = finiteSignedSum([elasticEnergy, elasticEnergy, -externalWork], 'Energy balance residual (J)');

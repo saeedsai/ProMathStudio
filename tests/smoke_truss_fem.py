@@ -472,6 +472,51 @@ def main():
             assert reaction_precision['forceBalance'] == 0
             assert reaction_precision['residual'] < 1e-12
             assert reaction_precision['energyError'] < 1e-12
+
+            # Forty tiny, stable parallel bars: each F*u rounds to zero, while
+            # the exact aggregate work and half-scaled elastic energy are representable.
+            subnormal_work = page.evaluate("""() => {
+                const makeModel = () => {
+                    const model = {nodes:[{id:'A',x:0,y:0,fixX:true,fixY:true}],members:[]};
+                    for (let i=0;i<40;i++) {
+                        const id='B'+i;
+                        model.nodes.push({id,x:1e6,y:0,fixY:true,fx:1e-165,fy:0});
+                        model.members.push({id:'AB'+i,a:'A',b:id,E:1,area:1000});
+                    }
+                    return model;
+                };
+                const calculate = () => {
+                    const result=ProMathTrussFEM.solve(makeModel());
+                    return {
+                        naiveWork:result.members.reduce((sum,member)=>sum+member.force*member.extension,0),
+                        elasticEnergy:result.elasticEnergy,
+                        energyResidual:result.energyResidual,
+                        energyError:result.energyError,
+                        residual:result.residual,
+                        memberCount:result.members.length
+                    };
+                };
+                const normal=calculate();
+                const originalBigInt=window.BigInt;
+                let noBigInt;
+                try { window.BigInt=undefined; noBigInt=calculate(); }
+                finally { window.BigInt=originalBigInt; }
+                const originalDataView=window.DataView;
+                let noDataView;
+                try { window.DataView=undefined; noDataView=calculate(); }
+                finally { window.DataView=originalDataView; }
+                return {normal,noBigInt,noDataView};
+            }""")
+            expected_subnormal_energy = math.ulp(0.0) * 4
+            for path_name in ('normal', 'noBigInt', 'noDataView'):
+                energy = subnormal_work[path_name]
+                assert energy['naiveWork'] == 0, (width, path_name, energy)
+                assert energy['elasticEnergy'] == expected_subnormal_energy, (width, path_name, energy)
+                assert energy['energyResidual'] == 0, (width, path_name, energy)
+                assert energy['energyError'] == 0, (width, path_name, energy)
+                assert energy['residual'] == 0, (width, path_name, energy)
+                assert energy['memberCount'] == 40, (width, path_name, energy)
+
             # EA/L must remain representable when E*A alone overflows or underflows.
             stiffness_range = page.evaluate("""() => {
                 const parseMember = (length, E, area, density) => ProMathTrussFEM.parseModel({

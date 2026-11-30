@@ -1022,6 +1022,43 @@ test('inspectJSON cancels adjacent exponent buckets before retaining a finite ap
  }finally{globalThis.DataView=originalDataView;}
 });
 
+
+test('solver preserves subnormal external work and elastic energy before summing',()=>{
+ const model={nodes:[{id:'A',x:0,y:0,fixX:true,fixY:true}],members:[]};
+ // Synthetic binary64 range fixture, not a physical truss design.
+ // Each F*u term is below half a minimum subnormal, but 40 terms have a
+ // representable aggregate external work and elastic energy.
+ for(let i=0;i<40;i++){
+  const id='B'+i;
+  model.nodes.push({id,x:1e6,y:0,fixY:true,fx:1e-165,fy:0});
+  model.members.push({id:'AB'+i,a:'A',b:id,E:1,area:1000});
+ }
+ const result=fem.solve(model);
+ const naiveWork=result.members.reduce((sum,member)=>sum+member.force*member.extension,0);
+ const expectedEnergy=Number.MIN_VALUE*4;
+ assert.equal(naiveWork,0,'each direct force×extension product must underflow before aggregation');
+ assert.equal(result.elasticEnergy,expectedEnergy,
+  'the half-scaled exact product sum must retain the aggregate elastic energy');
+ assert.equal(result.energyResidual,0,'2U must match external work after range-safe aggregation');
+ assert.equal(result.energyError,0);
+ assert.equal(result.residual,0);
+ assert.equal(result.members.length,40);
+ const originalBigInt=globalThis.BigInt;
+ try{
+  globalThis.BigInt=undefined;
+  const fallback=fem.solve(model);
+  assert.equal(fallback.elasticEnergy,expectedEnergy,'the no-BigInt path must retain subnormal elastic energy');
+  assert.equal(fallback.energyResidual,0,'the no-BigInt path must preserve the energy balance');
+ }finally{globalThis.BigInt=originalBigInt;}
+ const originalDataView=globalThis.DataView;
+ try{
+  globalThis.DataView=undefined;
+  const fallback=fem.solve(model);
+  assert.equal(fallback.elasticEnergy,expectedEnergy,'the no-DataView path must retain subnormal elastic energy');
+  assert.equal(fallback.energyResidual,0,'the no-DataView path must preserve the energy balance');
+ }finally{globalThis.DataView=originalDataView;}
+});
+
 test('inspectJSON rejects nonfinite global moment instead of returning invalid preview physics',()=>{
  const huge=clone(fem.examples.bar);
  huge.nodes[0].x=1e200;huge.nodes[1].x=1e200+1e190;

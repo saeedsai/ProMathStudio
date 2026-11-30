@@ -1667,6 +1667,36 @@ test('hollow-rectangle net area rounds the exact outer-minus-cavity product sum'
  }
 });
 
+test('BigInt/DataView-free product sums retain low product residuals under near-equal cancellation',()=>{
+ const dimensions={
+  width:0.004704912933731268,
+  height:2.0920219042511166e-10,
+  innerWidth:0.004704912933731267,
+  innerHeight:2.0920219042511164e-10
+ };
+ const expected=3.030731243072462e-28;
+ assert.equal(fem.sectionProperties('hollow-rectangle',dimensions).area,expected,
+  'the exact binary64 outer-minus-cavity product sum is a positive representable wall area');
+ const originalBigInt=globalThis.BigInt, originalDataView=globalThis.DataView;
+ try{
+  globalThis.BigInt=undefined;
+  assert.equal(fem.sectionProperties('hollow-rectangle',dimensions).area,expected,
+   'the no-BigInt fallback must retain the low product residual');
+ }finally{globalThis.BigInt=originalBigInt;}
+ try{
+  globalThis.DataView=undefined;
+  assert.equal(fem.sectionProperties('hollow-rectangle',dimensions).area,expected,
+   'the no-DataView fallback must retain the low product residual');
+ }finally{globalThis.DataView=originalDataView;}
+ try{
+  globalThis.BigInt=undefined; globalThis.DataView=undefined;
+  assert.equal(fem.sectionProperties('hollow-rectangle',dimensions).area,expected,
+   'the combined compatibility fallback must retain the low product residual');
+ }finally{
+  globalThis.BigInt=originalBigInt; globalThis.DataView=originalDataView;
+ }
+});
+
 test('rectangular radii use geometry factors when subnormal inertias lose relative precision',()=>{
  const relative=(got,want,label)=>assert.ok(Number.isFinite(got)&&want>0&&Math.abs(got/want-1)<=2e-15,
   label+' '+got+' != '+want);

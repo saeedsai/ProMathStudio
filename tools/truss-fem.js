@@ -218,6 +218,10 @@
       // factors by global maxima can underflow a small but representable residual:
       // (1e108 * 1e108) vanishes beside cancelling (1e308 * 1e308) terms.
       const buckets = new Map();
+      // Dekker splitter for exact high/low products of normalized [1, 2) mantissas.
+      // Their product residual can dominate the small difference of nearly equal
+      // outer/cavity products in browsers without BigInt or DataView.
+      const splitter = 134217729;
       const add = (state, value) => {
         const next = state.sum + value;
         state.correction += Math.abs(state.sum) >= Math.abs(value)
@@ -237,12 +241,20 @@
       for (const [left, right] of terms) {
         if (left === 0 || right === 0) continue;
         const a = binaryParts(left), b = binaryParts(right);
-        let mantissa = a.mantissa * b.mantissa;
+        const product = a.mantissa * b.mantissa;
+        const splitA = splitter * a.mantissa, splitB = splitter * b.mantissa;
+        const aHigh = splitA - (splitA - a.mantissa), aLow = a.mantissa - aHigh;
+        const bHigh = splitB - (splitB - b.mantissa), bLow = b.mantissa - bHigh;
+        const productError = ((aHigh * bHigh - product) + aHigh * bLow +
+          aLow * bHigh) + aLow * bLow;
+        let mantissa = product, lowMantissa = productError;
         let exponent = a.exponent + b.exponent;
-        if (mantissa >= 2) { mantissa /= 2; exponent++; }
+        if (mantissa >= 2) { mantissa /= 2; lowMantissa /= 2; exponent++; }
         let bucket = buckets.get(exponent);
         if (!bucket) { bucket = {sum:0, correction:0}; buckets.set(exponent, bucket); }
-        add(bucket, a.negative !== b.negative ? -mantissa : mantissa);
+        const sign = a.negative !== b.negative ? -1 : 1;
+        add(bucket, sign * mantissa);
+        add(bucket, sign * lowMantissa);
       }
       let scaleExponent = null;
       const accumulated = {sum:0, correction:0};

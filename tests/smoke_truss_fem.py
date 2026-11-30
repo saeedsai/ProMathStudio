@@ -691,23 +691,39 @@ def main():
                         width:10,height:10,innerWidth:7.0710678118654755,
                         innerHeight:9.999999999999998
                     };
-                    const originalBigInt = window.BigInt;
-                    const originalDataView = window.DataView;
+                    const smallWall = {
+                        width:0.004704912933731268,height:2.0920219042511166e-10,
+                        innerWidth:0.004704912933731267,innerHeight:2.0920219042511164e-10
+                    };
                     const exact = ProMathTrussFEM.sectionProperties('hollow-rectangle', dimensions).area;
                     const near = ProMathTrussFEM.sectionProperties('hollow-rectangle', nearBoundary).area;
-                    try {
-                        window.BigInt = undefined;
-                        window.DataView = undefined;
-                        const fallback = ProMathTrussFEM.sectionProperties('hollow-rectangle', dimensions).area;
-                        return {exact, near, fallback};
-                    } finally {
-                        window.BigInt = originalBigInt;
-                        window.DataView = originalDataView;
-                    }
+                    const smallWallExact = ProMathTrussFEM.sectionProperties('hollow-rectangle', smallWall).area;
+                    const fallbackArea = (geometry, disableBigInt, disableDataView) => {
+                        const originalBigInt = window.BigInt;
+                        const originalDataView = window.DataView;
+                        try {
+                            if (disableBigInt) window.BigInt = undefined;
+                            if (disableDataView) window.DataView = undefined;
+                            return ProMathTrussFEM.sectionProperties('hollow-rectangle', geometry).area;
+                        } finally {
+                            window.BigInt = originalBigInt;
+                            window.DataView = originalDataView;
+                        }
+                    };
+                    const fallbackInteger = fallbackArea(dimensions, true, true);
+                    const fallbackNoBigInt = fallbackArea(smallWall, true, false);
+                    const fallbackNoDataView = fallbackArea(smallWall, false, true);
+                    const fallbackBoth = fallbackArea(smallWall, true, true);
+                    return {exact, near, smallWallExact, fallbackInteger,
+                        fallbackNoBigInt, fallbackNoDataView, fallbackBoth};
                 }""")
                 assert hollow_area_rounding['exact'] == 55.0, (viewport_width, hollow_area_rounding)
                 assert hollow_area_rounding['near'] == 29.28932188134526, (viewport_width, hollow_area_rounding)
-                assert hollow_area_rounding['fallback'] == 55.0, (viewport_width, hollow_area_rounding)
+                assert hollow_area_rounding['fallbackInteger'] == 55.0, (viewport_width, hollow_area_rounding)
+                assert hollow_area_rounding['smallWallExact'] == 3.030731243072462e-28, (viewport_width, hollow_area_rounding)
+                assert hollow_area_rounding['fallbackNoBigInt'] == 3.030731243072462e-28, (viewport_width, hollow_area_rounding)
+                assert hollow_area_rounding['fallbackNoDataView'] == 3.030731243072462e-28, (viewport_width, hollow_area_rounding)
+                assert hollow_area_rounding['fallbackBoth'] == 3.030731243072462e-28, (viewport_width, hollow_area_rounding)
             page.set_viewport_size({'width': 1280, 'height': 850})
             # Exercise the no-BigInt/no-DataView compatibility path used by older browsers.
             fallback = page.evaluate("""() => {

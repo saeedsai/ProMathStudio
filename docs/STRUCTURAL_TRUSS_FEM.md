@@ -2,7 +2,9 @@
 
 For a concentric hollow rectangle, the net area is the signed product difference A = B H - bi hi. The section-properties implementation accumulates those two binary64 product terms before rounding the result. It does not multiply a rounded outer area by a separately rounded cavity-ratio factor, which can introduce one- or two-ulp errors. The ratio-based wall-gap factors remain in use for the inertia and radius formulas, where they preserve thin-wall conditioning.
 
-The regression uses B=H=10, bi=5, hi=9: the exact net area is 55 mm², whereas the former ratio-first expression returned 55.00000000000001 mm². A second binary64 fixture returns 29.28932188134526 mm² instead of the former 29.289321881345252 mm². The no-BigInt/no-DataView compatibility path is also checked for the exactly representable integer case. These are arithmetic boundary tests, not design-code checks.
+The regression uses B=H=10, bi=5, hi=9: the exact net area is 55 mm², whereas the former ratio-first expression returned 55.00000000000001 mm². A second binary64 fixture returns 29.28932188134526 mm² instead of the former 29.289321881345252 mm². These are arithmetic boundary tests, not design-code checks.
+
+The BigInt/DataView-free compatibility path retains both the high and low parts of each normalized mantissa product using Dekker splitting before exponent-bucket accumulation. Keeping only the rounded high product can overwhelm a tiny positive wall area when the outer and cavity products nearly cancel. For B=0.004704912933731268 mm, H=2.0920219042511166e-10 mm, bi=0.004704912933731267 mm and hi=2.0920219042511164e-10 mm, the correctly rounded net area is 3.030731243072462e-28 mm²; the previous compatibility fallback returned 4.0389678347315804e-28 mm². Node and registered Chromium regressions exercise missing BigInt alone, missing DataView alone and both missing, at desktop and 390px widths. These dimensions are floating-point boundary fixtures, not a physical design example.
 
 ## Principal-axis decomposition for all seven supported shapes
 

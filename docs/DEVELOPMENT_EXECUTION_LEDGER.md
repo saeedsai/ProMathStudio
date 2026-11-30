@@ -1,3 +1,16 @@
+## 30 November 2026, 22:03 CET — Preserve product residual in compatibility fallback
+
+- Starting dev b7b2cecca6ebd5dfe28334dde652764f6f86bcfb; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; verified compare main...dev 214 ahead / 0 behind; exactly dev/main. PR #191 open, mergeable and synchronized at starting head, 214 commits / 56 changed files; zero independent reviews. Rulesets empty; branch-protection GET 403.
+- Starting exact-head Push Quality #46502468139 and PR Quality #46502484084 both completed 218/218, zero failures/skips; Truss steps 212, 214 and 215 passed.
+- Reproduced a BigInt/DataView-free hollow-rectangle area error: exact binary64 product difference 3.030731243072462e-28 mm²; prior exponent-bucket fallback 4.0389678347315804e-28 mm².
+- Added Dekker two-product high/low residuals for normalized mantissas before exponent-bucket accumulation. Exact BigInt/DataView path and bucket merge behavior remain unchanged.
+- Added Node coverage with BigInt absent, DataView absent, and both absent; registered Chromium checks at 1280px/390px retain integer and near-boundary fixtures and add the thin-wall reference.
+- Isolated Node fallback reproduction: three known area fixtures passed; 100,000 randomized near-equal positive product-difference cases matched an exact BigInt oracle with zero mismatches. Python Decimal.from_float confirms the thin-wall expected binary64 result.
+- Full repository Node/Chromium suite unavailable because local checkout/browser runtime is absent; exact-head Push and PR Quality are pending after this commit.
+- Source, Node/browser tests, Structural Truss contract, plan/NEXT FIVE, ledger and changelog form one atomic seven-file commit. No root bundle change is required.
+- No merge/deployment: PR #191 still has zero independent reviews; branch protection is unverifiable (403), rulesets empty. Main Quality #45360386408 and Pages #45360367251 last passed on unchanged main 24-Nov-2026.
+- Frozen historical inventory unchanged: 166 gaps / 95 partial.
+
 ## 30 November 2026, 20:55 CET — Exact hollow-rectangle net area
 
 - Starting dev aabf7823d275394357d7d4e89adea5382b519b53; main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 213 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 213 commits and 56 changed files; zero independent reviews. Both branch objects report unprotected, rulesets empty, branch-protection GET 403.

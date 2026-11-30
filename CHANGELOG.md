@@ -1,3 +1,9 @@
+## 2026-11-30 — Preserve exact product residuals in the Truss compatibility fallback
+
+- The BigInt/DataView-free finite product accumulator now retains Dekker-split high and low mantissa products before exponent-bucket cancellation, fixing a reproducible 33% error in a very thin hollow-rectangle net area.
+- Added Node and Chromium regressions with BigInt absent, DataView absent and both absent; desktop and 390px cases preserve the exact 3.030731243072462e-28 mm² binary64 result.
+- The exact BigInt/DataView path, normal thin-wall inertia formulas and standalone Truss page architecture remain unchanged. Exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Correct hollow-rectangle net-area rounding
 
 - Evaluate the concentric hollow-rectangle net area as the signed product difference B H - bi hi before rounding, rather than multiplying a rounded outer area by a rounded cavity-ratio factor.

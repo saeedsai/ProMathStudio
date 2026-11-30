@@ -1388,6 +1388,24 @@ def main():
                 for item in metadata:
                     assert item['actual'] == item['expected'], (shape, item)
 
+
+            # The helper's visible scope must match the seven-shape result and CSV contract.
+            section_help = page.locator('#section-helper > p.hint')
+            section_help_text = section_help.inner_text()
+            for phrase in (
+                'polar area moment Jp (not a torsional constant)',
+                'positive/negative extreme-fibre distances and face moduli',
+                'L-angle results additionally include product of inertia Ixy',
+                'principal moments I1/I2 and angle',
+            ):
+                assert phrase in section_help_text, (phrase, section_help_text)
+            page.set_viewport_size({'width': 390, 'height': 850})
+            assert section_help.is_visible()
+            assert section_help.evaluate('(element) => element.scrollWidth <= element.clientWidth'), \
+                'section helper scope text must wrap without horizontal overflow at 390px'
+            page.set_viewport_size({'width': 1280, 'height': 850})
+
+
             section_metadata_cases = [
                 ('rectangle', {'#section-width': '40', '#section-height': '60'},
                     {'width': 40, 'height': 60}),

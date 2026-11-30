@@ -1,3 +1,8 @@
+## 2026-11-30 — Clarify seven-shape Truss section-helper scope
+
+- The standalone Truss section-helper guidance now lists centroidal Ixx/Iyy, Jp as a polar area moment (not a torsional constant), rx/ry/rp, signed positive/negative centroidal face distances and moduli, and the additional L-angle Ixy/principal-axis outputs.
+- Added a registered Chromium regression for the guidance content, visibility at 390px and absence of horizontal overflow. Existing seven-shape numerical metadata and CSV tests remain unchanged. Documentation updated; exact-head Push/PR Quality is required. No merge or deployment.
+
 ## 2026-11-30 — Retain mixed-scale L-angle principal eigenvectors
 
 - Geometry-normalized L-angle tensor recovery now activates when any of Ixx, Iyy or Ixy is subnormal, even if the largest inertia is normal. Principal signed face moduli retain the normalized eigenvalues instead of dividing quantized subnormal I2.

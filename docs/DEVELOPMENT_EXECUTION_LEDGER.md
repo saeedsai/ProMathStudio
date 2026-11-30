@@ -505,3 +505,14 @@
 - Five-file atomic dev commit includes source, tests, living plan, ledger and changelog. No app bundle edit is required.
 - PR #191 remains blocked by zero independent reviews, unprotected branches, empty rulesets and branch-protection read HTTP 403. No merge/direct main update.
 - Main Quality #45360386408 and Pages #45360367251 remain the latest successful production evidence on unchanged main from 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial, unchanged.
+
+## 30 November 2026, 08:39 CET — CLARIFY SEVEN-SHAPE SECTION-PROPERTY SCOPE
+
+- Starting refs: dev 664367d15272f620815998e1599e5bcb1ad16da0, main 0d8ac89f7c9177806a266e56b27980c83d2c3ff5; 203 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized (203 commits, 56 files), zero independent reviews. Both branch objects report unprotected; rulesets empty; branch-protection GET 403.
+- Exact-head Push Quality #46368406316 and PR Quality #46368412250 both passed 218/218 on 664367d15272f620815998e1599e5bcb1ad16da0, with zero failures/skips. Truss steps 212, 214 and 215 passed in both.
+- Bounded local check: /workspace/ProMathStudio absent and git ls-remote failed with Could not resolve host: github.com; stopped local retries and used GitHub integration.
+- Updated the standalone Truss section-helper guidance to state the complete seven-shape output scope, explicitly distinguish Jp from a torsional constant, explain signed face moduli/distances, and identify the additional L-angle principal-axis outputs.
+- Added a focused Chromium regression to tests/smoke_truss_fem.py: checks all four user-facing scope statements, helper visibility at 390px and no horizontal overflow. Existing all-seven-shape numeric metadata/CSV coverage remains intact.
+- Updated docs/STRUCTURAL_TRUSS_FEM.md, this plan/NEXT FIVE and CHANGELOG.md in the same six-file atomic commit. No root index.html change is required because Truss Studio is a separate standalone page.
+- Static source/anchor/phrase assertions passed before commit. Full local Python/Playwright is unavailable; new exact-head Push/PR Quality remains pending.
+- No merge or deployment. Main Quality #45360386408 and Pages #45360367251 remain successful on unchanged main from 24-Nov-2026. Frozen inventory remains 166 gaps / 95 partial.

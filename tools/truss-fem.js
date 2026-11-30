@@ -516,16 +516,23 @@
     let principalSectionModulusMajorPositive = null, principalSectionModulusMajorNegative = null;
     let principalSectionModulusMinorPositive = null, principalSectionModulusMinorNegative = null;
     let boundsWidth, boundsHeight, centroidX, centroidY;
-    // Compute the major eigenvector from the normalized tensor, not by taking
-    // cos/sin of a rounded angle. Near 0/90 degrees the latter can invent a
-    // component of about 6e-17 when the true component is much smaller.
-    const normalizedPrincipalDirection = (ixx, iyy, ixy, major) => {
-      const deltaX = major - ixx, deltaY = major - iyy;
-      let x = 1, y = 0;
-      if (Math.abs(deltaX) >= Math.abs(deltaY) && deltaX > 0) {
-        x = -ixy / deltaX; y = 1;
-      } else if (deltaY > 0) {
-        x = 1; y = -ixy / deltaY;
+    // Derive the major eigenvector directly from the normalized tensor.
+    // A rounded eigenvalue can erase a small off-diagonal term when Ixx and
+    // Iyy tie at binary64 precision, even though its principal angle is not
+    // ambiguous. The half-angle identity computes the smaller component as a
+    // ratio, preserving sub-ulp tilts without using rounded-angle trig.
+    const normalizedPrincipalDirection = (ixx, iyy, ixy) => {
+      const delta = ixx - iyy, twiceProduct = -2 * ixy;
+      if (twiceProduct === 0) return delta >= 0 ? {x:1,y:0} : {x:0,y:1};
+      const radius = Math.hypot(delta, twiceProduct);
+      if (!(radius > 0) || !Number.isFinite(radius)) return {x:1,y:0};
+      let x, y;
+      if (delta >= 0) {
+        x = Math.sqrt((radius + delta) / (2 * radius));
+        y = twiceProduct / (2 * radius * x);
+      } else {
+        y = (twiceProduct < 0 ? -1 : 1) * Math.sqrt((radius - delta) / (2 * radius));
+        x = twiceProduct / (2 * radius * y);
       }
       const magnitude = Math.hypot(x, y);
       return magnitude > 0 && Number.isFinite(magnitude)
@@ -646,7 +653,7 @@
             analyticRadiusOfGyrationX = candidate.rx;
             analyticRadiusOfGyrationY = candidate.ry;
             principalAxisAngleDegrees = candidate.angle;
-            principalAxisDirection = normalizedPrincipalDirection(normalizedIxx,normalizedIyy,normalizedIxy,normalizedMajor);
+            principalAxisDirection = normalizedPrincipalDirection(normalizedIxx,normalizedIyy,normalizedIxy);
             normalizedLowExponentResolved = true;
           }
         }
@@ -735,7 +742,7 @@
         if (!(principalMomentMajor > 0) || !(principalMomentMinor > 0)) throw Error('L-angle principal second moment underflow; increase dimensions.');
         principalAxisAngleDegrees = finite(0.5*Math.atan2(-2*scaledIxy,scaledIxx-scaledIyy)*180/Math.PI,
           'L-angle principal-axis angle (degrees)');
-        principalAxisDirection = normalizedPrincipalDirection(scaledIxx,scaledIyy,scaledIxy,majorNormalized);
+        principalAxisDirection = normalizedPrincipalDirection(scaledIxx,scaledIyy,scaledIxy);
       }
       centroid = {x:centroidX,y:centroidY};
       axis = 'centroidal horizontal axis (Ixx)';

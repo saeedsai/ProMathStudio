@@ -2188,6 +2188,33 @@ test('L-angle asymmetric and near-limit valid references preserve principal inva
  assert.throws(()=>fem.sectionProperties('l-angle',{width:120,height:70,thickness:70}),/t < min\(B,H\)/);
 });
 
+test('L-angle principal direction survives eigenvalue rounding when Ixx and Iyy tie in binary64',()=>{
+ const dimensions={width:1e6,height:1e6,thickness:999999.9999};
+ const original={...dimensions};
+ const section=fem.sectionProperties('l-angle',dimensions);
+ assert.equal(section.secondMoment,section.secondMomentPerpendicular,
+  'diagonal moments round to the same binary64 value for this diagonal-symmetric L-angle');
+ assert.equal(section.principalMomentMajor,section.principalMomentMinor,
+  'both principal eigenvalues round to the same binary64 value');
+ assert.notEqual(section.productOfInertia,0,'the off-diagonal inertia remains nonzero');
+ assert.ok(Math.abs(section.productOfInertia)<Math.abs(section.secondMoment)*Number.EPSILON,
+  'the off-diagonal inertia is smaller than one ulp of the diagonal moments');
+ assert.equal(section.principalAxisAngleDegrees,45,
+  'diagonal mirror symmetry requires the major principal axis at +45 degrees');
+ const half=Math.SQRT1_2;
+ const major=section.principalAxisDirection, minor=section.principalMinorAxisDirection;
+ for(const [actual,expected,label] of [
+  [major.x,half,'major x'],[major.y,half,'major y'],
+  [minor.x,-half,'minor x'],[minor.y,half,'minor y']
+ ]) assert.ok(Math.abs(actual-expected)<=1e-15,label+' must match the independent diagonal-symmetry reference');
+ assert.ok(Math.abs(Math.atan2(major.y,major.x)*180/Math.PI-45)<=1e-12,
+  'major vector angle must match the tensor half-angle');
+ assert.ok(Math.abs(major.x*minor.x+major.y*minor.y)<=1e-15,
+  'major/minor vectors must remain orthogonal');
+ assert.ok(Object.isFrozen(major)&&Object.isFrozen(minor),'both principal vectors must be immutable');
+ assert.deepEqual(dimensions,original,'section calculation must not mutate input dimensions');
+});
+
 test('legacy TrussStudio.solve retains its original member result shape',()=>{
  const result=globalThis.TrussStudio.solve(globalThis.TrussStudio.example);
  assert.deepEqual(Object.keys(result.members[0]).sort(),['force','id','strain','stress']);

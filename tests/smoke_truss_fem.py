@@ -1588,6 +1588,56 @@ def main():
             restore_section_member('AB', before_subnormal_apply)
             assert section_member_snapshot() == before_subnormal_apply, 'subnormal summary check must restore member inputs'
 
+            # A diagonal-symmetric L-angle can have Ixx=Iyy and nonzero Ixy below
+            # one ulp of either diagonal moment. Rounded eigenvalues then tie, but
+            # the physical principal direction remains +45 degrees.
+            page.locator('#section-shape').select_option('l-angle')
+            page.locator('#section-width').fill('1e6')
+            page.locator('#section-height').fill('1e6')
+            page.locator('#section-angle-thickness').fill('999999.9999')
+            page.locator('#section-member').select_option('AB')
+            before_near_degenerate_apply = section_member_snapshot()
+            page.locator('#section-properties-apply').click()
+            assert_section_result_metadata('l-angle', {
+                'width': 1e6, 'height': 1e6, 'thickness': 999999.9999
+            })
+            near_degenerate_angle = page.locator('#section-result').get_attribute(
+                'data-section-principal-axis-angle-degrees')
+            near_degenerate_xy = page.locator('#section-result').get_attribute(
+                'data-section-product-of-inertia-xy-mm4')
+            near_degenerate_i1 = page.locator('#section-result').get_attribute(
+                'data-section-principal-moment-major-mm4')
+            near_degenerate_i2 = page.locator('#section-result').get_attribute(
+                'data-section-principal-moment-minor-mm4')
+            assert near_degenerate_angle == '45'
+            assert near_degenerate_xy is not None and float(near_degenerate_xy) != 0
+            assert near_degenerate_i1 == near_degenerate_i2, (
+                'rounded principal moments tie while the off-diagonal inertia remains nonzero')
+            half = math.sqrt(0.5)
+            major_x = float(page.locator('#section-result').get_attribute(
+                'data-section-principal-axis-direction-x'))
+            major_y = float(page.locator('#section-result').get_attribute(
+                'data-section-principal-axis-direction-y'))
+            minor_x = float(page.locator('#section-result').get_attribute(
+                'data-section-principal-minor-axis-direction-x'))
+            minor_y = float(page.locator('#section-result').get_attribute(
+                'data-section-principal-minor-axis-direction-y'))
+            for actual, expected, label in (
+                (major_x, half, 'major x'), (major_y, half, 'major y'),
+                (minor_x, -half, 'minor x'), (minor_y, half, 'minor y')
+            ):
+                assert math.isclose(actual, expected, rel_tol=0.0, abs_tol=1e-15), (
+                    label, actual, expected)
+            near_degenerate_summary = page.locator('#section-result').inner_text()
+            assert 'I1 unit direction (vx, vy)' in near_degenerate_summary
+            assert 'I2 unit direction (wx, wy)' in near_degenerate_summary
+            page.set_viewport_size({'width': 390, 'height': 850})
+            assert page.locator('#section-result').is_visible()
+            page.set_viewport_size({'width': 1280, 'height': 850})
+            restore_section_member('AB', before_near_degenerate_apply)
+            assert section_member_snapshot() == before_near_degenerate_apply, (
+                'near-degenerate principal-axis display must restore member inputs')
+
             # Jp can overflow while the centroidal inertias and polar radius remain representable.
             page.locator('#section-shape').select_option('solid-circle')
             page.locator('#section-diameter').fill('2.45e77')

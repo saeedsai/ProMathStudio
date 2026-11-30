@@ -1,3 +1,15 @@
+## 30 November 2026, 19:54 CET — Preserve near-degenerate L-angle principal direction
+
+- Starting dev `e8248a462ea7dc0540a4e96c9f43f6b3284284d0`; main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 212 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 212 commits and 56 changed files; zero independent reviews and zero review threads. Both branches report unprotected; repository rulesets empty.
+- Starting exact-head Push Quality #46480940908 and PR Quality #46480959742 both passed 218/218 with zero failures/skips, including all three Truss steps. No existing CI failure on the starting head.
+- Reproduced an eigenvector defect for a diagonal-symmetric near-full-square L-angle (B=H=1e6 mm, t=999999.9999 mm): binary64 Ixx=Iyy and I1=I2 while Ixy remains -2499.9973266049265 mm⁴, but the prior eigenvalue-based vector returned +x despite a 45° principal angle.
+- Replaced the normalized eigenvector calculation with a stable half-angle ratio directly from the normalized tensor diagonal difference and product of inertia. This preserves a 45° direction when rounded eigenvalues tie and retains sub-ulp components without rounded-angle trigonometry.
+- Added direct Node and registered Chromium regressions for the symmetry reference, tied rounded eigenvalues, nonzero sub-ulp Ixy, ±45° major/minor directions, vector orthogonality, UI metadata/summary and 390px rendering/member-state restoration. Existing ordinary, near-limit and extreme-subnormal tests remain.
+- Isolated V8 execution of the actual modified module passed the new near-degenerate case plus ordinary, near-limit and subnormal L-angle fixtures. Full local Node/Chromium commands unavailable because checkout/browser runtime is absent; fresh exact-head CI required.
+- Source, Node/browser regressions, Structural Truss contract, living plan/NEXT FIVE, ledger and changelog are one atomic dev commit. No root bundle change: Truss Studio is a standalone page loading adjacent scripts.
+- PR #191 still has zero independent reviews; branch protection/rulesets are not satisfied. No merge/direct main update. Main Quality #45360386408 and Pages #45360367251 last succeeded on unchanged main on 24-Nov-2026; no new deployment.
+- Historical inventory unchanged: **166 gaps / 95 partial**.
+
 ## Latest checkpoint — 30 November 2026, 17:59 CET — FIX TRUSS PRINCIPAL-RADIUS HELP-TEXT REGRESSION
 
 - Starting refs verified from GitHub: dev `277217c0a2fa14eb9d549d3bc1a461935b0a483a`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 210 commits ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head (210 commits, 56 changed files); independent submitted reviews: 0; review threads: 0.

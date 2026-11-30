@@ -1,3 +1,9 @@
+## 2026-11-30 — Preserve L-angle principal direction when eigenvalues round to a tie
+
+- Replaced the L-angle major eigenvector's rounded-eigenvalue differences with a stable half-angle ratio from the normalized inertia tensor. A diagonal-symmetric near-full-square angle can have Ixx=Iyy and rounded I1=I2 while Ixy is nonzero; its physical principal direction remains ±45°, not +x.
+- Added Node and Chromium regressions for the tied-eigenvalue/sub-ulp-Ixy case, both orthonormal vectors, visible metadata/summary and 390px rendering. Existing subnormal-tilt coverage remains.
+- Exact-head Push and PR Quality are required; this is a dev-only correction and is not deployed.
+
 ## 2026-11-30 — Expose both orthonormal Truss principal-axis directions
 
 - The canonical section-properties API now returns an immutable minor principal-axis unit vector, derived as the exact +90° CCW rotation of the normalized major vector. Axis-aligned signed zeros are canonicalized; equal-moment/circular sections use the deterministic +x/+y reference pair.

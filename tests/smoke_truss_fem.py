@@ -1428,6 +1428,9 @@ def main():
             ]
             for shape, controls, dimensions in section_metadata_cases:
                 page.locator('#section-shape').select_option(shape)
+                axis_label = page.locator('label[for="section-axis"]')
+                expected_axis_label = 'Inertia axis to apply' if shape == 'l-angle' else 'Centroidal I to apply'
+                assert axis_label.inner_text() == expected_axis_label, (shape, axis_label.inner_text())
                 for selector, value in controls.items():
                     page.locator(selector).fill(value)
                 if shape in ('rectangle', 'hollow-rectangle'):
@@ -1447,6 +1450,10 @@ def main():
                 restore_section_member('AB', before_metadata)
                 for attribute, _ in section_metric_attributes:
                     assert page.locator('#section-result').get_attribute(attribute) is None, (shape, attribute)
+
+            page.locator('#section-shape').select_option('rectangle')
+            assert page.locator('label[for="section-axis"]').inner_text() == 'Centroidal I to apply', \
+                'returning from L-angle must restore the centroidal-axis label'
 
             # Export a geometry-only section report for all seven shapes; it must not apply values to a member.
             page.evaluate("""() => {

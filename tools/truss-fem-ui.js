@@ -330,6 +330,8 @@
     $('section-flange-thickness-control').hidden=!composite;
     $('section-angle-thickness-control').hidden=!angle;
     $('section-axis-control').hidden=!rectangle;
+    const axisLabel=$('section-axis-control').querySelector('label[for="section-axis"]');
+    axisLabel.textContent=angle?'Inertia axis to apply':'Centroidal I to apply';
     $('section-sketch-control').hidden=!sketch;
     $('section-axis').querySelectorAll('[data-angle-axis]').forEach(option=>option.hidden=!angle);
     if(angle) $('section-axis').value='principal-major';

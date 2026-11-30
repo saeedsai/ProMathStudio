@@ -1,3 +1,8 @@
+## 2026-11-30 — Clarify Truss L-angle inertia-axis selector
+
+- The section helper now labels the member selector “Inertia axis to apply” for L-angle, where both centroidal and principal I1/I2 options are available. Other shapes retain “Centroidal I to apply”; switching back restores that label.
+- Added a registered Chromium regression across all seven shapes and the L-angle-to-rectangle transition. No section calculations or applied inertia values changed. Exact-head Push/PR Quality is required; no merge or deployment.
+
 ## 2026-11-30 — Fix Truss section-helper browser selector
 
 - Exact-head Push Quality #46376979684 and PR Quality #46376987686 exposed a Playwright strict-mode failure: the generic `p.hint` locator matched both the section-help paragraph and the live `#section-result` status paragraph.

@@ -725,3 +725,8 @@ A synthetic exact-binary64 regression uses B=1e-60 mm, H=1e-74 mm and t=1e-100 m
 ## Section-helper scope and sign conventions
 
 The Truss Studio section helper explicitly lists what its seven supported shapes report: area and centroid; centroidal Ixx/Iyy; the polar area moment Jp (not the Saint-Venant torsional constant); centroidal radii rx/ry and polar radius rp; and positive/negative extreme-fibre distances with signed face moduli for both centroidal axes. The asymmetric L-angle additionally exposes Ixy, its principal I1/I2 and axis angle, principal radii, and signed principal-face distances and moduli. The user can choose a centroidal axis or an L-angle principal axis when applying an inertia to a member. This is a discoverability/terminology clarification; it does not change the calculation scope or imply shear-centre, warping, torsional-constant or code-design capability.
+
+
+## Inertia-axis selector terminology
+
+The section helper labels its member-application selector **Centroidal I to apply** for the symmetric and composite shapes, whose selectable options are centroidal Ixx/Iyy. For an L-angle it changes to **Inertia axis to apply**, because the selector also offers the major and minor principal moments I1/I2 in addition to the centroidal choices. Returning to another shape restores the centroidal label. This is a terminology correction only; it does not alter the selected inertia or any section calculation. The registered browser regression checks the label for all seven shape selections and verifies the L-angle-to-rectangle transition.

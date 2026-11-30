@@ -1,3 +1,12 @@
+## 30 November 2026, 12:30 CET — Clarify L-angle inertia-axis selector label
+
+- Starting dev `c504d0d63430320ba2c6b8c58b3fe6356d8dee7d`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 205 ahead / 0 behind; exactly dev/main. PR #191 open/mergeable/synchronized, 205 commits and 56 changed files; independent reviews: 0.
+- Exact-head Push Quality #46381543133 and PR Quality #46381550327 both passed all 218 steps on c504d0d; Truss steps 212, 214 and 215 are green.
+- Found a UI terminology mismatch: the L-angle selector includes centroidal Ixx/Iyy and principal I1/I2, but its label always said “Centroidal I to apply”.
+- Updated the Truss UI to use “Inertia axis to apply” for L-angle and restore “Centroidal I to apply” for other shapes. Added registered Chromium coverage for all seven shape selections and the L-angle-to-rectangle transition. No numerical behavior changed.
+- Updated Structural Truss documentation, living plan/NEXT FIVE, ledger and changelog in the same atomic commit. Static anchor/content checks passed; local checkout and Chromium are unavailable, so exact-head CI must certify browser behavior.
+- PR #191 remains blocked by zero independent reviews and unavailable branch-protection read (HTTP 403); both branches report unprotected. No merge/deployment. Main Quality #45360386408 and Pages #45360367251 remain the latest successful production evidence on main from 24-Nov-2026. Historical inventory remains 166 gaps / 95 partial.
+
 ## 30 November 2026, 09:21 CET — Repair exact-head Truss browser smoke failure
 
 - Starting dev `5aa91deae5ab27bdc987e3440d7af7cad1a8d832`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; 204 ahead / 0 behind; exactly dev/main. PR #191 open, mergeable and synchronized; 204 commits, 56 changed files; independent reviews: 0.

@@ -1,3 +1,7 @@
+# Maintenance status — 4 December 2026
+
+**Feature development and the hourly task are paused by the owner.** The feature queue, NEXT FIVE and all checkpoint entries below are preserved as historical planning evidence, not active implementation instructions. Manual maintenance only: organize repository layout, assembly documentation and code without changing behavior; clean only demonstrably obsolete files. Do not resume or schedule development without explicit owner approval. Preserve the frozen 166-gap / 95-partial inventory and CI/release safeguards. See [repository operating rules](../AGENTS.md) and [repository organization](DEVELOPMENT.md).
+
 ## Latest checkpoint — 30 November 2026, 22:03 CET — PRESERVE PRODUCT RESIDUAL IN THE COMPATIBILITY FALLBACK
 
 - Starting refs verified directly: dev `b7b2cecca6ebd5dfe28334dde652764f6f86bcfb`, main `0d8ac89f7c9177806a266e56b27980c83d2c3ff5`; compare main...dev is 214 ahead / 0 behind. Exactly two branches (dev/main). PR #191 is open, mergeable and synchronized at the starting head (214 commits, 56 changed files); independent submitted reviews: 0. Repository rulesets are empty; branch-protection GET remains HTTP 403 to the connected integration.

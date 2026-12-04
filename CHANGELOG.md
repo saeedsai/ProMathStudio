@@ -1,3 +1,10 @@
+## 2026-12-04 — Maintenance-only repository organization
+
+- Owner paused hourly development. Feature work and historical implementation queue are inactive until explicitly resumed.
+- Documented source/assembly ownership, independently served Truss Studio, test discovery and cleanup boundaries. Corrected stale branch and licensing guidance without changing the existing license.
+- Ignore interrupted atomic build/registry writes and local editor/coverage artifacts. No tracked disposable file was verified safe to delete; preserve existing regression tests, archive records and standalone entry points.
+- No runtime functionality, test coverage, CI workflow or standalone bundle changes. No merge or deployment.
+
 ## 2026-11-30 — Preserve exact product residuals in the Truss compatibility fallback
 
 - The BigInt/DataView-free finite product accumulator now retains Dekker-split high and low mantissa products before exponent-bucket cancellation, fixing a reproducible 33% error in a very thin hollow-rectangle net area.

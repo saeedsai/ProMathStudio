@@ -20,6 +20,22 @@ def repack(data, compression=zipfile.ZIP_STORED, transform=None, extra=None):
             target.writestr(name, content)
     return output.getvalue()
 
+class NonSeekableBuffer(io.BytesIO):
+    def seekable(self):
+        return False
+
+    def seek(self, *args, **kwargs):
+        raise io.UnsupportedOperation('streaming ZIP output is not seekable')
+
+def repack_streaming(data, compression=zipfile.ZIP_DEFLATED):
+    with zipfile.ZipFile(io.BytesIO(data)) as original:
+        entries = [(name, original.read(name)) for name in original.namelist()]
+    output = NonSeekableBuffer()
+    with zipfile.ZipFile(output, 'w', compression=compression) as target:
+        for name, content in entries:
+            target.writestr(name, content)
+    return output.getvalue()
+
 def main():
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     source = (ROOT / 'src/xlsx-import.js').read_text(encoding='utf-8')
@@ -50,11 +66,36 @@ def main():
         assert parsed[0]['rows'][1][2] == '=SUM(A1:A2)'
         assert parsed[1]['rows'][0] == ["='Sales 2026'!C1", 'north & <south>']
         assert parsed[1]['rows'][1][0] == '001'
+        assert page.evaluate("() => MathStudio.xlsxImport.fromExcel('AF2')") == 'AF1'
+        assert page.evaluate("() => MathStudio.xlsxImport.fromExcel('AF2:AF1001')") == 'AF1:AF1000'
+        for reference in ('AG2', 'XFD2'):
+            error = page.evaluate("""reference => {
+                try { MathStudio.xlsxImport.fromExcel(reference); return 'accepted'; }
+                catch (error) { return error.message; }
+            }""", reference)
+            assert error == 'XLSX import: Formula references a column outside A1:AF6000.', error
         assert page.evaluate("""() => MathStudio.xlsxImport.fromExcel(
-            'IF(A2>0,"A2",SUM($B$3:B4))')""") == 'IF(A1>0,"A2",SUM($B$2:B3))'
+            'IF(A2>0,"AG2",SUM($B$3:B4))')""") == 'IF(A1>0,"AG2",SUM($B$2:B3))'
         compressed = repack(data, zipfile.ZIP_DEFLATED)
         assert page.evaluate("""async bytes => (await MathStudio.xlsxImport.parse(
             new Uint8Array(bytes))).length""", list(compressed)) == 2
+
+        # A non-seekable writer emits general-purpose bit 3 and signed data descriptors.
+        streaming = repack_streaming(data)
+        assert page.evaluate("""async bytes => (await MathStudio.xlsxImport.parse(
+            new Uint8Array(bytes))).length""", list(streaming)) == 2
+        descriptor = streaming.find(b'PK' + bytes([7, 8]))
+        stream_local = streaming.find(b'PK' + bytes([3, 4]))
+        assert descriptor >= 0 and stream_local >= 0
+        assert int.from_bytes(streaming[stream_local + 6:stream_local + 8], 'little') & 8
+        bad_descriptor_crc = bytearray(streaming)
+        bad_descriptor_crc[descriptor + 4] ^= 1
+        bad_descriptor_compressed = bytearray(streaming)
+        bad_descriptor_compressed[descriptor + 8] ^= 1
+        bad_descriptor_plain = bytearray(streaming)
+        bad_descriptor_plain[descriptor + 12] ^= 1
+        bad_stream_local_crc = bytearray(streaming)
+        bad_stream_local_crc[stream_local + 14] = 1
 
         corrupted = data.replace(b'north', b'south', 1)
         assert corrupted != data
@@ -64,11 +105,34 @@ def main():
         header_ref = repack(data, transform=lambda n, c: (
             c.replace(b'<f>A2*B2</f>', b'<f>A1*B2</f>')
             if n == 'xl/worksheets/sheet1.xml' else c))
+        out_of_grid_ref = repack(data, transform=lambda n, c: (
+            c.replace(b'<f>A2*B2</f>', b'<f>AG2*B2</f>')
+            if n == 'xl/worksheets/sheet1.xml' else c))
+        with zipfile.ZipFile(io.BytesIO(out_of_grid_ref)) as archive:
+            assert b'<f>AG2*B2</f>' in archive.read('xl/worksheets/sheet1.xml')
         bomb = bytearray(data)
         central = bomb.find(b'PK\x01\x02')
         assert central > 0
         bomb[central+24:central+28] = (6000000).to_bytes(4, 'little')
-        bad = [corrupted, duplicate, external, header_ref, bytes(bomb), b'not a zip']
+        multi_disk_entry = bytearray(data)
+        central_entry = multi_disk_entry.find(b'PK\x01\x02')
+        assert central_entry >= 0
+        multi_disk_entry[central_entry + 34:central_entry + 36] = (1).to_bytes(2, 'little')
+        # Without ZIP data-descriptor flag bit 3, local metadata must match the central directory.
+        local = data.find(bytes((0x50, 0x4b, 0x03, 0x04)))
+        assert local >= 0
+        local_crc = bytearray(data)
+        local_crc[local + 14] ^= 1
+        local_compressed_size = bytearray(data)
+        local_compressed_size[local + 18] ^= 1
+        local_uncompressed_size = bytearray(data)
+        local_uncompressed_size[local + 22] ^= 1
+        bad = [corrupted, duplicate, external, header_ref, out_of_grid_ref, bytes(bomb),
+               bytes(multi_disk_entry),
+               bytes(local_crc), bytes(local_compressed_size),
+               bytes(local_uncompressed_size), bytes(bad_descriptor_crc),
+               bytes(bad_descriptor_compressed), bytes(bad_descriptor_plain),
+               bytes(bad_stream_local_crc), b'not a zip']
         original_state = page.evaluate('JSON.stringify(MathStudio.dataTables.exportState())')
         for archive in bad:
             result = page.evaluate("""async bytes => {

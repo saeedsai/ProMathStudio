@@ -48,8 +48,9 @@ async function unzip(input){
  for(let i=0;i<count;i++){
   if(p+46>end||u32(view,p)!==0x02014b50)fail('Malformed ZIP central directory.');
   const flags=u16(view,p+8),method=u16(view,p+10),crc=u32(view,p+16),compressed=u32(view,p+20),plain=u32(view,p+24);
-  const nl=u16(view,p+28),extra=u16(view,p+30),comment=u16(view,p+32),local=u32(view,p+42);
+  const nl=u16(view,p+28),extra=u16(view,p+30),comment=u16(view,p+32),disk=u16(view,p+34),local=u32(view,p+42);
   if(p+46+nl+extra+comment>end||!nl)fail('Malformed ZIP directory entry.');
+  if(disk!==0)fail('Multi-disk ZIP entries are unsupported.');
   if((flags&1)||(flags&~0x0808)||![0,8].includes(method))fail('Encrypted or unsupported ZIP compression.');
   if(compressed>MAX_FILE||plain>MAX_PART||compressed===0xffffffff||plain===0xffffffff)fail('ZIP part size limit exceeded.');
   total+=plain;if(total>MAX_TOTAL)fail('Total decompressed workbook exceeds 12 MB.');
@@ -60,8 +61,28 @@ async function unzip(input){
   if(local+30>offset||u32(view,local)!==0x04034b50)fail('Invalid ZIP local header.');
   const ln=u16(view,local+26),le=u16(view,local+28),start=local+30+ln+le;
   if(u16(view,local+6)!==flags||u16(view,local+8)!==method||start+compressed>offset)fail('ZIP local entry mismatch.');
+  const localCrc=u32(view,local+14),localCompressed=u32(view,local+18),localPlain=u32(view,local+22);
+  if(flags&8){
+   if((localCrc!==0&&localCrc!==crc)||(localCompressed!==0&&localCompressed!==compressed)||
+      (localPlain!==0&&localPlain!==plain))fail('ZIP local entry metadata mismatch.');
+  }else if(localCrc!==crc||localCompressed!==compressed||localPlain!==plain)
+   fail('ZIP local entry metadata mismatch.');
   if(ln!==nl||!bytes.subarray(local+30,local+30+ln).every((b,j)=>b===bytes[p+46+j]))fail('ZIP entry names disagree.');
-  ranges.push([local,start+compressed]);
+  let rangeEnd=start+compressed;
+  if(flags&8){
+   const descriptorStart=rangeEnd;
+   const signed=descriptorStart+16<=offset&&u32(view,descriptorStart)===0x08074b50&&
+    u32(view,descriptorStart+4)===crc&&u32(view,descriptorStart+8)===compressed&&
+    u32(view,descriptorStart+12)===plain;
+   if(signed)rangeEnd=descriptorStart+16;
+   else{
+    if(descriptorStart+12>offset||u32(view,descriptorStart)!==crc||
+       u32(view,descriptorStart+4)!==compressed||u32(view,descriptorStart+8)!==plain)
+     fail('ZIP data descriptor mismatch.');
+    rangeEnd=descriptorStart+12;
+   }
+  }
+  ranges.push([local,rangeEnd]);
   entries.push({name,method,crc,compressed,plain,start});
   p+=46+nl+extra+comment;
  }
@@ -99,7 +120,10 @@ function fromExcel(formula){
    if(literal)return literal;
    const n=Number(row)-1;
    if(!Number.isSafeInteger(n)||n<1||n>1000)fail('Formula references a header or unsupported row.');
-   return (sheet||'')+col+anchor+n;
+   const absoluteColumn=col.charCodeAt(0)===36;
+   const column=(absoluteColumn?col.slice(1):col).toUpperCase();
+   if(colIndex(column)>=32)fail('Formula references a column outside A1:AF6000.');
+   return (sheet||'')+(absoluteColumn?String.fromCharCode(36):'')+column+anchor+n;
   });
 }
 function colIndex(letters){let n=0;for(const ch of letters)n=n*26+ch.charCodeAt(0)-64;return n-1;}

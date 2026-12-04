@@ -16,6 +16,40 @@ class RK45WorkloadTests(unittest.TestCase):
         self.assertEqual(source, embedded)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required")
+    def test_scientific_notation_tokens_and_euler_implicit_product(self):
+        js = r"""
+const fs=require('fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const start=html.indexOf('  function tokenize(source){');
+const end=html.indexOf('  class MathParser',start);
+assert(start>=0 && end>start);
+const tokenize=new Function(html.slice(start,end)+';return tokenize;')();
+const values=expression=>tokenize(expression).slice(0,-1).map(t=>[t.type,t.value]);
+assert.deepEqual(values('1e-12'),[['number','1e-12']]);
+assert.deepEqual(values('1.25E+3'),[['number','1.25E+3']]);
+assert.deepEqual(values('.5e2'),[['number','.5e2']]);
+assert.deepEqual(values('2e'),[['number','2'],['word','e']]);
+console.log('PASS scientific-notation tokenization and Euler implicit multiplication');
+"""
+        result = subprocess.run(["node", "-e", js], cwd=ROOT,
+                                capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS scientific-notation tokenization", result.stdout)
+
+    def test_browser_recovery_resets_wide_span_before_success(self):
+        smoke = (ROOT / "tests/smoke_ode_rk45_workload.py").read_text(encoding="utf-8")
+        recovery_start = smoke.index('page.locator("#ode-expression").fill("1")')
+        run = smoke.index('page.locator("#ode-run").click()', recovery_start)
+        recovery_setup = smoke[recovery_start:run]
+        self.assertIn('page.locator("#ode-start").fill("0")', recovery_setup)
+        self.assertIn('page.locator("#ode-end").fill("1")', recovery_setup)
+        self.assertIn('page.locator("#ode-initial").fill("0")', recovery_setup)
+        recovery_assertions = smoke[run:]
+        self.assertIn('assert "Adaptive Dormand–Prince" in recovery_output', recovery_assertions)
+        self.assertIn('assert page.locator("#ode-to-table").is_enabled()', recovery_assertions)
+        self.assertIn('assert page.locator("#ode-to-graph").is_enabled()', recovery_assertions)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js required")
     def test_forward_backward_rejections_and_recovery(self):
         js = r"""
 const fs=require('fs'),assert=require('assert');

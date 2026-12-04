@@ -10,7 +10,10 @@ for manual review. The audit and catalog status must remain separate.
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -31,6 +34,99 @@ CATALOGS = {
     "ai": "toolboxes/AI_MACHINE_LEARNING_TOOLBOX_FEATURE_LIST.md",
 }
 
+def has_symlink_component(path: Path) -> bool:
+    """Return whether a path or any existing ancestor is a symbolic link."""
+    candidate = Path(os.path.abspath(path))
+    current = Path(candidate.anchor)
+    for part in candidate.parts[1:]:
+        current = current / part
+        try:
+            if stat.S_ISLNK(current.lstat().st_mode):
+                return True
+        except FileNotFoundError:
+            continue
+    return False
+
+
+def read_regular_text(path: Path, *, purpose: str, newline=None):
+    """Read regular files without blocking on FIFOs or racing symlink components."""
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_NONBLOCK", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_CLOEXEC", 0)
+    )
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError(f"Refusing to read non-regular {purpose} path")
+        # O_NOFOLLOW is unavailable on some platforms. Re-check every path
+        # component after open, then prove the final path still names this FD.
+        if has_symlink_component(path):
+            raise ValueError(f"Refusing to read symlinked {purpose} path")
+        try:
+            path_info = os.lstat(path)
+        except FileNotFoundError as exc:
+            raise ValueError(
+                f"Refusing to read {purpose} path changed while opening"
+            ) from exc
+        if (
+            not stat.S_ISREG(path_info.st_mode)
+            or (path_info.st_dev, path_info.st_ino) != (info.st_dev, info.st_ino)
+        ):
+            raise ValueError(f"Refusing to read {purpose} path changed while opening")
+        stream = os.fdopen(fd, "r", encoding="utf-8", newline=newline)
+        fd = None
+        with stream:
+            return stream.read(), stat.S_IMODE(info.st_mode)
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def write_atomic(path: Path, content: str) -> bool:
+    """Atomically publish generated text without clobbering concurrent edits."""
+    if has_symlink_component(path):
+        raise ValueError("Refusing to write symlinked toolbox registry path")
+    try:
+        original, mode = read_regular_text(
+            path, purpose="toolbox registry", newline=""
+        )
+    except FileNotFoundError:
+        original = None
+        mode = 0o644
+    if original == content:
+        return False
+    staged = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n",
+            prefix=f".{path.name}-", suffix=".tmp",
+            dir=path.parent, delete=False,
+        ) as output:
+            staged = Path(output.name)
+            output.write(content)
+            output.flush()
+            os.fsync(output.fileno())
+        staged.chmod(mode)
+        if has_symlink_component(path):
+            raise RuntimeError("Toolbox registry path changed during write; retry")
+        try:
+            current, _ = read_regular_text(
+                path, purpose="toolbox registry", newline=""
+            )
+        except FileNotFoundError:
+            current = None
+        if current != original:
+            raise RuntimeError("Toolbox registry changed during write; retry")
+        os.replace(staged, path)
+        return True
+    finally:
+        if staged is not None:
+            staged.unlink(missing_ok=True)
+
+
 
 def normalized_title(value):
     value = re.sub(r"[*`]", "", value).strip().lower()
@@ -45,7 +141,20 @@ def feature_id(catalog, title):
 
 def parse_catalog(key, filename):
     path = DOCS / filename
-    lines = path.read_text(encoding="utf-8").splitlines()
+    if has_symlink_component(path):
+        raise ValueError(f"Refusing to read symlinked toolbox catalog path: {filename}")
+    docs_root = DOCS.resolve(strict=True)
+    resolved_path = path.resolve(strict=False)
+    try:
+        resolved_path.relative_to(docs_root)
+    except ValueError as exc:
+        raise ValueError(
+            f"Refusing to read toolbox catalog outside docs root: {filename}"
+        ) from exc
+    catalog_text, _ = read_regular_text(
+        resolved_path, purpose="toolbox catalog"
+    )
+    lines = catalog_text.splitlines()
     section = ""
     results = []
     seen = set()
@@ -166,10 +275,20 @@ def main():
         return
     encoded = json.dumps(registry, indent=2, ensure_ascii=False) + "\n"
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != encoded:
+        if has_symlink_component(OUTPUT):
+            parser.error("Refusing to read symlinked toolbox registry path")
+        try:
+            current, _ = read_regular_text(
+                OUTPUT, purpose="toolbox registry"
+            )
+        except FileNotFoundError:
+            current = None
+        except ValueError as exc:
+            parser.error(str(exc))
+        if current != encoded:
             parser.error("Toolbox registry is stale; run python scripts/build_toolbox_registry.py")
     else:
-        OUTPUT.write_text(encoded, encoding="utf-8")
+        write_atomic(OUTPUT, encoded)
     print(f"Registry {'verified' if args.check else 'generated'}: "
           f"{registry['entryCount']} planning entries; "
           f"{registry['candidateAliasGroupCount']} possible title-alias groups")

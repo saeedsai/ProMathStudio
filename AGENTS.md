@@ -1,3 +1,7 @@
+# Current maintenance scope — 4 December 2026
+
+The owner has stopped feature development and paused the ProMathStudio hourly ChatGPT task. **Do not restart or reschedule it, implement new features, or pursue the historical feature queue unless the owner explicitly authorizes that later.** Only manual, behavior-preserving repository organization, source/assembly cleanup and removal of verified obsolete artifacts are in scope. Preserve all existing functionality, tests, published paths, saved projects, frozen inventory, and release safeguards. Use the existing dev branch; no new branches or direct main writes. Historical development/cadence instructions below apply only if the owner explicitly resumes feature development. CI and security requirements still apply to maintenance changes.
+
 ## Unified roadmap
 
 Read [Unified Master Implementation Plan](docs/UNIFIED_MASTER_IMPLEMENTATION_PLAN.md) for deduplicated feature accounting, shared math/data/graph engines, phased UI and toolbox delivery, validation gates and conditional schedule estimates. Keep Control Theory visible as a separate cross-disciplinary selection. Preserve current CI and release safeguards.

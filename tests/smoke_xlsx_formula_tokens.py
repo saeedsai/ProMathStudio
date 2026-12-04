@@ -26,10 +26,21 @@ def main():
             'ATAN2(A2,B2)': 'ATAN2(A1,B1)',
             '1E3+A2': '1E3+A1',
             'totalA2+A2': 'totalA2+A1',
+            'a2': 'A1',
+            '$b$3': '$B$2',
+            'Revenue!c4': 'Revenue!C3',
+            "'O''Brien'!$d$5": "'O''Brien'!$D$4",
+            'IF(a2>0,"a2",SUM($b$3:af4))': 'IF(A1>0,"a2",SUM($B$2:AF3))',
         }
         for name, expected in references.items():
             converted = page.evaluate('formula => MathStudio.xlsxImport.fromExcel(formula)', name)
             assert converted == expected, (name, converted)
+        for reference in ('$ag2', '$XFD2'):
+            error = page.evaluate("""reference => {
+                try { MathStudio.xlsxImport.fromExcel(reference); return 'accepted'; }
+                catch (error) { return error.message; }
+            }""", reference)
+            assert error == 'XLSX import: Formula references a column outside A1:AF6000.', error
         assert page.evaluate("""() => {
             try { MathStudio.xlsxImport.fromExcel('SUM(A1:A2)'); return false; }
             catch(e) { return e.message.includes('header'); }
